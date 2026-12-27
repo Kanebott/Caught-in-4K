@@ -34,12 +34,21 @@ return function(name: string, position: Vector3)
 		effect.CanQuery = false
 		effect.Position = position
 	end
+	if effect:IsA("Model") then
+		effect:PivotTo(CFrame.new(position))
+	end
 	effect.Parent = holder
 	holder.Parent = workspace
 	for _, item in holder:GetDescendants() do
 		if item:IsA("ParticleEmitter") then
 			item.Enabled = false
-			item:Emit(item:GetAttribute("EmitCount") or 15)
+			local delay = item:GetAttribute("EmitDelay") or 0
+			local count = item:GetAttribute("EmitCount") or 15
+			if delay > 0 then
+				task.delay(delay, item.Emit, item, count)
+			else
+				item:Emit(count)
+			end
 		end
 	end
 	Debris:AddItem(holder, 4)

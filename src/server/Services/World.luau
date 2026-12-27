@@ -51,9 +51,52 @@ local function keepOnlyActors()
 		end
 	end
 	local models = ReplicatedStorage.Assets.Models
+	-- the living-city data and what it moves are drawn by clients
+	local life = models:FindFirstChild("CityLife")
+	if life then
+		local data = (require(life) :: any)
+		actors.CityLife = true
+		actors[data.Ferris.cabin] = true
+		actors.Pigeon = true
+		for name in data.Rollers do
+			actors[name] = true
+		end
+		for _, name in data.Cars do
+			actors[name] = true
+		end
+	end
 	for _, template in models:GetChildren() do
 		if not actors[template.Name] and not string.match(template.Name, "^Npc_") then
 			template.Parent = ServerStorage
+		end
+	end
+end
+
+-- where each turning prop's model origin is, worked out from one of its parts
+local function markOrigins(city: Instance)
+	local models = ReplicatedStorage.Assets.Models
+	for _, name in { "WindmillSails", "FerrisRotor" } do
+		local template = models:FindFirstChild(name)
+		local folder = city:FindFirstChild(name)
+		local root = template and template:IsA("Model") and template.PrimaryPart
+		if not root or not folder then
+			continue
+		end
+		local reference
+		for _, part in (template :: Model):GetDescendants() do
+			if part:IsA("BasePart") and part ~= root then
+				reference = part
+				break
+			end
+		end
+		for _, model in folder:GetChildren() do
+			local placed = model:FindFirstChildWhichIsA("BasePart", true)
+			if model:IsA("Model") and placed and reference then
+				local offset = root.CFrame:ToObjectSpace(reference.CFrame)
+				local scaled = CFrame.new(offset.Position * model:GetScale()) * offset.Rotation
+				model:SetAttribute("Origin", placed.CFrame * scaled:Inverse())
+				model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+			end
 		end
 	end
 end
@@ -152,6 +195,7 @@ function World.build()
 	if city then
 		city.Parent = folder
 		readMarkers(city)
+		markOrigins(city)
 		for name in Ambience.MovingProps do
 			local props = city:FindFirstChild(name)
 			for _, model in props and props:GetChildren() or {} do

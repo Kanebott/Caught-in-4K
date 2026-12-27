@@ -115,32 +115,60 @@ local function makeFlocks()
 	local flocks = {}
 	for _, spot in Config.Flocks do
 		local flock = { at = Vector3.new(spot.x, 0.4, spot.z), birds = {}, away = false }
+		local assets = ReplicatedStorage:FindFirstChild("Assets")
+		local pigeon = assets and assets:FindFirstChild("Models") and assets.Models:FindFirstChild("Pigeon")
 		for _ = 1, 4 do
-			local bird = localPart(Vector3.new(0.7, 0.5, 1))
-			bird.Color = Color3.fromRGB(150, 150, 168)
-			bird.CFrame = CFrame.new(flock.at + Vector3.new(random:NextNumber(-3, 3), 0, random:NextNumber(-3, 3)))
-				* CFrame.Angles(0, random:NextNumber(0, 6), 0)
+			local bird: any
+			if pigeon and pigeon:IsA("Model") and pigeon.PrimaryPart then
+				bird = pigeon:Clone()
+				for _, part in bird:GetDescendants() do
+					if part:IsA("BasePart") then
+						part.CanCollide = false
+						part.CanQuery = false
+					end
+				end
+				bird.PrimaryPart.Anchored = true
+			else
+				bird = localPart(Vector3.new(0.7, 0.5, 1))
+				bird.Color = Color3.fromRGB(150, 150, 168)
+			end
+			bird:PivotTo(CFrame.new(flock.at + Vector3.new(random:NextNumber(-3, 3), 0, random:NextNumber(-3, 3)))
+				* CFrame.Angles(0, random:NextNumber(0, 6), 0))
 			bird.Parent = workspace
-			table.insert(flock.birds, { part = bird, home = bird.CFrame })
+			table.insert(flock.birds, { model = bird, home = bird:GetPivot() })
 		end
 		table.insert(flocks, flock)
 	end
 	return flocks
 end
 
+-- birds may be models, so they are flown by pivot for a second and a half
 local function scatter(flock, from: Vector3)
 	flock.away = true
 	local direction = (flock.at - from) * Vector3.new(1, 0, 1)
 	direction = if direction.Magnitude > 0.1 then direction.Unit else Vector3.zAxis
-	for _, bird in flock.birds do
+	local targets = {}
+	for i, bird in flock.birds do
 		local target = bird.home.Position + direction * random:NextNumber(20, 34)
 			+ Vector3.new(random:NextNumber(-8, 8), random:NextNumber(16, 26), random:NextNumber(-8, 8))
-		TweenService:Create(bird.part, TweenInfo.new(1.6, Enum.EasingStyle.Quad), { CFrame = CFrame.lookAt(target, target + direction), Transparency = 1 }):Play()
+		targets[i] = CFrame.lookAt(target, target + direction)
 	end
-	task.delay(14, function()
+	task.spawn(function()
+		local started = os.clock()
+		repeat
+			task.wait()
+			local alpha = math.min((os.clock() - started) / 1.5, 1)
+			for i, bird in flock.birds do
+				bird.model:PivotTo(bird.home:Lerp(targets[i], alpha * alpha))
+			end
+		until alpha >= 1
 		for _, bird in flock.birds do
-			bird.part.CFrame = bird.home
-			bird.part.Transparency = 0
+			bird.model.Parent = nil
+		end
+		task.wait(12)
+		for _, bird in flock.birds do
+			bird.model:PivotTo(bird.home)
+			bird.model.Parent = workspace
 		end
 		flock.away = false
 	end)

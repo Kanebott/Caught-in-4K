@@ -66,6 +66,16 @@ local function remove(node: Instance)
 	run.marker:Destroy()
 end
 
+local effectTable: any
+local function momentEffects(): any
+	if not effectTable then
+		local folder = ReplicatedStorage:FindFirstChild("Assets") and ReplicatedStorage.Assets:FindFirstChild("VFX")
+		local module = folder and folder:FindFirstChild("MomentEffects")
+		effectTable = if module and module:IsA("ModuleScript") then (require(module) :: any) else {}
+	end
+	return effectTable
+end
+
 -- actors exist only for moments close enough to see, which keeps phones smooth
 local DRAW_DISTANCE = 350
 
@@ -111,6 +121,10 @@ local function update()
 			end
 			if phase ~= "idle" then
 				Vfx("VFX_Payoff", run.origin.Position + Vector3.new(0, 3, 0))
+				local effects = ending and momentEffects()[run.momentId]
+				if effects and phase == "payoff" .. ending then
+					Vfx(effects[ending], run.origin.Position + Vector3.new(0, 3, 0))
+				end
 			end
 		end
 		local distance = rootPart and math.floor((rootPart.Position - run.origin.Position).Magnitude) or 0
