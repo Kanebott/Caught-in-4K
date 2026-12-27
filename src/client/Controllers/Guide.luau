@@ -35,7 +35,7 @@ function Guide.start()
 						best, target = distance, position
 					end
 				end
-				beam.Color = ColorSequence.new(Color3.fromRGB(63, 169, 245))
+				beam.Color = ColorSequence.new(Color3.fromRGB(255, 205, 80))
 			else
 				local best = math.huge
 				for _, run in MomentRenderer.active do

@@ -1,4 +1,5 @@
 -- Townspeople and banana peels: the server says where to, the client walks them there.
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
@@ -73,6 +74,18 @@ local function update()
 				elseif behaviour == "cheer" or behaviour == "laugh" or behaviour == "busk" then math.abs(math.sin(now * 6)) * 0.8
 				else 0
 			local drop = if behaviour == "sit" and alpha >= 1 then -1.2 else 0
+			-- someone standing around turns to a player who walks up and waves
+			local root = Players.LocalPlayer.Character and Players.LocalPlayer.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+			local greet = root ~= nil and alpha >= 1 and (behaviour == "wander" or behaviour == "selfie")
+				and (root.Position - position).Magnitude < 9
+			if greet and root then
+				npc.facing = math.atan2(position.X - root.Position.X, position.Z - root.Position.Z)
+			end
+			if greet ~= npc.greeting then
+				npc.greeting = greet
+				npc.label.Text = if greet then "👋" else BUBBLES[behaviour] or ""
+				Animations.play(npc.model, if greet then "Wave" else ANIMS[behaviour] or "Idle")
+			end
 			npc.model:PivotTo(CFrame.new(position + Vector3.new(0, bob + drop, 0)) * CFrame.Angles(0, npc.facing or 0, 0))
 			if behaviour ~= npc.behaviour then
 				npc.behaviour = behaviour

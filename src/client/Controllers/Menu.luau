@@ -97,7 +97,7 @@ local function buildWindow(gui: ScreenGui)
 end
 
 local function smallButton(gui: ScreenGui, icon: string, position: UDim2, anchor: Vector2, run: () -> ())
-	Studs.button(gui, { text = icon, color = "blue", size = UDim2.fromOffset(42, 44), position = position, anchorPoint = anchor, onClick = run })
+	Studs.button(gui, { text = icon, color = "navy", size = UDim2.fromOffset(42, 44), position = position, anchorPoint = anchor, onClick = run })
 end
 
 function Menu.start()

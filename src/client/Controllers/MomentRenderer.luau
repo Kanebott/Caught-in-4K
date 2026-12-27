@@ -4,6 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
+local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 local MomentPath = require(ReplicatedStorage.Shared.MomentPath)
 local ActorModels = require(script.Parent.ActorModels)
 local Animations = require(script.Parent.Animations)
@@ -121,7 +122,41 @@ local function update()
 	end
 end
 
+-- a gold outline on what is worth filming, for the closest moment only
+local function spotlight()
+	local eye = workspace.CurrentCamera.CFrame.Position
+	local best, bestDistance = nil, 130
+	for _, run in MomentRenderer.active do
+		local distance = (run.origin.Position - eye).Magnitude
+		if next(run.actors) and distance < bestDistance then
+			best, bestDistance = run, distance
+		end
+	end
+	for _, run in MomentRenderer.active do
+		for name, model in run.actors do
+			local wanted = run == best and table.find(Moments[run.momentId].subjects, name) ~= nil
+			local glow = model:FindFirstChild("Spotlight")
+			if wanted and not glow then
+				local highlight = Instance.new("Highlight")
+				highlight.Name = "Spotlight"
+				highlight.FillTransparency = 1
+				highlight.OutlineColor = Ambience.Accent
+				highlight.DepthMode = Enum.HighlightDepthMode.Occluded
+				highlight.Parent = model
+			elseif not wanted and glow then
+				glow:Destroy()
+			end
+		end
+	end
+end
+
 function MomentRenderer.start()
+	task.spawn(function()
+		while true do
+			task.wait(0.5)
+			spotlight()
+		end
+	end)
 	local folder = ReplicatedStorage:WaitForChild("ActiveMoments")
 	folder.ChildAdded:Connect(add)
 	folder.ChildRemoved:Connect(remove)

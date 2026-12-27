@@ -9,6 +9,8 @@ Studs.Green = Color3.fromRGB(124, 255, 91)
 Studs.Dim = Color3.fromRGB(201, 210, 223)
 
 Studs.Buttons = {
+	navy = { Color3.fromRGB(58, 65, 78), Color3.fromRGB(32, 37, 48), Color3.fromRGB(120, 130, 150) },
+	gold = { Color3.fromRGB(255, 205, 80), Color3.fromRGB(214, 148, 22), Color3.fromRGB(255, 243, 168) },
 	green = { Color3.fromRGB(110, 209, 58), Color3.fromRGB(62, 154, 27), Color3.fromRGB(184, 242, 122) },
 	red = { Color3.fromRGB(232, 69, 60), Color3.fromRGB(169, 42, 36), Color3.fromRGB(255, 138, 128) },
 	blue = { Color3.fromRGB(63, 169, 245), Color3.fromRGB(31, 111, 191), Color3.fromRGB(158, 216, 255) },

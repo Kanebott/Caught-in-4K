@@ -4,6 +4,7 @@ local ServerStorage = game:GetService("ServerStorage")
 
 local Layout = require(ReplicatedStorage.Shared.Config.World)
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
+local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 
 local Placeholder = require(script.Parent.PlaceholderCity)
 
@@ -101,7 +102,7 @@ local function sign(folder: Instance, name: string, at: CFrame, text: string, co
 	pad.Size = Vector3.new(10, 0.4, 10)
 	pad.CFrame = at + Vector3.new(0, 0.2, 0)
 	pad.Color = color
-	pad.Material = Enum.Material.Neon
+	pad.Material = if promptName == "UploadPrompt" then Enum.Material.Neon else Enum.Material.SmoothPlastic
 	pad.Parent = folder
 
 	local billboard = Instance.new("BillboardGui")
@@ -150,6 +151,14 @@ function World.build()
 	if city then
 		city.Parent = folder
 		readMarkers(city)
+		for name in Ambience.MovingProps do
+			local props = city:FindFirstChild(name)
+			for _, model in props and props:GetChildren() or {} do
+				if model:IsA("Model") then
+					model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+				end
+			end
+		end
 		keepOnlyActors()
 	else
 		Placeholder.build(folder)
@@ -165,10 +174,10 @@ function World.build()
 	spawnPad.Parent = folder
 
 	for i, cf in World.uploadSpots do
-		sign(folder, if i == 1 then "WifiPad" else "WifiPad" .. i, cf, "📶 FREE Wi-Fi", Color3.fromRGB(63, 169, 245), "Upload clip", "UploadPrompt")
+		sign(folder, if i == 1 then "WifiPad" else "WifiPad" .. i, cf, "📶 FREE Wi-Fi", Color3.fromRGB(255, 205, 80), "Upload clip", "UploadPrompt")
 	end
-	sign(folder, "HomeDoor", World.homeDoor, "🏠 My Home", Color3.fromRGB(110, 209, 58), "Go home", "HomePrompt")
-	sign(folder, "TradeDock", World.tradeDock, "🤝 Trade Dock", Color3.fromRGB(245, 158, 11), "Trade", "TradePrompt")
+	sign(folder, "HomeDoor", World.homeDoor, "🏠 My Home", Color3.fromRGB(150, 165, 150), "Go home", "HomePrompt")
+	sign(folder, "TradeDock", World.tradeDock, "🤝 Trade Dock", Color3.fromRGB(170, 150, 130), "Trade", "TradePrompt")
 
 	local spots = Instance.new("Folder")
 	spots.Name = "UploadSpots"
