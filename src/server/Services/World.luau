@@ -44,9 +44,10 @@ end
 -- city templates are only needed by the server; taking them out of ReplicatedStorage saves phone memory
 local function keepOnlyActors()
 	local actors = {}
-	for _, moment in Moments do
+	for id, moment in Moments do
 		for name in moment.actors do
 			actors[name] = true
+			actors[id .. "_" .. name] = true
 		end
 	end
 	local models = ReplicatedStorage.Assets.Models

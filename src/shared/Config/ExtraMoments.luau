@@ -135,7 +135,7 @@ def({ "PeekingPumpkin", "The Pumpkin Follows", "Fear", "Uncommon", "HauntedSide"
 	A = { Passer = go(12, 8, 0, 16, 34, 0), Pumpkin = hop(12, 4, 0, 4, 5) },
 	B = { Passer = { { 13, 8, 0, 0, 90 }, { 19, 8, 0, 0, 90 } }, Pumpkin = join(go(12, 4, 0, 14, 6.5, 0), spin(14, 19, 6.5, 0, 2)) },
 })
-def({ "ElevatorDrones", "Drone Swarm", "Fear", "Rare", "NeonFuture", "NeonFuture", 580, -580, "Red lights are blinking in formation...", "I for one welcome them 🤖" }, {
+def({ "ElevatorDrones", "Drone Swarm", "Fear", "Rare", "NeonFuture", "NeonFuture", 560, -652, "Red lights are blinking in formation...", "I for one welcome them 🤖" }, {
 	subjects = { "DroneA", "DroneB", "Citizen" }, looks = { DroneA = { "orb", 230, 50, 60, 2 }, DroneB = { "orb", 230, 50, 60, 2 }, DroneC = { "orb", 230, 50, 60, 2 }, Citizen = { "person", 100, 90, 180 } },
 	actors = { Citizen = join(at(0, 0), shake(8, 0, 0, 0.3, 8)), DroneA = join(go(0, -30, -20, 6, -10, 0, 25, 8), circle(6, 12, 0, 0, 10, 7, 1)), DroneB = join(go(0, 30, -20, 6, 10, 0, 25, 8), circle(6, 12, 0, 0, 10, 9, 1.2)), DroneC = join(go(0, 0, 30, 6, 0, 10, 25, 8), circle(6, 12, 0, 0, 8, 5, 1.5)) },
 	A = { DroneA = go(14, 0, -6, 17, -3, -2, 8, 6), DroneB = go(14, 0, -6, 17, 3, -2, 8, 6), Citizen = hop(16, 0, 0, 3, 3) },

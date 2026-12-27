@@ -120,10 +120,11 @@ local function placeholder(look: { any }): Model
 end
 
 -- `look` is used only when the art thread has not delivered a model of this name
-function ActorModels.create(name: string, look: { any }?): Model
+function ActorModels.create(name: string, look: { any }?, momentId: string?): Model
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local models = assets and assets:FindFirstChild("Models")
-	local template = models and models:FindFirstChild(name)
+	-- "<MomentId>_<name>" wins where two moments use the same actor name
+	local template = models and ((momentId and models:FindFirstChild(momentId .. "_" .. name)) or models:FindFirstChild(name))
 	local model
 	if template and template:IsA("ModuleScript") then
 		local ok, built = pcall(function()
@@ -139,7 +140,7 @@ function ActorModels.create(name: string, look: { any }?): Model
 	if not model or not model.PrimaryPart then
 		model = placeholder(look or defaults[name] or { "person", 160, 160, 170 })
 	end
-	model.Name = name
+	model.Name = if template then template.Name else name
 	prepare(model)
 	return model
 end

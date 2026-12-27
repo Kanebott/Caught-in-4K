@@ -81,7 +81,7 @@ Moments.StreetProposal = {
 Moments.HeroRevolvingDoor = {
 	universe = "CapeCity",
 	district = "Downtown",
-	spot = { x = 120, z = -90, yaw = 135 },
+	spot = { x = -48, z = -156, yaw = 135 },
 	title = "Captain Oops",
 	mood = "Laughter",
 	rarity = "Uncommon",
@@ -107,7 +107,7 @@ Moments.HeroRevolvingDoor = {
 Moments.RaccoonCake = {
 	universe = "Street",
 	district = "Downtown",
-	spot = { x = -95, z = -60, yaw = -135 },
+	spot = { x = -54, z = -26, yaw = -135 },
 	title = "Cake Heist",
 	mood = "Anger",
 	rarity = "Common",
@@ -140,7 +140,7 @@ Moments.RaccoonCake = {
 Moments.RobotPortal = {
 	universe = "NeonFuture",
 	district = "Downtown",
-	spot = { x = -8, z = -130, yaw = 180 },
+	spot = { x = 48, z = -156, yaw = 180 },
 	title = "Waiting at the Portal",
 	mood = "Sadness",
 	rarity = "Rare",

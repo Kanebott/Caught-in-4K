@@ -76,7 +76,7 @@ local function setDrawn(run, drawn: boolean)
 	local moment = Moments[run.momentId]
 	if drawn then
 		for name in moment.actors do
-			local model = ActorModels.create(name, moment.looks and moment.looks[name])
+			local model = ActorModels.create(name, moment.looks and moment.looks[name], run.momentId)
 			model.Parent = workspace
 			run.actors[name] = model
 		end
