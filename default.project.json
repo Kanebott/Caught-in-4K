@@ -17,6 +17,10 @@
       "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
     },
     "Workspace": { "$properties": { "StreamingEnabled": true } },
+    "MaterialService": {
+      "Stud": { "$path": "assets/materials/Stud.rbxmx" },
+      "StudFine": { "$path": "assets/materials/StudFine.rbxmx" }
+    },
     "Lighting": { "$properties": { "ClockTime": 14, "Brightness": 2 } }
   }
 }
