@@ -97,17 +97,19 @@ local function buildWindow(gui: ScreenGui)
 end
 
 local function smallButton(gui: ScreenGui, icon: string, position: UDim2, anchor: Vector2, run: () -> ())
-	Studs.button(gui, { text = icon, color = "blue", size = UDim2.fromOffset(46, 46), position = position, anchorPoint = anchor, onClick = run })
+	Studs.button(gui, { text = icon, color = "blue", size = UDim2.fromOffset(42, 44), position = position, anchorPoint = anchor, onClick = run })
 end
 
 function Menu.start()
 	local gui = Hud.gui()
 	buildWindow(gui)
 
-	-- two columns so it fits a phone held sideways
+	-- a compact grid in the top left, clear of the thumbstick on phones
+	local function spot(i: number): UDim2
+		return UDim2.fromOffset(10 + ((i - 1) % 3) * 46, 62 + math.floor((i - 1) / 3) * 48)
+	end
 	for i, entry in rail do
-		local column, row = (i - 1) % 2, math.floor((i - 1) / 2)
-		smallButton(gui, entry[1], UDim2.new(0, 10 + column * 50, 0.5, 42 + row * 48), Vector2.zero, function()
+		smallButton(gui, entry[1], spot(i), Vector2.zero, function()
 			if current == entry[2] then
 				close()
 			else
@@ -115,7 +117,7 @@ function Menu.start()
 			end
 		end)
 	end
-	smallButton(gui, "📨", UDim2.new(0, 10 + 50, 0.5, 42 + 4 * 48), Vector2.zero, function()
+	smallButton(gui, "📨", spot(#rail + 1), Vector2.zero, function()
 		pcall(function()
 			if SocialService:CanSendGameInviteAsync(player) then
 				SocialService:PromptGameInvite(player)

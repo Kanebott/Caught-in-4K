@@ -85,8 +85,8 @@ local function buildUi()
 	})
 
 	local _, _, label = Studs.button(gui, {
-		text = "📷 Camera (Q)", color = "blue", size = UDim2.fromOffset(150, 60),
-		anchorPoint = Vector2.new(0, 0.5), position = UDim2.new(0, 12, 0.5, 0),
+		text = "📷 Camera (Q)", color = "blue", size = UDim2.fromOffset(160, 60),
+		anchorPoint = Vector2.new(1, 0.5), position = UDim2.new(1, -12, 0.5, -76),
 		onClick = function()
 			setViewfinder(not State.viewfinder)
 		end,
