@@ -20,7 +20,13 @@ local Flex = require(Services.Flex)
 local LiveConfig = require(Services.LiveConfig)
 
 -- the city, the remotes and everything that listens for a loaded profile come first
+-- nobody spawns before there is ground to stand on (the city builds over several frames)
+Players.CharacterAutoLoads = false
 World.build()
+Players.CharacterAutoLoads = true
+for _, player in Players:GetPlayers() do
+	task.spawn(player.LoadCharacter, player)
+end
 Pages.start()
 Data.loaded:Connect(function(player)
 	Stats.setup(player)

@@ -1,5 +1,6 @@
 -- Builds the city (or clones the art thread's City model) and exposes its markers.
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local ServerStorage = game:GetService("ServerStorage")
 
 local Layout = require(ReplicatedStorage.Shared.Config.World)
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
@@ -37,6 +38,22 @@ local function loadCity(): Instance?
 		return built
 	end
 	return asset:Clone()
+end
+
+-- city templates are only needed by the server; taking them out of ReplicatedStorage saves phone memory
+local function keepOnlyActors()
+	local actors = {}
+	for _, moment in Moments do
+		for name in moment.actors do
+			actors[name] = true
+		end
+	end
+	local models = ReplicatedStorage.Assets.Models
+	for _, template in models:GetChildren() do
+		if not actors[template.Name] and not string.match(template.Name, "^Npc_") then
+			template.Parent = ServerStorage
+		end
+	end
 end
 
 local function readMarkers(city: Instance)
@@ -133,6 +150,7 @@ function World.build()
 	if city then
 		city.Parent = folder
 		readMarkers(city)
+		keepOnlyActors()
 	else
 		Placeholder.build(folder)
 	end
