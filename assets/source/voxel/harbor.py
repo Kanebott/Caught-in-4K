@@ -38,14 +38,19 @@ def lighthouse():
     for i in range(6): octo(M, 7 - i * .5, 4.4 + i * 7, 11.44 + i * 7, 'e8343c' if i % 2 else WHITE)
     y = 46.4; octo(M, 6.4, y, y + 1, INK); octo(M, 3.4, y + 1, y + 7, 'fff2b0', mat='N'); four(M, 2.9, 3.5, y + 1, y + 7, 1.6, 2.2, INK); four(M, 1.6, 2.2, y + 1, y + 7, 2.9, 3.5, INK); [octo(M, 4.6 - i * 1.3, y + 7 + i * 1.5, y + 8.54 + i * 1.5, 'e8343c' if i % 2 == 0 else 'c22824') for i in range(4)]; M.b(-.3, .3, y + 13, y + 17, -.3, .3, GOLD)
     [M.m(5.9, 6.3, y + 1, y + 3, z - .2, z + .2, WHITE) for z in (-2.4, 0, 2.4)]; M.b(-2, 2, 4.4, 12, -7.6, -6.6, '2f7de0'); win(M, 0, 20, -5.8, 2, 4, WHITE, True); return M
+COL6 = ('ff5d8f', 'ffd23c', '3fa0e8', '7ed348', 'ff8a1f', '9b6bff')
 def ferris():
-    M = new('FerrisWheel'); cy = 30; n = 12; COL = ('ff5d8f', 'ffd23c', '3fa0e8', '7ed348', 'ff8a1f', '9b6bff')
+    M = new('FerrisWheel'); cy = 30
     for s in (1, -1):
         for t in (1, -1): M.joint('A%d%d' % (s, t), (0, cy, 5 * s), rz=20 * t); M.b(-1, 1, cy - 32, cy, 4.4 * s, 5.6 * s, WHITE, 'A%d%d' % (s, t))
-        for i in range(n): a = i * 360 / n; j = M.joint('w%d_%d' % (s, i), (0, cy, 0), rz=a); M.b(-6.3, 6.3, cy + 22.6, cy + 23.8, 2.6 * s, 3.4 * s, COL[i % 6], j); M.b(-.35, .35, cy, cy + 23, 2.8 * s, 3.2 * s, WHITE, j)
-    M.cyl('z', (0, cy, 0), 12, 4, 'ff5d8f', mat='P'); M.cyl('z', (0, cy, 0), 12.6, 2, GOLD)
-    for i in range(n): a = math.radians(i * 360 / n); x, y = -math.sin(a) * 23, cy + math.cos(a) * 23; M.b(x - 2, x + 2, y - 5, y - 2, -2, 2, COL[i % 6]); M.b(x - 2.3, x + 2.3, y - .6, y + .1, -2.3, 2.3, WHITE); M.b(x - .2, x + .2, y - 2, y + .2, -2, 2, INK)
-    M.b(-16, 16, 0, 1, -9, 9, STONE); M.b(-4, 4, 1, 1.6, -7, 7, '2f7de0'); return M
+    M.cyl('z', (0, cy, 0), 12, 2.4, GOLD); M.b(-16, 16, 0, 1, -9, 9, STONE); M.b(-4, 4, 1, 1.6, -7, 7, '2f7de0'); return M
+def ferris_rotor():                                            # turns around (0, 30, 0), placed like the wheel
+    M = new('FerrisRotor'); cy = 30; n = 12
+    for s in (1, -1):
+        for i in range(n): a = i * 360 / n; j = M.joint('w%d_%d' % (s, i), (0, cy, 0), rz=a); M.b(-6.3, 6.3, cy + 22.6, cy + 23.8, 2.6 * s, 3.4 * s, COL6[i % 6], j); M.b(-.35, .35, cy, cy + 23, 2.8 * s, 3.2 * s, WHITE, j)
+    M.cyl('z', (0, cy, 0), 8, 4, 'ff5d8f', mat='P'); return M
+def ferris_cabin():                                            # hangs 23 studs from the hub; its hook is 5 above its floor
+    M = new('FerrisCabin'); C = '3fa0e8'; M.b(-2, 2, 0, 3, -2, 2, C); M.b(-2.05, 2.05, 1.2, 1.6, -2.05, 2.05, WHITE); M.b(-2.3, 2.3, 4.4, 5.1, -2.3, 2.3, WHITE); M.m(1.5, 1.9, 3, 4.5, -1.8, 1.8, INK); return M
 def fish_market():
     M = new('FishMarket'); W, D = 14, 9; B = '3f9fb8'; M.b(-W, W, 0, 15, -D, D, B); shop(M, W, -D, 'FRESH FISH', B, '1f5f7a', '3fa0e8'); gable(M, W, D, 15, 'e8534a', B, 6, 1, 1.2); M.b(-5, 4, 22.4, 26, -1, 1, 'ff9a5a'); M.b(-7, -5, 21.6, 26.8, -.8, .8, 'ff9a5a'); M.b(4, 6, 23, 25.4, -.9, .9, 'ff9a5a'); M.b(3.4, 4.4, 24.4, 25.2, -1.2, -1, INK, mat='S'); M.b(-3, 1, 26, 27, -.4, .4, 'e87a34'); return M
 def bridge_tower():
@@ -145,8 +150,11 @@ def balloon():                                                 # hangs in the sk
     return M
 def windmill():
     M = new('Windmill'); [octo(M, 8 - i * .9, i * 6, i * 6 + 6.05, 'fff4e0' if i % 2 else 'f0dfc0') for i in range(5)]; octo(M, 8.6, 0, 1.4, '8f94a0'); [octo(M, 5.4 - i * 1.5, 30 + i * 1.8, 31.85 + i * 1.8, 'c2453c') for i in range(3)]; M.b(-2.2, 2.2, 0, 9, -9, -7.4, WOOD); M.b(-1.7, 1.7, 0, 8.5, -9.3, -8, HULL); win(M, 0, 16, -6.6, 2.4, 3.4, WOOD, True); M.b(-1, 1, 27, 29, -8.6, -4, WOOD)
+    return M
+def windmill_sails():                                          # turns around its hub (0, 28, -8), placed like the windmill
+    M = new('WindmillSails'); M.b(-1.2, 1.2, 26.8, 29.2, -9, -7.8, WOOD)
     for i in range(4): j = M.joint('s%d' % i, (0, 28, -8), rz=20 + i * 90); M.b(-.35, .35, 28, 47, -8.6, -8, WOOD, j); M.b(.3, 3.8, 32, 46.6, -8.4, -8.2, 'fffaf0', j); [M.b(.2, 4, y, y + .4, -8.6, -8.1, WOOD, j) for y in (32, 39, 46.4)]
     return M
 
 
-ALL = [carousel, balloon, windmill, warehouse, crane, container, pier, fish_boat, sail_boat, lighthouse, ferris, fish_market, bridge_tower, bridge_span, stall_a, stall_b, stall_c, trade_hall, crates, barrels, cottage, apartment_home, loft_home, mansion_home, sky_mansion, garden_shed, pool, gate_harbor, gate_homes, gate_dock]
+ALL = [carousel, balloon, windmill, windmill_sails, ferris_rotor, ferris_cabin, warehouse, crane, container, pier, fish_boat, sail_boat, lighthouse, ferris, fish_market, bridge_tower, bridge_span, stall_a, stall_b, stall_c, trade_hall, crates, barrels, cottage, apartment_home, loft_home, mansion_home, sky_mansion, garden_shed, pool, gate_harbor, gate_homes, gate_dock]
