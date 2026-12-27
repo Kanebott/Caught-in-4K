@@ -2,9 +2,10 @@
 Heights: grass -.5, district ground -.35, road -.2, sidewalk and plaza 0. x = east, z = south."""
 import json, math, os, random, re
 from kit import HERE, MODELS, ASSETS, shade
+from kit import calm
 R = random.Random(4000); REC = {r['name']: r for r in json.load(open(os.path.join(HERE, 'out', 'models.json')))}
 RAW, PUT, MARK, RECTS, CIRC, ROADS = [], [], [], [], [], []
-GRASS, ROAD, WALK, LINE, WATER = '6fb85a', '5a5e6b', 'cfcdc6', 'ffd23c', '3f9fdc'
+GRASS, ROAD, WALK, LINE, WATER = '6fb85a', '5a5e6b', 'cfcdc6', 'eef0ea', '3f9fdc'
 
 
 def raw(x0, x1, y0, y1, z0, z1, col, mat='P', solid=True, tr=0, big=True): RAW.append((min(x0, x1), max(x0, x1), y0, y1, min(z0, z1), max(z0, z1), col, mat, solid, tr))
@@ -147,6 +148,8 @@ def build():
     for c in ((275, 0), (-275, 0), (0, -200), (-438, -438), (438, -438), (0, 55), (-52, 42), (30, 75), (-560, 455), (500, 540)): CIRC.append((*c, 12))
     uploads = dict(Plaza=(-52, 42), DowntownEast=(118, 156), Harbor=(40, 540), Cape=(560, 80), Toon=(-560, 80), Wilds=(60, -540), Haunted=(-580, -590), Neon=(580, -610), Market=(560, 560), Homes=(-520, 560), Midtown=(-300, 180), Uptown=(120, -300), Cape2=(760, -120), Toon2=(-770, -120), Island=(250, 1050))
     for k, (x, z) in uploads.items(): CIRC.append((x, z, 6))
+    # ---- seats for moments whose actors sit down
+    for m, dx, dz, n in (('ChessRage', 3, 0, 'Stool'), ('ChessRage', -3, 0, 'Stool'), ('JanitorPiano', 0, 1.5, 'Stool'), ('TwoCoffees', 1.5, 0, 'Bench')): x, z, a = spots[m]; assert a == 0; put(n, x + dx, z + dz, 0, force=True)
     # ---- downtown square
     F = dict(force=True); put('Fountain', 0, 14, **F)
     for x, z, y in ((20, 14, 90), (-20, 14, -90), (0, 34, 0), (-22, -44, 0), (30, -8, 0)): put('Bench', x, z, y, **F)
@@ -266,11 +269,11 @@ def build():
 
 def spread(name, tint):                                       # a tint names base colours; carry it over to the lighter and darker tones made from them
     if not tint: return None
-    have = {p['col'] for p in REC[name]['parts']}; out = {}
+    have = {p['col'] for p in REC[name]['parts']}; out = {}; f = REC[name].get('calm', 1)
     for b, t in tint.items():
         for k in [1] + [i / 100 for i in range(40, 140)]:
-            c = shade(b, k)
-            if c in have and c not in out: out[c] = shade(t, k)
+            c = calm(shade(b, k), f)
+            if c in have and c not in out: out[c] = calm(shade(t, k), f)
     return out or None
 def write():
     seen = {}

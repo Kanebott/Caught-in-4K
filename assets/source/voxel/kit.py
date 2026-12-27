@@ -26,6 +26,9 @@ def rot(rx=0, ry=0, rz=0):                                      # = CFrame.fromE
 
 def rgb(h, k=1.0): return tuple(int(min(255, max(0, round(int(h[i:i + 2], 16) * k)))) for i in (0, 2, 4))
 def shade(h, k): return '%02x%02x%02x' % rgb(h, k)
+def calm(h, k):                                                   # the world is quieter than what players should film: less saturation, a touch closer to mid value
+    if k >= 1: return h
+    r, g, b = rgb(h); y = .3 * r + .59 * g + .11 * b; return '%02x%02x%02x' % tuple(int(round(min(255, max(0, (y + (v - y) * k) * .98 + 2)))) for v in (r, g, b))
 def mul(a, b): return a[0] @ b[0], a[0] @ b[1] + a[1]
 def inv(a): return a[0].T, -a[0].T @ a[1]
 
@@ -141,7 +144,7 @@ class Model:
         os.makedirs(MODELS, exist_ok=True)
         open(os.path.join(MODELS, self.name + '.rbxmx'), 'w', encoding='utf8').write('\n'.join(out))
         if self.clips or self.use: self.write_clips()
-        return dict(name=self.name, sink=self.sink, stud=self.stud, size=[round(float(v), 2) for v in self.size], parts=self.posed())
+        return dict(name=self.name, calm=getattr(self, 'calm', 1), sink=self.sink, stud=self.stud, size=[round(float(v), 2) for v in self.size], parts=self.posed())
 
     def write_clips(self, fps=12, file=None):
         """assets/anims/<Name>Clips.luau: Rest = pose baked into the model, clips = sampled poses (only bones that move)."""

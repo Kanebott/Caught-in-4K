@@ -37,10 +37,10 @@ def bench():
 
 
 def wifi_spot():                                               # the race goal: glowing pad, big phone with an upload arrow, wifi arcs on top
-    M = Model('WifiSpot', 'big', solid=True); N, ND, P = '2b3350', '1b2138', '7a5cff'
+    M = Model('WifiSpot', 'big', solid=True); N, ND, P = '2b3350', '1b2138', 'ffcd50'; CY = 'ffcd50'                    # gold = 'look here', used by nothing else in the city
     octo(M, 3, 0, .25, ND); octo(M, 2.75, .25, .4, CY, mat='N'); octo(M, 2.5, .3, .5, N)
     M.b(-.75, .75, .5, 1.1, .3, 1.5, ND); M.b(-.45, .45, 1.0, 1.8, .55, 1.25, N)
-    M.b(-1.55, 1.55, 1.7, 6.4, .45, 1.2, ND); M.b(-1.7, 1.7, 1.9, 6.2, .5, 1.15, ND); M.b(-1.42, 1.42, 1.98, 6.12, .36, .5, '16305c', mat='S'); M.b(-1.42, 1.42, 1.98, 3.3, .34, .5, '1d4a8a', mat='S')
+    M.b(-1.55, 1.55, 1.7, 6.4, .45, 1.2, ND); M.b(-1.7, 1.7, 1.9, 6.2, .5, 1.15, ND); M.b(-1.42, 1.42, 1.98, 6.12, .36, .5, '1a2444', mat='S'); M.b(-1.42, 1.42, 1.98, 3.3, .34, .5, '26345e', mat='S')
     M.b(-.4, .4, 6.14, 6.24, .4, .5, INK, mat='S')
     M.b(-.32, .32, 2.7, 4.3, .24, .36, WHITE, mat='N')          # arrow shaft, head in four steps
     for i, w in enumerate((1.05, .78, .5, .22)): M.b(-w, w, 4.25 + i * .28, 4.55 + i * .28, .24, .36, WHITE, mat='N')
@@ -52,7 +52,7 @@ def wifi_spot():                                               # the race goal: 
         for s in (1, -1): M.b(r * .4 * s, r * .78 * s, y + r * .12, y + r * .12 + .3, .65, .95, CY, mat='N'); M.b(r * .72 * s, r * s, y - r * .12, y - r * .12 + .3, .65, .95, CY, mat='N')
     for s in (1, -1):                                             # cable + bollards
         M.b(2.0 * s, 2.4 * s, .5, 1.5, -1.6, -1.2, N); M.b(1.95 * s, 2.45 * s, 1.5, 1.7, -1.65, -1.15, CY, mat='N')
-    M.b(1.0, 1.9, .5, 1.5, 1.5, 2.2, 'ffc42e'); M.b(1.1, 1.8, .8, 1.2, 1.44, 1.5, INK, mat='S'); return M
+    M.b(1.0, 1.9, .5, 1.5, 1.5, 2.2, N); M.b(1.1, 1.8, .8, 1.2, 1.44, 1.5, INK, mat='S'); return M
 
 
 def food_cart():
