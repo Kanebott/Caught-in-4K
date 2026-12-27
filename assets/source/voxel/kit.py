@@ -34,17 +34,17 @@ class Model:
     def __init__(self, name, stud='fine', solid=False):
         """solid: big parts collide and can be hit by rays (world props)"""
         self.name, self.stud, self.solid = name, stud, solid
-        self.parts = []; self.j = {None: (I3, np.zeros(3), None)}; self.bones = {}; self.rest = {}; self.clips = {}
+        self.parts = []; self.j = {None: (I3, np.zeros(3), None)}; self.bones = {}; self.rest = {}; self.clips = {}; self.base = None     # base: joint used when none is named (tilts a whole house)
 
     def joint(self, name, pivot, rx=0, ry=0, rz=0, parent=None):
-        R, t, bone = self.j[parent]; p = np.array(pivot, float); r = rot(rx, ry, rz)
+        R, t, bone = self.j[parent or self.base]; p = np.array(pivot, float); r = rot(rx, ry, rz)
         self.j[name] = (R @ r, R @ (p - r @ p) + t, bone); return name
 
     def bone(self, name, pivot, parent=None):
         self.bones[name] = (np.array(pivot, float), parent); self.j[name] = (I3, np.zeros(3), name); return name
 
     def _add(self, c, s, R, col, on, mat, shape, tr):
-        jr, jt, bone = self.j[on]; e = .0012 * len(self.parts)     # later part wins on shared faces, so nothing flickers
+        jr, jt, bone = self.j[on or self.base]; e = .0012 * len(self.parts)     # later part wins on shared faces, so nothing flickers
         self.parts.append(dict(c=jr @ np.array(c, float) + jt, s=[a + e for a in s], R=jr @ R, col=col, on=bone, mat=mat, shape=shape, tr=tr))
 
     def b(self, x0, x1, y0, y1, z0, z1, col, on=None, mat='P', tr=0):
@@ -81,7 +81,7 @@ class Model:
         return lo, hi
 
     def write(self):
-        lo, hi = self.bounds()
+        lo, hi = self.bounds(); self.sink = max(0., -float(lo[1])) if not self.bones else 0.      # how deep the model reaches below its own ground line
         if not self.bones:
             for p in self.parts: p['c'] = p['c'] - np.array((0, lo[1], 0))      # feet exactly on the floor
             hi[1] -= lo[1]; lo[1] = 0
@@ -133,7 +133,7 @@ class Model:
         os.makedirs(MODELS, exist_ok=True)
         open(os.path.join(MODELS, self.name + '.rbxmx'), 'w', encoding='utf8').write('\n'.join(out))
         if self.clips: self.write_clips()
-        return dict(name=self.name, stud=self.stud, size=[round(float(v), 2) for v in self.size], parts=self.posed())
+        return dict(name=self.name, sink=self.sink, stud=self.stud, size=[round(float(v), 2) for v in self.size], parts=self.posed())
 
     def write_clips(self, fps=12):
         """assets/anims/<Name>Clips.luau: Rest = pose baked into the model, clips = sampled poses (only bones that move)."""

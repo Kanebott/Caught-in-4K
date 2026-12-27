@@ -3,7 +3,7 @@ import json, os, sys
 import people, critters, stage1_props, vehicles, town
 from kit import HERE
 mods = [people, critters, stage1_props, vehicles, town]
-for extra in ('city', 'moments', 'universe', 'gear'):
+for extra in ('lite', 'downtown', 'universe', 'harbor', 'cast', 'actors', 'gear'):
     if os.path.exists(os.path.join(HERE, extra + '.py')): mods.append(__import__(extra))
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 out = [f().write() for m in mods for f in m.ALL]

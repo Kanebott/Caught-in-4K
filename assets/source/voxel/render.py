@@ -114,3 +114,22 @@ def lineup(names, path, gap=1.2, yaw=-22, ground='6fb35c', res=(1800, 640), pitc
         w = R[n]['size'][0]; w = max(w, R[n]['size'][2] * .6); x += w / 2; put(sc, R[n], -x, 0, yaw, key=n); x += w / 2 + gap; H = max(H, R[n]['size'][1])
     x -= gap; span = max(x * 1.06, H * 1.25 * res[0] / res[1]); d = span * lens / 36
     shoot(sc, path, (-x / 2, H * .5 + d * math.sin(math.radians(pitch)), -d * math.cos(math.radians(pitch))), (-x / 2, H * .47, 0), lens)
+
+
+def city():
+    """the whole map out of out/city.json, one scene; then call shoot() from anywhere"""
+    R = load(); C = json.load(open(os.path.join(OUT, 'city.json'))); sc = scene('C4K City'); stage(sc, None, res=(1900, 1060), samples=16); T = {}
+    g = dict(name='Slabs', stud='big', parts=[dict(c=[(a + b) / 2, (c + d) / 2, (e + f) / 2], s=[b - a, d - c, f - e], R=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], col=col, mat=m, shape='box', tr=tr) for a, b, c, d, e, f, col, m, so, tr in C['raw'] if tr < 1]); put(sc, g)
+    for n, x, y, z, yaw, s, tint in C['put']:
+        k = n
+        if tint:
+            k = n + json.dumps(tint, sort_keys=True)
+            if k not in T: T[k] = dict(R[n], parts=[dict(p, col=tint.get(p['col'].lower(), p['col'])) for p in R[n]['parts']])
+        o = put(sc, T.get(k, R[n]), x, z, yaw, y, s, key=k)
+    return sc
+
+
+def look(path, eye, at, lens=35, ortho=None, res=None):
+    sc = bpy.data.scenes['C4K City']
+    if res: sc.render.resolution_x, sc.render.resolution_y = res
+    shoot(sc, path, eye, at, lens, ortho)

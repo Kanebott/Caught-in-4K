@@ -90,13 +90,14 @@ def street_lamp():
     M.b(-1.5, 1.5, 6.6, 6.75, -.1, .1, IRON); M.m(.35, 1.4, 4.4, 6.6, -.06, .06, '3fa0e8'); M.m(.35, 1.4, 5.2, 5.6, -.09, .09, WHITE); return M
 
 
-def window(M, x, y, z, w, h, frame, lit=False, sill=True, box=None, s=-1):
-    M.b(x - w / 2, x + w / 2, y, y + h, z, z + .12 * s, LIT if lit else GLS, mat='N' if lit else 'S')
-    M.b(x - w / 2 - .25, x + w / 2 + .25, y + h, y + h + .3, z, z + .35 * s, frame)
-    for sx in (1, -1): M.b(x + sx * w / 2, x + sx * (w / 2 + .25), y, y + h, z, z + .28 * s, frame)
-    M.b(x - .09, x + .09, y, y + h, z, z + .22 * s, frame); M.b(x - w / 2, x + w / 2, y + h * .55, y + h * .55 + .16, z, z + .2 * s, frame)
-    if sill: M.b(x - w / 2 - .35, x + w / 2 + .35, y - .3, y, z, z + .55 * s, frame)
+def window(M, x, y, z, w, h, frame, lit=False, sill=True, box=None, s=-1):                 # frame slab, pane in front, one mullion, sill
+    M.b(x - w / 2 - .28, x + w / 2 + .28, y - .1, y + h + .3, z, z + .2 * s, frame); M.b(x - w / 2, x + w / 2, y + .1, y + h, z, z + .28 * s, LIT if lit else GLS, mat='N' if lit else 'S'); M.b(x - .1, x + .1, y, y + h, z, z + .36 * s, frame)
+    if sill: M.b(x - w / 2 - .35, x + w / 2 + .35, y - .3, y + .05, z, z + .6 * s, frame)
     if box: M.b(x - w / 2, x + w / 2, y - .1, y + .45, z + .2 * s, z + .8 * s, '8a5228'); M.b(x - w / 2 + .1, x + w / 2 - .1, y + .4, y + .8, z + .25 * s, z + .75 * s, box)
+
+
+def back(M, W, D, ys, trim, h=4.4):                                # the courtyard side: one framed window band per floor
+    for y in ys: M.b(-W + 1.6, W - 1.6, y - .3, y + h + .3, D, D + .2, trim); M.b(-W + 2, W - 2, y, y + h, D, D + .3, GLS, mat='S'); [M.b(x - .7, x + .7, y - .1, y + h + .1, D, D + .36, trim) for x in (-W / 3, W / 3)]
 
 
 def front(M, W, z, wall, trim, accent, a1, a2, sign):           # shop floor 0..10.5: plinth, glass, door 5 x 8.5, awning, sign board
@@ -106,8 +107,8 @@ def front(M, W, z, wall, trim, accent, a1, a2, sign):           # shop floor 0..
     M.b(a - .4, b + .4, 1.6, 8.9, z, z - .3, accent); M.b(a, b, 2.2, 8.3, z, z - .42, LIT, mat='N'); n = max(1, round((b - a) / 4))
     for i in range(1, n): x = a + (b - a) * i / n; M.b(x - .14, x + .14, 2.2, 8.3, z, z - .55, accent)
     M.b(a - .5, b + .5, 1.3, 1.7, z, z - .9, trim)
-    n = int(round(2 * W / 2)); w = 2 * W / n; M.joint('Awning', (0, 10, z), rx=-20)
-    for i in range(n): c = a1 if i % 2 else a2; M.b(-W + i * w, -W + (i + 1) * w, 9.7, 10.0, z, z - 3.4, c, 'Awning'); M.b(-W + i * w, -W + (i + 1) * w, 9.0 + .15 * (i % 2), 9.75, z - 3.3, z - 3.5, c, 'Awning')
+    n = int(round(2 * W / 2.4)) // 2 * 2 + 1; w = 2 * W / n; M.joint('Awning', (0, 10, z), rx=-20); M.b(-W, W, 9.7, 10.0, z, z - 3.35, a2, 'Awning')
+    for i in range(0, n, 2): M.b(-W + i * w, -W + (i + 1) * w, 9.15, 10.06, z, z - 3.5, a1, 'Awning')
     M.b(-W + 1, W - 1, 10.3, 12.3, z, z - .5, sign); M.b(-W + 1.3, W - 1.3, 10.6, 12.0, z, z - .62, shade(sign, .75)); return a, b
 
 
@@ -117,13 +118,14 @@ def building():                                                # cafe: brick, th
     for x, y in ((-1.2, 10.9), (-.4, 10.8), (.4, 10.9)): M.b(x - .3, x + .3, y, y + .7, -D - .5, -D - .75, 'ffc42e', mat='S')
     M.b(-1.6, 1.1, 11.55, 11.8, -D - .5, -D - .75, 'ffc42e', mat='S')
     M.b(-W - .3, W + .3, 12.6, 13.3, -D - .5, D + .3, T); M.b(-W - .5, W + .5, H - 1.4, H - .7, -D - .7, D + .5, T); M.b(-W - 1, W + 1, H - .7, H + .5, -D - 1.1, D + 1, shade(T, .92)); M.b(-W + .2, W - .2, H + .5, H + .7, -D + .2, D - .2, '6b6f7a')
-    for i in range(9): x = -W + .9 + i * (2 * W - 1.8) / 8; M.b(x - .35, x + .35, H - 2.3, H - 1.3, -D, -D - .6, T)
+    for i in range(6): x = -W + 1.2 + i * (2 * W - 2.4) / 5; M.b(x - .35, x + .35, H - 2.3, H - 1.3, -D, -D - .6, T)
     for y in range(3):                                           # quoins
         for k in range(4): h = 13.6 + k * 4; M.m(W - (1.6 if k % 2 else 1.1), W + .12, h, h + 1.6, -D - .14, -D + 1, T) if y == 0 else None
     for f, y in enumerate((15, 22)):
         for i, x in enumerate((-7.2, 0, 7.2)): window(M, x, y, -D, 3.4, 4.6, T, lit=(f, i) in ((0, 2), (1, 0)), box=('ff6f9f', None, 'ffd23c')[i] if f == 0 else None)
     for s in (1, -1):
         for y in (15, 22): M.b(W * s, (W + .12) * s, y, y + 4.6, -2, 2, GLS, mat='S'); M.b(W * s, (W + .5) * s, y - .3, y, -2.5, 2.5, T); M.b(W * s, (W + .35) * s, y + 4.6, y + 4.95, -2.4, 2.4, T)
+    back(M, W, D, (4, 15, 22), T)
     for x in (3.5, 7.5):                                         # water tank on legs
         for z in (0, 4): M.b(x - .2, x + .2, H, H + 2.6, z - .2, z + .2, IRON)
     M.b(2.8, 8.2, H + 2.5, H + 2.9, -.7, 4.7, '6b4226'); M.cyl('y', (5.5, H + 5, 2), 4.4, 5, 'a8703f', mat='P'); M.cyl('y', (5.5, H + 4, 2), .3, 5.15, IRON); M.cyl('y', (5.5, H + 6, 2), .3, 5.15, IRON); M.cyl('y', (5.5, H + 7.5, 2), .8, 5.6, '5c3519', mat='P'); M.cyl('y', (5.5, H + 8.1, 2), .7, 3, '5c3519', mat='P')
@@ -135,6 +137,7 @@ def building_b():                                              # bakery house: s
     M.b(-W, W, 0, H, -D, D, B); front(M, W, -D, B, T, 'b0482f', 'fff4e0', 'ff6f9f', 'b0482f'); M.b(-W - .3, W + .3, 12.6, 13.2, -D - .5, D + .3, T)
     M.b(-1.5, 1.5, 10.9, 11.7, -D - .5, -D - .8, 'f0b35a', mat='S'); M.b(-1.1, 1.1, 11.6, 11.95, -D - .5, -D - .8, 'ffca78', mat='S')
     for i, x in enumerate((-5.6, 0, 5.6)): window(M, x, 14.6, -D, 3, 4.6, T, lit=i == 1, box=('ff5a4a', 'ff5a4a', 'ff5a4a')[i])
+    back(M, W, D, (4, 14.6), T)
     n = 9
     for i in range(n):                                           # stepped gable + roof shell
         w = W + .9 - i * 1.1; y = H + i * 1.1; M.b(-w, w, y, y + 1.12, -D + .8, D + .8, R if i % 2 else RD); M.b(-w - .1, w + .1, y, y + 1.12, -D - .5, -D + .9, T if i % 1 == 0 else B)

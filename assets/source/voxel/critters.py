@@ -131,7 +131,7 @@ def robot():                                                   # the one who wai
     hope = lambda t: {'Head': (16, 6 * S(TAU * .5 * t), 0), 'Antenna': (0, 0, 14 * S(TAU * 2 * t)), 'ArmR': (76, 0, 4), 'ForeR': (40, 0, 0), 'ArmL': (60, 0, -10), 'ForeL': (50, 0, 0), 'LegR': (20 * S(TAU * 1.2 * t), 0, 0), 'LegL': (-20 * S(TAU * 1.2 * t), 0, 0)}
     joy = lambda t: {'Head': (14, 0, 12 * S(TAU * 2 * t)), 'Antenna': (0, 0, 30 * S(TAU * 4 * t)), 'ArmR': (170, 0, 20 + 16 * S(TAU * 2 * t)), 'ArmL': (170, 0, -20 - 16 * S(TAU * 2 * t)), 'LegR': (0, 0, 12), 'LegL': (0, 0, -12)}
     drop = lambda t: {'Body': (-6, 0, 0, 0, -1.2, 0), 'LegR': (84, 0, 8, 0, -1.2, 0), 'LegL': (84, 0, -8, 0, -1.2, 0), 'Head': (-26 + 3 * S(TAU * t / 4), 0, 0), 'Antenna': (0, 0, -74), 'ArmR': (34, 0, 0), 'ForeR': (30, 0, 0), 'ArmL': (30, 0, 0)}
-    M.rest = wait(.5); M.clips = dict(idle=(6, True, wait) if False else (12, True, wait), action=(7, False, track((0, wait), (.8, hope), (7, hope))), payoffA=(9, False, track((0, hope), (.4, joy), (9, joy))), payoffB=(9, False, track((0, hope), (1.5, wait), (4, wait), (5.2, drop), (9, drop))), Idle=(12, True, wait), Cheer=(1, True, joy)); return M
+    M.rest = wait(.5); M.clips = dict(idle=(12, True, wait), action=(7, False, track((0, wait), (.8, hope), (7, hope))), payoffA=(9, False, track((0, hope), (.4, joy), (9, joy))), payoffB=(9, False, track((0, hope), (1.5, wait), (4, wait), (5.2, drop), (9, drop))), Idle=(12, True, wait), Cheer=(1, True, joy)); return M
 
 
 ALL = [seagull, cat, dog, raccoon, robot, hat, sandwich]
