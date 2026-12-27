@@ -1,0 +1,53 @@
+-- A beam from the player to the next goal: nearest moment, or the Wi-Fi spot when holding a clip.
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+
+local State = require(script.Parent.State)
+local MomentRenderer = require(script.Parent.MomentRenderer)
+
+local Guide = {}
+local player = Players.LocalPlayer
+
+function Guide.start()
+	local terrain = workspace.Terrain
+	local from = Instance.new("Attachment")
+	local to = Instance.new("Attachment")
+	from.Parent, to.Parent = terrain, terrain
+	local beam = Instance.new("Beam")
+	beam.Attachment0, beam.Attachment1 = from, to
+	beam.FaceCamera = true
+	beam.Width0, beam.Width1 = 0.5, 0.5
+	beam.Transparency = NumberSequence.new(0.35)
+	beam.Parent = terrain
+
+	RunService.RenderStepped:Connect(function()
+		local rootPart = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		local target: Vector3?
+		if rootPart and not State.viewfinder then
+			if #State.clips > 0 then
+				local world = workspace:FindFirstChild("World")
+				local pad = world and world:FindFirstChild("WifiPad") :: BasePart?
+				target = pad and pad.Position
+				beam.Color = ColorSequence.new(Color3.fromRGB(63, 169, 245))
+			else
+				local best = math.huge
+				for _, run in MomentRenderer.active do
+					local distance = (run.origin.Position - rootPart.Position).Magnitude
+					if distance < best then
+						best, target = distance, run.origin.Position
+					end
+				end
+				beam.Color = ColorSequence.new(Color3.fromRGB(255, 205, 80))
+			end
+		end
+		if rootPart and target and (target - rootPart.Position).Magnitude > 16 then
+			from.WorldPosition = rootPart.Position - Vector3.new(0, 2, 0)
+			to.WorldPosition = target + Vector3.new(0, 1, 0)
+			beam.Enabled = true
+		else
+			beam.Enabled = false
+		end
+	end)
+end
+
+return Guide

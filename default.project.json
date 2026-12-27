@@ -1,0 +1,21 @@
+{
+  "name": "CaughtIn4K",
+  "tree": {
+    "$className": "DataModel",
+    "ReplicatedStorage": {
+      "Shared": { "$path": "src/shared" },
+      "Assets": {
+        "$className": "Folder",
+        "Models": { "$path": "assets/models" },
+        "VFX": { "$path": "assets/vfx" },
+        "Anims": { "$path": "assets/anims" },
+        "SoundIds": { "$path": "assets/SoundIds.luau" }
+      }
+    },
+    "ServerScriptService": { "Server": { "$path": "src/server" } },
+    "StarterPlayer": {
+      "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
+    },
+    "Lighting": { "$properties": { "ClockTime": 14, "Brightness": 2 } }
+  }
+}

@@ -1,0 +1,80 @@
+-- Reads a clip's camera samples against the moments that were running. Server only uses it.
+local Config = require(script.Parent.Config.Game)
+local Moments = require(script.Parent.Config.Moments)
+local MomentPath = require(script.Parent.MomentPath)
+local Framing = require(script.Parent.Framing)
+
+local ClipJudge = {}
+
+export type Sample = { time: number, camera: CFrame }
+export type Instance_ = { uid: number, momentId: string, start: number, origin: CFrame, ending: string }
+export type Result = { uid: number, momentId: string, framing: number, hook: boolean, payoff: boolean, framedSeconds: number }
+
+local SUBJECT_HEIGHT = 2.5
+
+local function judgeOne(samples: { Sample }, run: Instance_, isVisible: (Vector3, Vector3) -> boolean): Result?
+	local moment = Moments[run.momentId]
+	local clipStart = samples[1].time
+	local framedCount, qualitySum, hook, payoffCount = 0, 0, false, 0
+	for _, sample in samples do
+		local t = sample.time - run.start
+		if t < 0 or t > moment.duration then
+			continue
+		end
+		local ending = if t >= moment.payoff then run.ending else nil
+		local sum, best = 0, 0
+		for _, subject in moment.subjects do
+			local point = MomentPath.sample(run.momentId, subject, ending, t, run.origin).Position
+				+ Vector3.new(0, SUBJECT_HEIGHT, 0)
+			local quality = Framing.pointQuality(sample.camera, point)
+			if quality > 0 and not isVisible(sample.camera.Position, point) then
+				quality = 0
+			end
+			sum += quality
+			best = math.max(best, quality)
+		end
+		if best <= 0 then
+			continue
+		end
+		framedCount += 1
+		qualitySum += (best + sum / #moment.subjects) / 2
+		if t >= moment.hook and t <= moment.hook + 3 and sample.time - clipStart <= Config.Framing.HookWindow then
+			hook = true
+		end
+		if t >= moment.payoff and t <= moment.payoff + 4 then
+			payoffCount += 1
+		end
+	end
+	local framedSeconds = framedCount * Config.Camera.SampleInterval
+	if framedSeconds < Config.Framing.MinFramedSeconds then
+		return nil
+	end
+	return {
+		uid = run.uid,
+		momentId = run.momentId,
+		framing = qualitySum / framedCount,
+		hook = hook,
+		payoff = payoffCount * Config.Camera.SampleInterval >= 1,
+		framedSeconds = framedSeconds,
+	}
+end
+
+-- The clip belongs to whichever moment it shows best.
+function ClipJudge.judge(samples: { Sample }, runs: { Instance_ }, isVisible: (Vector3, Vector3) -> boolean): Result?
+	if #samples == 0 then
+		return nil
+	end
+	local winner: Result?, winnerWeight = nil, 0
+	for _, run in runs do
+		local result = judgeOne(samples, run, isVisible)
+		if result then
+			local weight = result.framing * result.framedSeconds
+			if weight > winnerWeight then
+				winner, winnerWeight = result, weight
+			end
+		end
+	end
+	return winner
+end
+
+return ClipJudge
