@@ -8,6 +8,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Studs = require(script.Parent.Parent.UI.Studs)
 local Hud = require(script.Parent.Hud)
 local Replay = require(script.Parent.Replay)
+local sound = require(script.Parent.Sound)
 
 local Menu = {}
 local player = Players.LocalPlayer
@@ -110,6 +111,7 @@ function Menu.start()
 	end
 	for i, entry in rail do
 		smallButton(gui, entry[1], spot(i), Vector2.zero, function()
+			sound("Click")
 			if current == entry[2] then
 				close()
 			else
@@ -128,6 +130,9 @@ function Menu.start()
 	-- chain-reaction tools
 	for i, tool in { { "🍌", "banana" }, { "🐦", "pigeons" }, { "📢", "horn" } } do
 		smallButton(gui, tool[1], UDim2.new(1, -12 - (i - 1) * 52, 0.5, 46), Vector2.new(1, 0), function()
+			if tool[2] == "horn" then
+				sound("AirHorn")
+			end
 			Net.get("Action"):FireServer("tool", tool[2])
 		end)
 	end

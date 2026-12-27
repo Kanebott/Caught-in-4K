@@ -1,7 +1,6 @@
 --[[
 Mood per district (docs/ALIVE_AND_COLOR.md). Grading is gentle and changes over a few
-seconds, so it is felt more than noticed. Sound ids are 0 until audio is uploaded;
-0 stays silent.
+seconds, so it is felt more than noticed. Sound ids live in assets/SoundIds.luau.
 ]]
 local rgb = Color3.fromRGB
 
@@ -21,17 +20,14 @@ return {
 		HauntedSide = { tint = rgb(228, 220, 250), saturation = -0.22, contrast = 0.06, haze = rgb(140, 125, 170), motes = { rgb(190, 180, 230), 6 } },
 		NeonFuture = { tint = rgb(232, 232, 255), saturation = 0, contrast = 0.1, haze = rgb(90, 90, 150), motes = { rgb(90, 240, 255), 5 } },
 	},
-	-- bed = looping background, calls = one-offs at random moments
-	Sounds = {
-		Downtown = { bed = 0, calls = { 0 } },
-		Harbor = { bed = 0, calls = { 0 } },
-		CapeCity = { bed = 0, calls = { 0 } },
-		ToonTown = { bed = 0, calls = { 0 } },
-		MonsterWilds = { bed = 0, calls = { 0 } },
-		HauntedSide = { bed = 0, calls = { 0 } },
-		NeonFuture = { bed = 0, calls = { 0 } },
-		Homes = { bed = 0, calls = { 0 } },
-		MarketDock = { bed = 0, calls = { 0 } },
+	-- one-off calls per district; the looping bed is SoundIds["Bed_" .. district]
+	Calls = {
+		Downtown = { "Pigeon", "Dog", "CarHorn" },
+		Harbor = { "Gull" },
+		MarketDock = { "Gull", "Dog" },
+		Homes = { "Dog", "Pigeon" },
+		CapeCity = { "CarHorn" },
+		ToonTown = { "Dog", "CarHorn" },
 	},
 	Flocks = { -- birds that take off when a player gets close
 		{ x = -18, z = 30 }, { x = 24, z = -40 }, { x = -110, z = 120 }, { x = 30, z = 520 },

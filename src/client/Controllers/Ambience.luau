@@ -11,6 +11,7 @@ local TweenService = game:GetService("TweenService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Ambience)
 local World = require(ReplicatedStorage.Shared.Config.World)
+local sound = require(script.Parent.Sound)
 
 local Ambience = {}
 local player = Players.LocalPlayer
@@ -43,8 +44,8 @@ local grade: ColorCorrectionEffect
 local air: Atmosphere
 local motes: ParticleEmitter
 local moteBox: Part
-local bed: Sound
-local calls: { number } = {}
+local bed: Sound?
+local calls: { string } = {}
 
 local function enter(name: string)
 	local mood = Config.Districts[name] or Config.Districts.Road
@@ -56,15 +57,11 @@ local function enter(name: string)
 		motes.Color = ColorSequence.new(mood.motes[1])
 		motes.Rate = mood.motes[2]
 	end
-	local sounds = Config.Sounds[name]
-	calls = sounds and sounds.calls or {}
-	local id = sounds and sounds.bed or 0
-	if id == 0 then
-		bed:Stop()
-	else
-		bed.SoundId = "rbxassetid://" .. id
-		bed:Play()
+	calls = Config.Calls[name] or {}
+	if bed then
+		bed:Destroy()
 	end
+	bed = sound.loop("Bed_" .. name, SoundService)
 end
 
 local function build()
@@ -89,11 +86,6 @@ local function build()
 	motes.LightEmission = 0.5
 	motes.Parent = moteBox
 	moteBox.Parent = workspace
-
-	bed = Instance.new("Sound")
-	bed.Looped = true
-	bed.Volume = 0.25
-	bed.Parent = SoundService
 
 	-- the fountain throws a little water
 	local spout = localPart(Vector3.one)
@@ -244,14 +236,11 @@ function Ambience.start()
 
 			if tick * STEP >= nextCall then
 				nextCall = tick * STEP + random:NextNumber(6, 16)
-				local id = #calls > 0 and calls[random:NextInteger(1, #calls)] or 0
-				if id ~= 0 then
-					local call = Instance.new("Sound")
-					call.SoundId = "rbxassetid://" .. id
-					call.Volume = 0.35
-					call.PlaybackSpeed = random:NextNumber(0.9, 1.1)
-					SoundService:PlayLocalSound(call)
-					call:Destroy()
+				if #calls > 0 then
+					-- from somewhere around the listener, so it has a direction
+					local eye = workspace.CurrentCamera.CFrame.Position
+					local angle = random:NextNumber(0, math.pi * 2)
+					sound(calls[random:NextInteger(1, #calls)], eye + Vector3.new(math.cos(angle) * 40, 4, math.sin(angle) * 40))
 				end
 			end
 		end

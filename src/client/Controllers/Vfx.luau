@@ -2,7 +2,10 @@
 local Debris = game:GetService("Debris")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
+local sound = require(script.Parent.Sound)
+
 return function(name: string, position: Vector3)
+	sound((string.gsub(name, "^VFX_", "")), position)
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild("VFX")
 	local template = folder and folder:FindFirstChild(name)

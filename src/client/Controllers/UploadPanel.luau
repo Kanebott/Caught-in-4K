@@ -8,7 +8,6 @@ local Studs = require(script.Parent.Parent.UI.Studs)
 local State = require(script.Parent.State)
 local Hud = require(script.Parent.Hud)
 local Vfx = require(script.Parent.Vfx)
-local sound = require(script.Parent.Sound)
 
 local UploadPanel = {}
 local body: Frame
@@ -114,7 +113,6 @@ function UploadPanel.start()
 	end)
 	Net.get("Notice").OnClientEvent:Connect(function(kind, payload)
 		if kind == "uploaded" then
-			sound("UploadSuccess")
 			local character = game:GetService("Players").LocalPlayer.Character
 			if character then
 				Vfx("VFX_UploadSuccess", character:GetPivot().Position)

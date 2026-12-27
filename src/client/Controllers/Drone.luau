@@ -3,10 +3,13 @@ local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local UserInputService = game:GetService("UserInputService")
 
+local sound = require(script.Parent.Sound)
+
 local Drone = {}
 local player = Players.LocalPlayer
 local SPEED = 45
 local connection: RBXScriptConnection?
+local hum: Sound?
 
 function Drone.setFlying(flying: boolean)
 	local camera = workspace.CurrentCamera
@@ -17,6 +20,10 @@ function Drone.setFlying(flying: boolean)
 		if connection then
 			connection:Disconnect()
 			connection = nil
+			if hum then
+				hum:Destroy()
+				hum = nil
+			end
 			local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			if root then
 				root.Anchored = false
@@ -33,6 +40,7 @@ function Drone.setFlying(flying: boolean)
 	local _, yaw = camera.CFrame:ToOrientation()
 	local pitch = -0.2
 	camera.CameraType = Enum.CameraType.Scriptable
+	hum = sound.loop("Drone", camera)
 	connection = RunService.RenderStepped:Connect(function(delta)
 		-- look: right mouse drag, right stick or a second finger; move: WASD / thumbstick, E up, C down
 		local look = UserInputService:GetMouseDelta()

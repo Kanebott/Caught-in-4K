@@ -61,6 +61,7 @@ local function toggleRecord()
 	local on = not State.recording
 	Net.get("SetRecording"):FireServer(on)
 	if on then
+		sound("RecordStart")
 		sound("Shutter")
 		local camera = workspace.CurrentCamera
 		Vfx("VFX_CameraFlash", (camera.CFrame * CFrame.new(0, 0, -6)).Position)

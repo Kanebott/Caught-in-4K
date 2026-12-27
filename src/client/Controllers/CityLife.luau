@@ -9,6 +9,7 @@ local RunService = game:GetService("RunService")
 
 local Animations = require(script.Parent.Animations)
 local Studs = require(script.Parent.Parent.UI.Studs)
+local sound = require(script.Parent.Sound)
 
 local CityLife = {}
 local player = Players.LocalPlayer
@@ -221,6 +222,9 @@ local function step(delta: number)
 			end
 		end
 		if blocked then
+			if mover.bubble ~= "beep!" then
+				sound("CarHorn", at.Position)
+			end
 			bubble(mover, "beep!")
 		else
 			if not greet then

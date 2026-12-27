@@ -2,15 +2,23 @@
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 
+local sound = require(script.Parent.Sound)
+
 local player = Players.LocalPlayer
 
 local VehicleController = {}
 
 function VehicleController.start()
+	local engine: Sound?
+	local engineFor: Instance?
 	RunService.Heartbeat:Connect(function(delta)
 		local humanoid = player.Character and player.Character:FindFirstChildOfClass("Humanoid")
 		local seat = humanoid and humanoid.SeatPart
 		if not seat or not seat:IsA("VehicleSeat") then
+			if engine then
+				engine:Destroy()
+				engine, engineFor = nil, nil
+			end
 			return
 		end
 		local model = seat.Parent :: Model
@@ -19,6 +27,15 @@ function VehicleController.start()
 			return
 		end
 		local speed = model:GetAttribute("Speed") :: number
+		if engineFor ~= body then
+			if engine then
+				engine:Destroy()
+			end
+			engine, engineFor = sound.loop("Engine", body), body
+		end
+		if engine then
+			engine.PlaybackSpeed = 0.7 + math.min(body.AssemblyLinearVelocity.Magnitude / speed, 1) * 0.6
+		end
 
 		local params = RaycastParams.new()
 		params.FilterDescendantsInstances = { model, player.Character :: Model }

@@ -10,7 +10,6 @@ local ActorModels = require(script.Parent.ActorModels)
 local Animations = require(script.Parent.Animations)
 local Studs = require(script.Parent.Parent.UI.Studs)
 local Vfx = require(script.Parent.Vfx)
-local sound = require(script.Parent.Sound)
 
 local MomentRenderer = {}
 MomentRenderer.active = {} :: { [Instance]: any }
@@ -50,7 +49,6 @@ local function add(node: Instance)
 	}
 	run.marker, run.label = marker(run.origin)
 	MomentRenderer.active[node] = run
-	sound("MomentAlert")
 	Vfx("VFX_MomentAlert", run.marker.Position)
 end
 
