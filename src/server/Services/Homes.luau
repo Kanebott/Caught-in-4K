@@ -10,6 +10,7 @@ local Data = require(script.Parent.Data)
 local Stats = require(script.Parent.Stats)
 local Pages = require(script.Parent.Pages)
 local World = require(script.Parent.World)
+local Props = require(script.Parent.Props)
 
 local Homes = {}
 
@@ -86,8 +87,10 @@ local function build(player: Player): Model?
 		if item then
 			local size = Vector3.new(item.size[1], item.size[2], item.size[3])
 			local cf = base * CFrame.new(placed.x, size.Y / 2, placed.z) * CFrame.Angles(0, math.rad(placed.r), 0)
-			local furniture = part(model, size, cf, Color3.fromRGB(item.color[1], item.color[2], item.color[3]))
-			furniture.Name = item.id
+			if not Props.place("Furniture_" .. item.id, cf * CFrame.new(0, -size.Y / 2, 0), model) then
+				local furniture = part(model, size, cf, Color3.fromRGB(item.color[1], item.color[2], item.color[3]))
+				furniture.Name = item.id
+			end
 		end
 	end
 
@@ -128,8 +131,14 @@ local function build(player: Player): Model?
 			shown += 1
 		end
 	end
-	if data.followers >= 10000 then
-		part(model, Vector3.new(6, 4, 0.4), base * CFrame.new(-w / 2 + 5, 9, -d / 2 + 0.8), Color3.fromRGB(255, 200, 40))
+	-- play buttons on the back wall as the audience grows
+	for i, award in { { 1000, "PlayButtonSilver" }, { 10000, "Furniture_PlayButton" }, { 100000, "PlayButtonDiamond" } } do
+		if data.followers >= award[1] then
+			local cf = base * CFrame.new(-w / 2 + 1 + i * 5, 10, -d / 2 + 1.2)
+			if not Props.place(award[2], cf, model) then
+				part(model, Vector3.new(4, 3, 0.4), cf, Color3.fromRGB(255, 200, 40))
+			end
+		end
 	end
 
 	model.Parent = workspace

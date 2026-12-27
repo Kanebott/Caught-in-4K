@@ -17,6 +17,7 @@ local Progress = require(script.Parent.Progress)
 local Clips = require(script.Parent.Clips)
 local Pages = require(script.Parent.Pages)
 local RateLimit = require(script.Parent.RateLimit)
+local Props = require(script.Parent.Props)
 
 local Npcs = {}
 
@@ -209,6 +210,12 @@ local function useTool(player: Player, tool: any): string?
 		return "Your tools are cooling down."
 	end
 	local ahead = here + (player.Character :: Model):GetPivot().LookVector * Vector3.new(6, 0, 6)
+	local held = if tool == "horn" then "Tool_AirHorn" elseif tool == "pigeons" then "Tool_BirdSeed" else nil
+	if held then
+		local character = player.Character
+		Props.hold(character, held, "HeldTool")
+		task.delay(1.5, Props.hold, character, nil, "HeldTool")
+	end
 	if tool == "banana" then
 		local node = Instance.new("Configuration")
 		node.Name = "Peel"

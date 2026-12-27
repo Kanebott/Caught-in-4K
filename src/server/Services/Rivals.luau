@@ -6,6 +6,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Net = require(ReplicatedStorage.Shared.Net)
 local Stats = require(script.Parent.Stats)
 local Pages = require(script.Parent.Pages)
+local Props = require(script.Parent.Props)
 
 local Rivals = {}
 
@@ -41,6 +42,11 @@ local function crown(player: Player?)
 		if existing and other ~= player then
 			existing:Destroy()
 		elseif head and other == player and not existing then
+			local art = Props.weld("Crown", head :: BasePart, CFrame.new(0, (head :: BasePart).Size.Y / 2, 0), head)
+			if art then
+				art.Name = "Crown"
+				continue
+			end
 			local billboard = Instance.new("BillboardGui")
 			billboard.Name = "Crown"
 			billboard.Size = UDim2.fromOffset(40, 40)

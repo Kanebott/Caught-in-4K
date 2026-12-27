@@ -14,6 +14,7 @@ local Director = require(script.Parent.MomentDirector)
 local World = require(script.Parent.World)
 local Stats = require(script.Parent.Stats)
 local RateLimit = require(script.Parent.RateLimit)
+local Props = require(script.Parent.Props)
 
 local Clips = {}
 
@@ -75,6 +76,7 @@ local function stop(player: Player)
 		return
 	end
 	recordings[player] = nil
+	Props.hold(player.Character, nil, "HeldCamera")
 
 	local result
 	if workspace:GetServerTimeNow() - recording.startedAt >= Config.Camera.MinClipSeconds then
@@ -134,6 +136,11 @@ local function start(player: Player)
 	end
 	local recording = { startedAt = workspace:GetServerTimeNow(), samples = {}, bombs = {}, fov = Clips.lens(player) }
 	recordings[player] = recording
+	local data = Data.get(player) :: any
+	local camera = Props.hold(player.Character, "Camera_" .. data.camera, "HeldCamera")
+	if camera and data.lens ~= "Stock" and camera.PrimaryPart then
+		Props.weld("Lens_" .. data.lens, camera.PrimaryPart, CFrame.new(0, 0, -0.4), camera)
+	end
 	Stats.funnel(player, 2)
 	send(player)
 	task.delay(maxSeconds(player), function()

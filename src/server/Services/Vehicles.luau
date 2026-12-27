@@ -4,6 +4,7 @@ physics and drives it (VehicleController). Speed depends only on the vehicle typ
 cosmetics never change it. The drone is a flying camera, flagged on the player.
 ]]
 local Data = require(script.Parent.Data)
+local Props = require(script.Parent.Props)
 local Inventory = require(script.Parent.Inventory)
 
 local Vehicles = {}
@@ -24,6 +25,10 @@ function Vehicles.remove(player: Player)
 		model:Destroy()
 	end
 	player:SetAttribute("Drone", nil)
+	local hovering = player.Character and player.Character:FindFirstChild("DroneModel")
+	if hovering then
+		hovering:Destroy()
+	end
 end
 
 local function weldTo(root: BasePart, part: BasePart)
@@ -56,6 +61,10 @@ function Vehicles.spawn(player: Player, entry: any): string
 	Vehicles.remove(player)
 	if entry.id == "Drone" then
 		player:SetAttribute("Drone", entry.range)
+		local drone = Props.weld("Vehicle_Drone", root, CFrame.new(2, 3, 1), character :: Model)
+		if drone then
+			drone.Name = "DroneModel"
+		end
 		return "🛸 Drone up! Open your camera and fly with WASD."
 	end
 
@@ -71,25 +80,33 @@ function Vehicles.spawn(player: Player, entry: any): string
 	body.Parent = model
 	model.PrimaryPart = body
 
-	if Inventory.has(player, "NeonPaint") then
-		body.Material = Enum.Material.Neon
-		body.Color = Color3.fromRGB(120, 255, 220)
-	end
-	local ink = Color3.fromRGB(30, 30, 40)
-	for _, x in { -1, 1 } do
-		for _, z in { -1, 1 } do
-			block(model, body, Vector3.new(0.6, 1.2, 1.2), Vector3.new(x * look.size.X / 2, -look.size.Y / 2, z * look.size.Z / 3), ink)
+	local art = Props.weld("Vehicle_" .. entry.id, body, CFrame.new(0, -look.size.Y / 2 - 0.6, 0), model)
+	if art then
+		body.Transparency = 1
+	else
+		local ink = Color3.fromRGB(30, 30, 40)
+		for _, x in { -1, 1 } do
+			for _, z in { -1, 1 } do
+				block(model, body, Vector3.new(0.6, 1.2, 1.2), Vector3.new(x * look.size.X / 2, -look.size.Y / 2, z * look.size.Z / 3), ink)
+			end
+		end
+		if entry.id == "Scooter" then
+			block(model, body, Vector3.new(0.4, 3, 0.4), Vector3.new(0, 2, -2), ink)
+			block(model, body, Vector3.new(2.4, 0.4, 0.4), Vector3.new(0, 3.5, -2), ink)
+		elseif entry.id == "Car" then
+			block(model, body, Vector3.new(6, 0.4, 5), Vector3.new(0, 4.6, 1), look.color)
+			block(model, body, Vector3.new(6, 2, 0.3), Vector3.new(0, 2, -1.6), Color3.fromRGB(180, 225, 250)).Transparency = 0.6
+		elseif entry.id == "NewsVan" then
+			block(model, body, Vector3.new(8, 5, 8), Vector3.new(0, 4, 2.8), look.color)
+			block(model, body, Vector3.new(4, 0.4, 4), Vector3.new(0, 7.4, 3), Color3.fromRGB(200, 205, 215))
 		end
 	end
-	if entry.id == "Scooter" then
-		block(model, body, Vector3.new(0.4, 3, 0.4), Vector3.new(0, 2, -2), ink)
-		block(model, body, Vector3.new(2.4, 0.4, 0.4), Vector3.new(0, 3.5, -2), ink)
-	elseif entry.id == "Car" then
-		block(model, body, Vector3.new(6, 0.4, 5), Vector3.new(0, 4.6, 1), look.color)
-		block(model, body, Vector3.new(6, 2, 0.3), Vector3.new(0, 2, -1.6), Color3.fromRGB(180, 225, 250)).Transparency = 0.6
-	elseif entry.id == "NewsVan" then
-		block(model, body, Vector3.new(8, 5, 8), Vector3.new(0, 4, 2.8), look.color)
-		block(model, body, Vector3.new(4, 0.4, 4), Vector3.new(0, 7.4, 3), Color3.fromRGB(200, 205, 215))
+	if Inventory.has(player, "NeonPaint") then
+		local glow = Instance.new("PointLight")
+		glow.Color = Color3.fromRGB(120, 255, 220)
+		glow.Range = 14
+		glow.Brightness = 3
+		glow.Parent = body
 	end
 
 	local seat = Instance.new("VehicleSeat")
@@ -104,7 +121,7 @@ function Vehicles.spawn(player: Player, entry: any): string
 	for i = 1, (entry.seats or 1) - 1 do
 		local passenger = Instance.new("Seat")
 		passenger.Size = Vector3.new(2, 0.6, 2)
-		passenger.CFrame = body.CFrame * CFrame.new(if i == 1 then 2.5 else -2.5, look.seatY, if i == 3 then -1 else 2)
+		passenger.CFrame = body.CFrame * CFrame.new(if i == 1 then 2.2 else -2.2, look.seatY, if i == 3 then -1 else 2)
 		passenger.Parent = model
 		weldTo(body, passenger)
 	end

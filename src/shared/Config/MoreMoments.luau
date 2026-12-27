@@ -115,11 +115,11 @@ def("TwoCoffees", {
 	caption = "Somebody sit with him ☕", subjects = { "OldMan", "Cups" },
 	looks = { OldMan = { "person", 140, 130, 110 }, Cups = { "box", 250, 250, 240, 0.4 }, Stranger = { "person", 80, 170, 200 } },
 	actors = {
-		OldMan = { { 0, -10, 0, 0, -90 }, { 6, 0, -1, 0, 0 } }, Cups = { { 0, -10, 2.5, -1, 0 }, { 6, 1.5, 2, -1, 0 } },
+		OldMan = { { 0, -10, 0, 0, -90 }, { 6, 0, 0, 0, 0 } }, Cups = { { 0, -10, 2.5, -1, 0 }, { 6, 1.5, 2, -1, 0 } },
 		Stranger = at(16, 2, 90),
 	},
-	A = { Stranger = { { 16, 3, -1, 0, 0 } }, Cups = { { 17, 2.8, 2.5, -1, 0 } } },
-	B = { OldMan = { { 15, 0, -1, 0, -30 }, { 17, 0, -1, 0, 30 }, { 19, 0, -1, 0, 0 } }, Stranger = { { 19, 6, 0, -10, 40 } } },
+	A = { Stranger = { { 16, 3, 0, 0, 0 } }, Cups = { { 17, 2.8, 2.5, -1, 0 } } },
+	B = { OldMan = { { 15, 0, 0, 0, -30 }, { 17, 0, 0, 0, 30 }, { 19, 0, 0, 0, 0 } }, Stranger = { { 19, 6, 0, -10, 40 } } },
 })
 
 -- Fear (kept gentle)
@@ -327,11 +327,11 @@ def("JanitorPiano", {
 	caption = "Never judge a mop 🎹", subjects = { "Janitor", "StreetPiano" },
 	looks = { Janitor = { "person", 90, 100, 130 }, StreetPiano = { "box", 30, 25, 25, 3 }, Fan = { "person", 250, 130, 130 }, Fan2 = { "person", 130, 220, 150 } },
 	actors = {
-		StreetPiano = at(0, -2), Janitor = { { 0, -12, 0, 0, -90 }, { 6, 0, -1, 1.5, 0 }, { 8, -0.6, -1, 1.5, 0 }, { 10, 0.6, -1, 1.5, 0 } },
+		StreetPiano = at(0, -2), Janitor = { { 0, -12, 0, 0, -90 }, { 6, 0, 0, 1.5, 0 }, { 8, -0.6, 0, 1.5, 0 }, { 10, 0.6, 0, 1.5, 0 } },
 		Fan = { { 0, 18, 0, 8, 60 }, { 12, 6, 0, 5, 50 } }, Fan2 = { { 0, -18, 0, 9, -60 }, { 12, -6, 0, 5, -50 } },
 	},
 	A = { Fan = { { 14, 5, 3, 4, 50 }, { 15, 5, 0, 4, 50 } }, Fan2 = { { 15, -5, 3, 4, -50 }, { 16, -5, 0, 4, -50 } }, Janitor = { { 16, 0, 0, 2.5, 180 } } },
-	B = { Janitor = { { 14, 0, 0, 2.5, 180 }, { 16, 0, -1.5, 3, 180 }, { 18, 0, 0, 3, 180 } } },
+	B = { Janitor = { { 14, 0, 0, 2.5, 180 }, { 16, 0, 0, 3, 180 }, { 18, 0, 0, 3, 180 } } },
 })
 def("IceCreamKarma", {
 	title = "Instant Karma", mood = "Laughter", rarity = "Common", universe = "Street", district = "Downtown",
