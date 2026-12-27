@@ -12,7 +12,7 @@ export type Result = { uid: number, momentId: string, framing: number, hook: boo
 
 local SUBJECT_HEIGHT = 2.5
 
-local function judgeOne(samples: { Sample }, run: Instance_, isVisible: (Vector3, Vector3) -> boolean): Result?
+local function judgeOne(samples: { Sample }, run: Instance_, isVisible: (Vector3, Vector3) -> boolean, fov: number?): Result?
 	local moment = Moments[run.momentId]
 	local clipStart = samples[1].time
 	local framedCount, qualitySum, hook, payoffCount = 0, 0, false, 0
@@ -26,7 +26,7 @@ local function judgeOne(samples: { Sample }, run: Instance_, isVisible: (Vector3
 		for _, subject in moment.subjects do
 			local point = MomentPath.sample(run.momentId, subject, ending, t, run.origin).Position
 				+ Vector3.new(0, SUBJECT_HEIGHT, 0)
-			local quality = Framing.pointQuality(sample.camera, point)
+			local quality = Framing.pointQuality(sample.camera, point, fov)
 			if quality > 0 and not isVisible(sample.camera.Position, point) then
 				quality = 0
 			end
@@ -60,13 +60,13 @@ local function judgeOne(samples: { Sample }, run: Instance_, isVisible: (Vector3
 end
 
 -- The clip belongs to whichever moment it shows best.
-function ClipJudge.judge(samples: { Sample }, runs: { Instance_ }, isVisible: (Vector3, Vector3) -> boolean): Result?
+function ClipJudge.judge(samples: { Sample }, runs: { Instance_ }, isVisible: (Vector3, Vector3) -> boolean, fov: number?): Result?
 	if #samples == 0 then
 		return nil
 	end
 	local winner: Result?, winnerWeight = nil, 0
 	for _, run in runs do
-		local result = judgeOne(samples, run, isVisible)
+		local result = judgeOne(samples, run, isVisible, fov)
 		if result then
 			local weight = result.framing * result.framedSeconds
 			if weight > winnerWeight then

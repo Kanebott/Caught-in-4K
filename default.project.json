@@ -16,6 +16,7 @@
     "StarterPlayer": {
       "StarterPlayerScripts": { "Client": { "$path": "src/client" } }
     },
+    "Workspace": { "$properties": { "StreamingEnabled": true } },
     "Lighting": { "$properties": { "ClockTime": 14, "Brightness": 2 } }
   }
 }

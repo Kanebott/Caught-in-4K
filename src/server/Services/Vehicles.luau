@@ -1,0 +1,151 @@
+--[[
+A vehicle is a hover chassis with a VehicleSeat. The driver's client owns its
+physics and drives it (VehicleController). Speed depends only on the vehicle type;
+cosmetics never change it. The drone is a flying camera, flagged on the player.
+]]
+local Data = require(script.Parent.Data)
+local Inventory = require(script.Parent.Inventory)
+
+local Vehicles = {}
+
+local live: { [Player]: Model } = {}
+
+local looks = {
+	Skateboard = { size = Vector3.new(2, 0.4, 5), color = Color3.fromRGB(245, 158, 11), seatY = 0.5 },
+	Scooter = { size = Vector3.new(2, 1, 5), color = Color3.fromRGB(63, 169, 245), seatY = 1.2 },
+	Car = { size = Vector3.new(7, 2, 11), color = Color3.fromRGB(232, 69, 60), seatY = 1.4 },
+	NewsVan = { size = Vector3.new(8, 3, 14), color = Color3.fromRGB(245, 245, 250), seatY = 2 },
+}
+
+function Vehicles.remove(player: Player)
+	local model = live[player]
+	live[player] = nil
+	if model then
+		model:Destroy()
+	end
+	player:SetAttribute("Drone", nil)
+end
+
+local function weldTo(root: BasePart, part: BasePart)
+	local weld = Instance.new("WeldConstraint")
+	weld.Part0, weld.Part1 = root, part
+	weld.Parent = part
+	part.Anchored = false
+	part.Massless = true
+	part.CanCollide = false
+end
+
+local function block(model: Model, root: BasePart, size: Vector3, offset: Vector3, color: Color3, material: Enum.Material?)
+	local part = Instance.new("Part")
+	part.Size = size
+	part.CFrame = root.CFrame * CFrame.new(offset)
+	part.Color = color
+	part.Material = material or Enum.Material.SmoothPlastic
+	part.Parent = model
+	weldTo(root, part)
+	return part
+end
+
+function Vehicles.spawn(player: Player, entry: any): string
+	local character = player.Character
+	local root = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not root or not humanoid then
+		return "Not right now."
+	end
+	Vehicles.remove(player)
+	if entry.id == "Drone" then
+		player:SetAttribute("Drone", entry.range)
+		return "🛸 Drone up! Open your camera and fly with WASD."
+	end
+
+	local look = looks[entry.id]
+	local model = Instance.new("Model")
+	model.Name = "Vehicle_" .. player.Name
+	local body = Instance.new("Part")
+	body.Name = "Body"
+	body.Size = look.size
+	body.CFrame = CFrame.new(root.Position + root.CFrame.LookVector * 9 + Vector3.new(0, 2, 0)) * root.CFrame.Rotation
+	body.Color = look.color
+	body.CustomPhysicalProperties = PhysicalProperties.new(0.7, 0.3, 0)
+	body.Parent = model
+	model.PrimaryPart = body
+
+	if Inventory.has(player, "NeonPaint") then
+		body.Material = Enum.Material.Neon
+		body.Color = Color3.fromRGB(120, 255, 220)
+	end
+	local ink = Color3.fromRGB(30, 30, 40)
+	for _, x in { -1, 1 } do
+		for _, z in { -1, 1 } do
+			block(model, body, Vector3.new(0.6, 1.2, 1.2), Vector3.new(x * look.size.X / 2, -look.size.Y / 2, z * look.size.Z / 3), ink)
+		end
+	end
+	if entry.id == "Scooter" then
+		block(model, body, Vector3.new(0.4, 3, 0.4), Vector3.new(0, 2, -2), ink)
+		block(model, body, Vector3.new(2.4, 0.4, 0.4), Vector3.new(0, 3.5, -2), ink)
+	elseif entry.id == "Car" then
+		block(model, body, Vector3.new(6, 0.4, 5), Vector3.new(0, 4.6, 1), look.color)
+		block(model, body, Vector3.new(6, 2, 0.3), Vector3.new(0, 2, -1.6), Color3.fromRGB(180, 225, 250)).Transparency = 0.6
+	elseif entry.id == "NewsVan" then
+		block(model, body, Vector3.new(8, 5, 8), Vector3.new(0, 4, 2.8), look.color)
+		block(model, body, Vector3.new(4, 0.4, 4), Vector3.new(0, 7.4, 3), Color3.fromRGB(200, 205, 215))
+	end
+
+	local seat = Instance.new("VehicleSeat")
+	seat.Name = "Seat"
+	seat.Size = Vector3.new(2, 0.6, 2)
+	seat.CFrame = body.CFrame * CFrame.new(0, look.seatY, -1)
+	seat.HeadsUpDisplay = false
+	seat.MaxSpeed = 0 -- driven by the client controller
+	seat.Parent = model
+	weldTo(body, seat)
+
+	for i = 1, (entry.seats or 1) - 1 do
+		local passenger = Instance.new("Seat")
+		passenger.Size = Vector3.new(2, 0.6, 2)
+		passenger.CFrame = body.CFrame * CFrame.new(if i == 1 then 2.5 else -2.5, look.seatY, if i == 3 then -1 else 2)
+		passenger.Parent = model
+		weldTo(body, passenger)
+	end
+
+	if Inventory.has(player, "GoldPlate") or Inventory.has(player, "S1Van") then
+		block(model, body, Vector3.new(3, 1, 0.2), Vector3.new(0, 0, look.size.Z / 2 + 0.1), Color3.fromRGB(255, 205, 80), Enum.Material.Metal)
+	end
+	-- numbered limited items show on the plate
+	local data = Data.get(player)
+	local serials = {}
+	for _, item in data and data.items or {} do
+		if item.serial then
+			table.insert(serials, "#" .. item.serial)
+		end
+	end
+	if #serials > 0 then
+		local billboard = Instance.new("BillboardGui")
+		billboard.Size = UDim2.fromOffset(90, 22)
+		billboard.StudsOffset = Vector3.new(0, 2, 0)
+		billboard.MaxDistance = 80
+		local label = Instance.new("TextLabel")
+		label.Size = UDim2.fromScale(1, 1)
+		label.Font = Enum.Font.FredokaOne
+		label.TextScaled = true
+		label.Text = table.concat(serials, " ", 1, math.min(#serials, 3))
+		label.Parent = billboard
+		billboard.Parent = body
+	end
+	model:SetAttribute("Speed", entry.speed)
+	model:SetAttribute("Driver", player.UserId)
+	model.Parent = workspace
+	live[player] = model
+	body:SetNetworkOwner(player)
+	seat:Sit(humanoid)
+
+	seat:GetPropertyChangedSignal("Occupant"):Connect(function()
+		if seat.Occupant and seat.Occupant ~= humanoid then
+			seat.Occupant.Sit = false
+		end
+	end)
+	return entry.title .. " ready. Jump to get off."
+end
+
+return Vehicles

@@ -1,0 +1,170 @@
+--!nocheck
+-- Headless checks of the pure game logic. Run from the repo root: lune run tests/run
+local fs = require("@lune/fs")
+local luau = require("@lune/luau")
+local process = require("@lune/process")
+local roblox = require("@lune/roblox")
+
+-- a stand-in for `script` so `require(script.Parent.X)` works outside Roblox
+local cache = {}
+local function node(path: string)
+	return setmetatable({ path = path }, {
+		__index = function(_, key)
+			if key == "Parent" then
+				return node((path:match("^(.*)/[^/]+$")))
+			end
+			return node(path .. "/" .. key)
+		end,
+	})
+end
+
+local function load(path: string)
+	if cache[path] == nil then
+		local chunk = luau.load(fs.readFile(path .. ".luau"), {
+			debugName = path,
+			environment = {
+				script = node(path),
+				require = function(target)
+					return load(target.path)
+				end,
+				CFrame = roblox.CFrame,
+				Vector3 = roblox.Vector3,
+			},
+		})
+		cache[path] = chunk()
+	end
+	return cache[path]
+end
+
+local Config = load("src/shared/Config/Game")
+local Moments = load("src/shared/Config/Moments")
+local World = load("src/shared/Config/World")
+local MomentPath = load("src/shared/MomentPath")
+local ClipJudge = load("src/shared/ClipJudge")
+local Scoring = load("src/shared/Scoring")
+local Daily = load("src/shared/Logic/Daily")
+local Trade = load("src/shared/Logic/Trade")
+local Profile = load("src/shared/Logic/Profile")
+local CFrame, Vector3 = roblox.CFrame, roblox.Vector3
+
+-- built from yaw and pitch: lune's own CFrame.lookAt does not match Roblox
+local function lookAt(eye, target)
+	local d = target - eye
+	local yaw = math.atan2(-d.X, -d.Z)
+	local pitch = math.atan2(d.Y, math.sqrt(d.X * d.X + d.Z * d.Z))
+	return CFrame.new(eye) * CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, 0)
+end
+
+local failures, checks = 0, 0
+local function check(ok, message)
+	checks += 1
+	if not ok then
+		failures += 1
+		print("FAIL " .. message)
+	end
+end
+
+local count, moods, universes = 0, {}, {}
+for id, moment in Moments do
+	count += 1
+	moods[moment.mood] = (moods[moment.mood] or 0) + 1
+	universes[moment.universe] = true
+	check(World.Districts[moment.district] ~= nil, id .. ": unknown district " .. moment.district)
+	check(moment.hook < moment.payoff and moment.payoff < moment.duration, id .. ": phase order")
+	for _, subject in moment.subjects do
+		check(moment.actors[subject] ~= nil, id .. ": subject " .. subject .. " has no motion")
+	end
+	for _, ending in { "A", "B" } do
+		for actor in moment.endings[ending] do
+			check(moment.actors[actor] ~= nil, id .. ": ending moves unknown actor " .. actor)
+		end
+	end
+	for actor, keys in moment.actors do
+		local lists = { keys, moment.endings.A[actor] or {}, moment.endings.B[actor] or {} }
+		for _, list in lists do
+			for i = 2, #list do
+				check(list[i][1] >= list[i - 1][1], `{id}: {actor} keys out of order at t={list[i][1]}`)
+			end
+		end
+	end
+
+	-- a camera that follows the subjects from 26 studs must be able to film it
+	for _, ending in { "A", "B" } do
+		local samples = {}
+		local origin = CFrame.new(0, 0, 0)
+		local from = math.max(moment.hook - 1, 0)
+		for i = 0, math.floor((moment.payoff + 3 - from) / Config.Camera.SampleInterval) do
+			local t = from + i * Config.Camera.SampleInterval
+			local e = if t >= moment.payoff then ending else nil
+			local first = MomentPath.sample(id, moment.subjects[1], e, t, origin).Position + Vector3.new(0, 2.5, 0)
+			local eye = Vector3.new(first.X, 6, first.Z + 26)
+			table.insert(samples, { time = 100 + t, camera = lookAt(eye, first) })
+		end
+		local clipLength = samples[#samples].time - samples[1].time
+		local result = ClipJudge.judge(samples, { { uid = 1, momentId = id, start = 100, origin = origin, ending = ending } }, function()
+			return true
+		end)
+		check(result ~= nil and result.hook and result.payoff and result.framing > 0.3,
+			`{id} ending {ending}: not filmable (hook {result and result.hook}, payoff {result and result.payoff}, framing {result and result.framing})`)
+		check(clipLength <= 17, `{id}: hook to payoff needs a {clipLength}s clip`)
+	end
+end
+
+local moodCount = 0
+for mood, n in moods do
+	moodCount += 1
+	check(n >= 3, "fewer than 3 moments for " .. mood)
+end
+check(moodCount == 13, "expected the 13 moods of the brief, got " .. moodCount)
+
+local base = { rarity = "Common", framing = 1, hook = false, payoff = false, ageSeconds = 999, earlierUploaders = 0, ownRepeat = false, trending = false, captionMatches = true }
+local function score(changes)
+	local upload = table.clone(base)
+	for k, v in changes do
+		upload[k] = v
+	end
+	return (Scoring.clicks(upload))
+end
+check(score({}) == 120, "base score " .. score({}))
+check(score({ earlierUploaders = 1 }) < score({}) / 2, "copies earn much less")
+check(score({ earlierUploaders = 9 }) == score({ earlierUploaders = 2 }), "copy floor")
+check(score({ hook = true, payoff = true, trending = true }) > score({}) * 2, "bonuses stack")
+check(score({ ageSeconds = 0 }) > score({ ageSeconds = 30 }), "speed matters")
+
+local contracts = { day = 0, list = {} }
+Daily.refresh(contracts, 100)
+check(#contracts.list == 3, "3 contracts a day")
+Daily.refresh(contracts, 100)
+check(#contracts.list == 3, "refresh is idempotent")
+Daily.refresh(contracts, 110)
+check(#contracts.list == 9, "stack is capped at 3 days: " .. #contracts.list)
+local daily = { lastClaimDay = 0, streak = 0 }
+check(Daily.claim(daily, 10, Config.DailyRewards) == 100, "day 1")
+check(Daily.claim(daily, 10, Config.DailyRewards) == nil, "once a day")
+check(Daily.claim(daily, 12, Config.DailyRewards) == 150, "one missed day forgiven")
+check(Daily.claim(daily, 20, Config.DailyRewards) == 100, "long gap restarts")
+
+local a, b = Profile.new(0), Profile.new(0)
+a.userId, b.userId = 1, 2
+a.items.x = { id = "Cap", title = "Cap", holdUntil = 0, history = {} }
+b.items.y = { id = "Hat", title = "Hat", holdUntil = 0, history = {}, bound = true }
+check(Trade.check(a, { "x" }, 10, 6) == nil, "tradable")
+check(Trade.check(a, { "x", "x" }, 10, 6) ~= nil, "same item twice")
+check(Trade.check(a, { "nope" }, 10, 6) ~= nil, "missing item")
+check(Trade.check(b, { "y" }, 10, 6) ~= nil, "bought items are bound")
+local received = { x = a.items.x }
+check(Trade.apply(a, "t1", { "x" }, {}, 2, 10, 100), "apply a")
+check(Trade.apply(b, "t1", {}, received, 1, 10, 100), "apply b")
+check(not Trade.apply(b, "t1", {}, received, 1, 10, 100), "applying twice does nothing")
+check(a.items.x == nil and b.items.x ~= nil, "item moved exactly once")
+check(Trade.check(b, { "x" }, 50, 6) ~= nil, "3 day hold")
+check(Trade.check(b, { "x" }, 200, 6) == nil, "hold expires")
+
+local old = { version = 1, cash = 5, owned = { Phone = true, Car = true } }
+Profile.migrate(old, 0)
+check(old.cash == 5 and old.owned.Car and old.album and old.home.tier == "Room", "migration keeps and fills")
+
+print(`{count} moments, {checks} checks, {failures} failed`)
+if failures > 0 then
+	process.exit(1)
+end

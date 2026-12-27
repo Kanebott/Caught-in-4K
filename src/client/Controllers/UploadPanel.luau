@@ -40,8 +40,16 @@ local function showCaptions()
 	end
 	local moment = Moments[clip.momentId]
 	Studs.label(body, "🎞️ " .. moment.title .. "\nPick the caption:", { Size = UDim2.new(1, 0, 0, 56), TextSize = 20 })
-	local options = { moment.captions.match, table.unpack(moment.captions.others) }
-	Random.new():Shuffle(options)
+	local others = {}
+	for _, entry in Moments do
+		if entry.caption ~= moment.caption then
+			table.insert(others, entry.caption)
+		end
+	end
+	local random = Random.new()
+	random:Shuffle(others)
+	local options = { moment.caption, others[1], others[2] }
+	random:Shuffle(options)
 	for index, caption in options do
 		Studs.button(body, {
 			text = caption, color = "purple", size = UDim2.new(1, 0, 0, 48),
@@ -73,6 +81,22 @@ local function showResult(result)
 	root.Visible = true
 end
 
+-- the character celebrates; which move depends on the victory poses owned
+local function victory(pose: string)
+	local character = game:GetService("Players").LocalPlayer.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	local rootPart = character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not humanoid or not rootPart or humanoid.SeatPart then
+		return
+	end
+	humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	if pose == "spin" then
+		rootPart.AssemblyAngularVelocity = Vector3.new(0, 25, 0)
+	elseif pose == "backflip" then
+		rootPart.AssemblyAngularVelocity = rootPart.CFrame.RightVector * 12
+	end
+end
+
 function UploadPanel.start()
 	local gui = Hud.gui()
 	body, root = Studs.panel(gui, {
@@ -96,6 +120,7 @@ function UploadPanel.start()
 				Vfx("VFX_UploadSuccess", character:GetPivot().Position)
 			end
 			showResult(payload)
+			victory(payload.pose)
 		end
 	end)
 end

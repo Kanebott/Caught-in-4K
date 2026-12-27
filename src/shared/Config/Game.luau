@@ -8,7 +8,8 @@ return {
 		MaxClipSeconds = 12,
 		MinClipSeconds = 2,
 		MaxClipsHeld = 3,
-		MaxCameraOffset = 10, -- studs between head and camera the server accepts
+		MaxCameraOffset = 10, -- studs between head and camera the server accepts (drone: its range)
+		MaxCameraSpeed = 120, -- studs per second between two samples
 	},
 	Framing = {
 		FullQualityDistance = 25,
@@ -37,4 +38,14 @@ return {
 		TrendSeconds = 120,
 	},
 	Upload = { Radius = 16 },
+	Mashup = { ScoreBonus = 1.2, WeightMultiplier = 3 }, -- every hour two universes merge
+	Social = { FriendCashBonus = 0.1, MaxFriendBonus = 0.3 },
+	Trading = {
+		-- Brief: trading goes live only after saving has been tested for duplication (docs/TESTING.md).
+		Enabled = false,
+		HoldSeconds = 3 * 24 * 3600,
+		LockSeconds = 5,
+		MaxItemsPerSide = 6,
+	},
+	DailyRewards = { 100, 150, 200, 250, 300, 400, 750 }, -- cash, streak day 1..7
 }

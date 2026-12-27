@@ -10,6 +10,7 @@ local Studs = require(script.Parent.Parent.UI.Studs)
 local State = require(script.Parent.State)
 local Hud = require(script.Parent.Hud)
 local Vfx = require(script.Parent.Vfx)
+local Drone = require(script.Parent.Drone)
 local sound = require(script.Parent.Sound)
 
 local CameraController = {}
@@ -32,7 +33,7 @@ local function setViewfinder(on: boolean)
 		saved = { min = player.CameraMinZoomDistance, max = player.CameraMaxZoomDistance, fov = camera.FieldOfView }
 		player.CameraMaxZoomDistance = 0.5
 		player.CameraMinZoomDistance = 0.5
-		camera.FieldOfView = Config.Camera.FieldOfView
+		camera.FieldOfView = State.fov
 	elseif saved then
 		if State.recording then
 			Net.get("SetRecording"):FireServer(false)
@@ -46,6 +47,7 @@ local function setViewfinder(on: boolean)
 			end
 		end)
 	end
+	Drone.setFlying(on and player:GetAttribute("Drone") ~= nil)
 	overlay.Visible = on
 	recordRoot.Visible = on
 	cameraText.Text = if on then "✖ Close (Q)" else "📷 Camera (Q)"
@@ -140,6 +142,11 @@ function CameraController.start()
 		if elapsed >= Config.Camera.SampleInterval then
 			elapsed -= Config.Camera.SampleInterval
 			Net.get("CameraSample"):FireServer(workspace.CurrentCamera.CFrame, workspace:GetServerTimeNow())
+		end
+	end)
+	State.changed:Connect(function()
+		if State.viewfinder then
+			workspace.CurrentCamera.FieldOfView = State.fov
 		end
 	end)
 	player.CharacterRemoving:Connect(function()

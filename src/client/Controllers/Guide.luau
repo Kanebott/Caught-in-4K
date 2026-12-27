@@ -1,5 +1,6 @@
 -- A beam from the player to the next goal: nearest moment, or the Wi-Fi spot when holding a clip.
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local State = require(script.Parent.State)
@@ -25,9 +26,15 @@ function Guide.start()
 		local target: Vector3?
 		if rootPart and not State.viewfinder then
 			if #State.clips > 0 then
-				local world = workspace:FindFirstChild("World")
-				local pad = world and world:FindFirstChild("WifiPad") :: BasePart?
-				target = pad and pad.Position
+				local spots = ReplicatedStorage:FindFirstChild("UploadSpots")
+				local best = math.huge
+				for _, spot in spots and spots:GetChildren() or {} do
+					local position = (spot :: Vector3Value).Value
+					local distance = (position - rootPart.Position).Magnitude
+					if distance < best then
+						best, target = distance, position
+					end
+				end
 				beam.Color = ColorSequence.new(Color3.fromRGB(63, 169, 245))
 			else
 				local best = math.huge

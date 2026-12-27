@@ -8,6 +8,8 @@ local remotes = {
 	Upload = "RemoteEvent", -- client: clipId, caption
 	ClipState = "RemoteEvent", -- server: { recording, clips }
 	Notice = "RemoteEvent", -- server: kind, payload
+	Query = "RemoteFunction", -- client: page -> { title, rows }
+	Action = "RemoteEvent", -- client: action, argument
 }
 
 local Net = {}

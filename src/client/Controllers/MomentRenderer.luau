@@ -13,6 +13,7 @@ local sound = require(script.Parent.Sound)
 
 local MomentRenderer = {}
 MomentRenderer.active = {} :: { [Instance]: any }
+MomentRenderer.hidden = false
 
 local function marker(origin: CFrame): (BasePart, TextLabel)
 	local part = Instance.new("Part")
@@ -46,12 +47,6 @@ local function add(node: Instance)
 		actors = {},
 		phase = "",
 	}
-	for name in moment.actors do
-		local model = ActorModels.create(name)
-		model:PivotTo(MomentPath.sample(momentId, name, nil, 0, run.origin))
-		model.Parent = workspace
-		run.actors[name] = model
-	end
 	run.marker, run.label = marker(run.origin)
 	MomentRenderer.active[node] = run
 	sound("MomentAlert")
@@ -70,6 +65,29 @@ local function remove(node: Instance)
 	run.marker:Destroy()
 end
 
+-- actors exist only for moments close enough to see, which keeps phones smooth
+local DRAW_DISTANCE = 350
+
+local function setDrawn(run, drawn: boolean)
+	if drawn == (next(run.actors) ~= nil) then
+		return
+	end
+	local moment = Moments[run.momentId]
+	if drawn then
+		for name in moment.actors do
+			local model = ActorModels.create(name, moment.looks and moment.looks[name])
+			model.Parent = workspace
+			run.actors[name] = model
+		end
+		run.phase = ""
+	else
+		for _, model in run.actors do
+			model:Destroy()
+		end
+		table.clear(run.actors)
+	end
+end
+
 local function update()
 	local now = workspace:GetServerTimeNow()
 	local character = Players.LocalPlayer.Character
@@ -78,6 +96,9 @@ local function update()
 		local moment = Moments[run.momentId]
 		local t = now - run.start
 		local ending = run.node:GetAttribute("Ending")
+		local eye = workspace.CurrentCamera.CFrame.Position
+		setDrawn(run, (eye - run.origin.Position).Magnitude < DRAW_DISTANCE and not MomentRenderer.hidden)
+		run.marker.Parent = if MomentRenderer.hidden then nil else workspace
 		for name, model in run.actors do
 			model:PivotTo(MomentPath.sample(run.momentId, name, ending, t, run.origin))
 		end

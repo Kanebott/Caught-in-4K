@@ -10,7 +10,11 @@ payoff (one of two endings) until duration.
 
 local Moments = {}
 
+-- The five original moments are written out in full; the rest are in MoreMoments.
 Moments.SeagullSandwich = {
+	universe = "Street",
+	district = "Downtown",
+	spot = { x = 38, z = 28, yaw = 0 },
 	title = "Sandwich Heist",
 	mood = "Laughter",
 	rarity = "Common",
@@ -18,7 +22,7 @@ Moments.SeagullSandwich = {
 	duration = 20,
 	hook = 6,
 	payoff = 11,
-	captions = { match = "Bro lost his lunch 🥪", others = { "She said YES! 💍", "Best day ever 🌈" } },
+	caption = "Bro lost his lunch 🥪",
 	subjects = { "Seagull", "OfficeWorker" },
 	actors = {
 		ParkBench = { { 0, 0, 0, 1, 0 } },
@@ -43,6 +47,9 @@ Moments.SeagullSandwich = {
 }
 
 Moments.StreetProposal = {
+	universe = "Street",
+	district = "Downtown",
+	spot = { x = 0, z = -22, yaw = 180 },
 	title = "Street Proposal",
 	mood = "Surprise",
 	rarity = "Uncommon",
@@ -50,28 +57,31 @@ Moments.StreetProposal = {
 	duration = 22,
 	hook = 7,
 	payoff = 12,
-	captions = { match = "She said YES! 💍", others = { "Bro lost his lunch 🥪", "Cake thief! 🎂" } },
+	caption = "She said YES! 💍",
 	subjects = { "Proposer", "Partner" },
 	actors = {
 		Partner = { { 0, 3, 0, 0, 90 } },
-		Proposer = { { 0, -12, 0, 2, -90 }, { 4, -4, 0, 0, -90 }, { 5, -5, 0, 0, -90 }, { 6, -3, 0, 0, -90 }, { 7, -1, -1.6, 0, -90 } },
+		Proposer = { { 0, -12, 0, 2, -90 }, { 4, -4, 0, 0, -90 }, { 5, -5, 0, 0, -90 }, { 6, -3, 0, 0, -90 }, { 7, -1, 0, 0, -90 } },
 		RingBox = { { 0, -12, 1.8, 2, -90 }, { 6, -3, 1.8, 0, -90 }, { 7, 0, 2.2, 0, -90 } },
 	},
 	endings = {
 		A = { -- yes: jumping hug
 			Partner = { { 12, 3, 0, 0, 90 }, { 12.5, 3, 2.5, 0, 90 }, { 13, 3, 0, 0, 450 }, { 14, 1.5, 2, 0, 450 }, { 15, 0.5, 0, 0, 450 } },
-			Proposer = { { 12, -1, -1.6, 0, -90 }, { 14, -1.5, 0, 0, -90 } },
+			Proposer = { { 12, -1, 0, 0, -90 }, { 14, -1.5, 0, 0, -90 } },
 			RingBox = { { 12, 0, 2.2, 0, -90 }, { 14, 0, 4.5, 0, -90 } },
 		},
 		B = { -- ring drops, both dive after it
 			RingBox = { { 12, 0, 2.2, 0, -90 }, { 13, 1, 0, 3, 0 }, { 16, 3, 0, 7, 180 }, { 19, 0, 0, 8, 270 } },
-			Proposer = { { 12, -1, -1.6, 0, -90 }, { 14, 0, -1.6, 3, 180 }, { 17, 2, -1.6, 6, 180 }, { 19, 0, -1.6, 7, 180 } },
-			Partner = { { 12.5, 3, 0, 0, 90 }, { 15, 3, -1.6, 4, 135 }, { 18, 4, -1.6, 8, 90 } },
+			Proposer = { { 12, -1, 0, 0, -90 }, { 14, 0, 0, 3, 180 }, { 17, 2, 0, 6, 180 }, { 19, 0, 0, 7, 180 } },
+			Partner = { { 12.5, 3, 0, 0, 90 }, { 15, 3, 0, 4, 135 }, { 18, 4, 0, 8, 90 } },
 		},
 	},
 }
 
 Moments.HeroRevolvingDoor = {
+	universe = "CapeCity",
+	district = "Downtown",
+	spot = { x = 120, z = -90, yaw = 135 },
 	title = "Captain Oops",
 	mood = "Laughter",
 	rarity = "Uncommon",
@@ -79,7 +89,7 @@ Moments.HeroRevolvingDoor = {
 	duration = 21,
 	hook = 5,
 	payoff = 12,
-	captions = { match = "Saving the day... eventually 🚪", others = { "Space friend never forgets 🤖", "She said YES! 💍" } },
+	caption = "Saving the day... eventually 🚪",
 	subjects = { "Hero" },
 	actors = {
 		RevolvingDoor = { { 0, 0, 0, 0, 0 }, { 5, 0, 0, 0, 0 }, { 8, 0, 0, 0, 540 }, { 12, 0, 0, 0, 1800 } },
@@ -90,11 +100,14 @@ Moments.HeroRevolvingDoor = {
 	},
 	endings = {
 		A = { Hero = { { 13, 0, 1, 7, 1440 }, { 14, 0, 6, 9, 1440 }, { 16, 0, 40, 20, 1440 } } },
-		B = { Hero = { { 13, 0, 5, 9, 1800 }, { 14, 0, -1, 14, 2160 }, { 21, 0, -1, 14, 2160 } } },
+		B = { Hero = { { 13, 0, 5, 9, 1800 }, { 14, 0, 0, 14, 2160 }, { 21, 0, 0, 14, 2160 } } },
 	},
 }
 
 Moments.RaccoonCake = {
+	universe = "Street",
+	district = "Downtown",
+	spot = { x = -95, z = -60, yaw = -135 },
 	title = "Cake Heist",
 	mood = "Anger",
 	rarity = "Common",
@@ -102,7 +115,7 @@ Moments.RaccoonCake = {
 	duration = 21,
 	hook = 6,
 	payoff = 11,
-	captions = { match = "Cake thief! 🎂", others = { "Bro lost his lunch 🥪", "Best day ever 🌈" } },
+	caption = "Cake thief! 🎂",
 	subjects = { "Raccoon", "Chef", "PrizeCake" },
 	actors = {
 		CakeTable = { { 0, 0, 0, 0, 0 } },
@@ -119,12 +132,15 @@ Moments.RaccoonCake = {
 		B = { -- cake lands on the chef
 			PrizeCake = { { 11, 0, 3, 0, 0 }, { 12, 2, 8, 0, 180 }, { 13, 4, 4.6, 0, 360 } },
 			Raccoon = { { 11, -1.5, 4.5, 0, -90 }, { 13, 0, 3, 0, -90 } },
-			Chef = { { 13, 4, 1, 0, 90 }, { 14, 4, -0.8, 0, 90 } },
+			Chef = { { 13, 4, 1, 0, 90 }, { 14, 4, 0, 0, 90 } },
 		},
 	},
 }
 
 Moments.RobotPortal = {
+	universe = "NeonFuture",
+	district = "Downtown",
+	spot = { x = -8, z = -130, yaw = 180 },
 	title = "Waiting at the Portal",
 	mood = "Sadness",
 	rarity = "Rare",
@@ -132,7 +148,7 @@ Moments.RobotPortal = {
 	duration = 22,
 	hook = 6,
 	payoff = 13,
-	captions = { match = "Space friend never forgets 🤖", others = { "Saving the day... eventually 🚪", "Cake thief! 🎂" } },
+	caption = "Space friend never forgets 🤖",
 	subjects = { "Robot", "Portal" },
 	actors = {
 		Portal = { { 0, 0, 0, -8, 180 } },
@@ -143,9 +159,15 @@ Moments.RobotPortal = {
 			Robot = { { 13, 0, 0, -3, 0 }, { 13.5, 0, 3, -3, 0 }, { 14, 0, 0, -3, 180 }, { 14.5, 0, 3, -3, 180 }, { 15, 0, 0, -3, 360 } },
 		},
 		B = { -- nothing today: sits down
-			Robot = { { 14, 0, 0, -3, 0 }, { 16, 0, 0, -1, 180 }, { 18, 0, -1.4, -1, 180 } },
+			Robot = { { 14, 0, 0, -3, 0 }, { 16, 0, 0, -1, 180 }, { 18, 0, 0, -1, 180 } },
 		},
 	},
 }
+
+for _, source in { script.Parent.MoreMoments, script.Parent.ExtraMoments } do
+	for id, moment in require(source) do
+		Moments[id] = moment
+	end
+end
 
 return Moments

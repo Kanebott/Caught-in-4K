@@ -6,6 +6,8 @@ local State = {}
 State.recording = false
 State.clips = {} :: { any }
 State.viewfinder = false
+State.fov = 50
+State.maxSeconds = 12
 
 local changed = Instance.new("BindableEvent")
 State.changed = changed.Event
@@ -18,6 +20,8 @@ function State.start()
 	Net.get("ClipState").OnClientEvent:Connect(function(data)
 		State.recording = data.recording
 		State.clips = data.clips
+		State.fov = data.fov
+		State.maxSeconds = data.maxSeconds
 		changed:Fire()
 	end)
 end

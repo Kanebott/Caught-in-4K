@@ -7,36 +7,51 @@ local function lerp(a, b, alpha)
 	return a + (b - a) * alpha
 end
 
--- ending keys continue the base keys; before payoff (or with no ending yet) only base keys count
-local function sampleKeys(keys, extra, t)
-	local previous = keys[1]
-	for _, list in { keys, extra or {} } do
-		for _, key in list do
-			if key[1] >= t then
-				local span = key[1] - previous[1]
-				local alpha = if span > 0 then math.clamp((t - previous[1]) / span, 0, 1) else 1
-				return lerp(previous[2], key[2], alpha), lerp(previous[3], key[3], alpha),
-					lerp(previous[4], key[4], alpha), lerp(previous[5], key[5], alpha)
-			end
-			previous = key
+local cache = {}
+
+-- base keys, plus the ending's keys once it is known (the base pose is held until payoff)
+local function keysFor(momentId: string, actor: string, ending: string?)
+	local id = momentId .. "/" .. actor .. "/" .. (ending or "")
+	local keys = cache[id]
+	if keys then
+		return keys
+	end
+	local moment = Moments[momentId]
+	keys = table.clone(moment.actors[actor])
+	local extra = ending and moment.endings[ending][actor]
+	if extra then
+		while #keys > 1 and keys[#keys][1] >= moment.payoff do
+			table.remove(keys)
+		end
+		local last = keys[#keys]
+		if last[1] < moment.payoff then
+			table.insert(keys, { moment.payoff, last[2], last[3], last[4], last[5] })
+		end
+		for _, key in extra do
+			table.insert(keys, key)
 		end
 	end
-	return previous[2], previous[3], previous[4], previous[5]
+	cache[id] = keys
+	return keys
 end
 
 -- World CFrame (bottom centre) of one actor, t seconds after the moment started.
 function MomentPath.sample(momentId: string, actor: string, ending: string?, t: number, origin: CFrame): CFrame
-	local moment = Moments[momentId]
-	local keys = moment.actors[actor]
-	local extra = ending and moment.endings[ending][actor]
-	-- hold the last base pose until payoff so ending motion does not start early
-	if extra and t > moment.payoff and keys[#keys][1] < moment.payoff then
-		local last = keys[#keys]
-		keys = table.clone(keys)
-		table.insert(keys, { moment.payoff, last[2], last[3], last[4], last[5] })
+	local keys = keysFor(momentId, actor, ending)
+	local previous, nextKey = keys[1], nil
+	for _, key in keys do
+		if key[1] >= t then
+			nextKey = key
+			break
+		end
+		previous = key
 	end
-	local x, y, z, yaw = sampleKeys(keys, extra, t)
-	return origin * CFrame.new(x, y, z) * CFrame.Angles(0, math.rad(yaw), 0)
+	nextKey = nextKey or previous
+	local span = nextKey[1] - previous[1]
+	local alpha = if span > 0 then math.clamp((t - previous[1]) / span, 0, 1) else 1
+	return origin
+		* CFrame.new(lerp(previous[2], nextKey[2], alpha), lerp(previous[3], nextKey[3], alpha), lerp(previous[4], nextKey[4], alpha))
+		* CFrame.Angles(0, math.rad(lerp(previous[5], nextKey[5], alpha)), 0)
 end
 
 return MomentPath

@@ -13,6 +13,8 @@ export type Upload = {
 	ownRepeat: boolean,
 	trending: boolean,
 	captionMatches: boolean,
+	mashup: boolean?,
+	photobombed: boolean?,
 }
 
 function Scoring.clicks(upload: Upload): (number, { { label: string, multiplier: number } })
@@ -43,6 +45,12 @@ function Scoring.clicks(upload: Upload): (number, { { label: string, multiplier:
 	end
 	if upload.trending then
 		apply("Trending", s.TrendBonus)
+	end
+	if upload.mashup then
+		apply("Mashup", Config.Mashup.ScoreBonus)
+	end
+	if upload.photobombed then
+		apply("Photobombed", 0.85)
 	end
 	apply(upload.captionMatches and "Caption" or "Wrong caption", upload.captionMatches and s.CaptionMatch or s.CaptionMiss)
 
