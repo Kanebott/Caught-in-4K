@@ -125,16 +125,13 @@ def mark(name, x, z, yaw=0, y=None): MARK.append((name, x, height(x, z) if y is 
 
 
 # ------------------------------------------------------------------ moments: default spots come from the config, downtown ones are spread over squares, courts and parks
-DOWN = dict(ExamPass=(-52, 66), TwoCoffees=(58, 60), LiveMicFail=(-24, -58), FrozenMascot=(48, 156), BrokenBus=(0, 215), SewerBurp=(0, -97), BrakesGone=(-20, 380), ParkingFight=(-156, 48), IceCreamKarma=(156, 48), FallingTray=(156, -48), HatDog=(-48, -156), FlashMob=(48, -156),
+DOWN = dict(ExamPass=(-52, 66), TwoCoffees=(58, 60), LiveMicFail=(-24, -58), FrozenMascot=(48, 156), BrokenBus=(0, 215), SewerBurp=(0, -97), BrakesGone=(-20, 380), ParkingFight=(-156, 48), IceCreamKarma=(156, 48), FallingTray=(156, -48), HatDog=(150, 300), FlashMob=(-150, 300), RobotPortal=(48, -156), HeroRevolvingDoor=(-48, -156), RaccoonCake=(-54, -26),
             JanitorPiano=(300, 230), VendingJackpot=(156, -156), WrongWave=(58, -62), WindowCleaner=(-156, -156), LedgeCat=(-156, -48), KnightAtTheATM=(-48, 156), ArcadeChampion=(-156, 156), LotteryWin=(156, 156), UfoHello=(290, 40), LostBalloon=(300, -290), PuppyParade=(290, -80), ChessRage=(-300, -290), OldSongDance=(-300, 300),
-            UmbrellaShare=(-290, 60), RobotWrongGuest=(290, 290), BinBagSplit=(-290, -80), BridgeClash=(200, 862))
+            UmbrellaShare=(-290, 60), RobotWrongGuest=(290, 290), BinBagSplit=(-290, -80), BridgeClash=(200, 862), ElevatorDrones=(560, -652))
 def moments():
-    src = ''.join(open(os.path.join(ASSETS, '..', 'src', 'shared', 'Config', f), encoding='utf8').read() for f in ('MoreMoments.luau', 'ExtraMoments.luau', 'Moments.luau')); spots = {}
-    for m in re.finditer(r'def\(\{ "(\w+)", "[^"]*", "[^"]*", "\w+", "\w+", "\w+", (-?\d+), (-?\d+)', src): spots[m[1]] = (int(m[2]), int(m[3]), 0)
-    for m in re.finditer(r'def\("(\w+)", \{(.*?)spot = \{ x = (-?\d+), z = (-?\d+)(?:, yaw = (-?\d+))?', src, re.S):
-        if 'tool = true' not in m[2]: spots[m[1]] = (int(m[3]), int(m[4]), int(m[5] or 0))
-    for m in re.finditer(r'\n\t(\w+) = \{(?:(?!\n\t\}).)*?spot = \{ x = (-?[\d.]+), z = (-?[\d.]+)(?:, yaw = (-?\d+))?', src, re.S): spots.setdefault(m[1], (float(m[2]), float(m[3]), int(m[4] or 0)))
-    for k, v in DOWN.items(): assert k in spots, k; spots[k] = (*v, 90 if k == 'BridgeClash' else 0)
+    from moments import load
+    spots = {k: (m['spot']['x'], m['spot']['z'], m['spot'].get('yaw', 0)) for k, m in load().items() if not m.get('tool')}
+    for k, v in DOWN.items(): assert k in spots, k; spots[k] = (*v, 90 if k == 'BridgeClash' else spots[k][2])
     for k, (x, z, yaw) in spots.items(): CIRC.append((x, z, 30 if k in ('SlimeSneeze', 'BrokenBus', 'BrakesGone') else 20))
     return spots
 
@@ -152,11 +149,11 @@ def build():
     for k, (x, z) in uploads.items(): CIRC.append((x, z, 6))
     # ---- downtown square
     F = dict(force=True); put('Fountain', 0, 14, **F)
-    for x, z, y in ((20, 14, 90), (-20, 14, -90), (0, 34, 0), (-28, -8, 0), (30, -8, 0)): put('Bench', x, z, y, **F)
-    for x, z in ((64, 8), (64, -14), (-64, 8), (-64, -10), (-26, 66), (24, 68), (30, -70), (-64, -56)): put('Tree', x, z, R.randrange(4) * 90, **F)
+    for x, z, y in ((20, 14, 90), (-20, 14, -90), (0, 34, 0), (-22, -44, 0), (30, -8, 0)): put('Bench', x, z, y, **F)
+    for x, z in ((64, 8), (64, -14), (-64, 14), (-40, 4), (-26, 66), (24, 68), (30, -70), (-64, -56)): put('Tree', x, z, R.randrange(4) * 90, **F)
     for x, z in ((16, 30), (-16, 30), (18, -4), (-18, -4), (66, 70), (-66, 70), (66, -70), (-66, -70)): put('StreetLamp', x, z, **F)
     for x, z, y in ((-34, 58, 0), (40, 66, 180), (22, -48, 0), (-66, 24, 90)): put('Planter', x, z, y, **F)
-    put('FoodCart', 64, 30, 90, **F); put('NewsStand', -62, -36, -90, **F); put('Subway', 40, 2, 90, **F); put('Postbox', 12, 72, 0, **F); put('TrashCan', -12, 40, 0, **F); put('TrashCan', 26, -22, 0, **F)
+    put('FoodCart', 64, 30, 90, **F); put('NewsStand', -66, 4, -90, **F); put('Subway', 40, 2, 90, **F); put('Postbox', 12, 72, 0, **F); put('TrashCan', -12, 40, 0, **F); put('TrashCan', 26, -22, 0, **F)
     # ---- downtown blocks: landmark fronts look at the square, open squares hold the moments
     T = BRICK
     for n, x, z, y in (('Cinema', -46, 186, 0), ('Hotel', 184, -44, 90), ('NewsHouse', -184, 44, -90), ('Bank', 46, 186, 0), ('Arcade', -184, 156, -90), ('DecoTower', 186, 186, 0), ('GlassTower', -184, -184, 180), ('OfficeTower', 184, -184, 180), ('Diner', 184, 46, 90)): near(n, x, z, y)
