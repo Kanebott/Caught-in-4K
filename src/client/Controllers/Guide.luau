@@ -1,4 +1,4 @@
--- A beam from the player to the next goal: your waypoint, the Newsroom when holding a clip, or the nearest moment.
+-- A beam from the player to the next goal: your waypoint, or the Newsroom when holding a clip.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -6,7 +6,6 @@ local RunService = game:GetService("RunService")
 local Layout = require(ReplicatedStorage.Shared.Config.World)
 local Route = require(ReplicatedStorage.Shared.Route)
 local State = require(script.Parent.State)
-local MomentRenderer = require(script.Parent.MomentRenderer)
 
 local Guide = {}
 local player = Players.LocalPlayer
@@ -53,15 +52,6 @@ function Guide.start()
 			elseif #State.clips > 0 then
 				local newsroom = ReplicatedStorage:GetAttribute("Newsroom")
 				target = newsroom and along(rootPart.Position, newsroom)
-				beam.Color = ColorSequence.new(Color3.fromRGB(255, 205, 80))
-			else
-				local best = math.huge
-				for _, run in MomentRenderer.active do
-					local distance = (run.origin.Position - rootPart.Position).Magnitude
-					if distance < best then
-						best, target = distance, run.origin.Position
-					end
-				end
 				beam.Color = ColorSequence.new(Color3.fromRGB(255, 205, 80))
 			end
 		end

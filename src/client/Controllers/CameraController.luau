@@ -88,7 +88,7 @@ local function buildUi()
 	local cameraHolder = Hud.holder(UDim2.fromOffset(190, 76), UDim2.new(1, -16, 0.5, -90), Vector2.new(1, 0.5))
 	local recordHolder = Hud.holder(UDim2.fromOffset(190, 86), UDim2.new(1, -16, 0.5, 0), Vector2.new(1, 0.5))
 	local _, close = Kit.button(cameraHolder, {
-		text = "✖ Close camera", color = "gold", textSize = 23, size = UDim2.fromScale(1, 1),
+		text = "✖ Close camera (Q)", color = "gold", textSize = 23, size = UDim2.fromScale(1, 1),
 		onClick = function()
 			setViewfinder(false)
 		end,
@@ -123,6 +123,14 @@ CameraController.setViewfinder = setViewfinder
 
 function CameraController.start()
 	buildUi()
+	-- Q only leaves the camera; it is opened from the phone
+	ContextActionService:BindAction("CloseCamera", function(_, inputState)
+		if inputState == Enum.UserInputState.Begin and State.viewfinder then
+			setViewfinder(false)
+			return Enum.ContextActionResult.Sink
+		end
+		return Enum.ContextActionResult.Pass
+	end, false, Enum.KeyCode.Q)
 	ContextActionService:BindAction("ToggleRecord", function(_, inputState)
 		if inputState == Enum.UserInputState.Begin then
 			toggleRecord()

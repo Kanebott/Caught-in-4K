@@ -6,7 +6,7 @@ Game Settings > Security: turn on "Enable Studio Access to API Services" to test
 Headless checks: `lune run tests/run`.
 
 ## 1. First two minutes (Play)
-1. A "❗" is by the spawn within a few seconds; a beam leads to it (to a big moment if you picked one on the map).
+1. A "❗" is by the spawn within a few seconds; walk to it (a beam appears only for a waypoint you set, or to the Newsroom while you hold a clip). Q leaves the camera.
 2. Press the Phone button, then Camera. The white frame appears. Press R, keep the gull and the worker inside, press R again after the payoff.
 3. A rating message shows what you caught, with hook and payoff ticks.
 4. Walk to the gold Newsroom pad, press E, pick a caption. Clicks, cash and followers appear; your character celebrates.
