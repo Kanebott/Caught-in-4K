@@ -3,6 +3,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Animations = {}
 
+-- built standing straight on the shared skeleton, so the shared clips drive them as they are
+local PERSON = { Rest = {}, Clips = {}, Move = true }
+
 local function find(name: string): any
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild("Anims")
@@ -18,6 +21,9 @@ end
 function Animations.play(model: Model, clipName: string)
 	local animator = find("Animator")
 	local clips = find(model.Name .. "Clips")
+	if not clips and string.match(model.Name, "^Person_") then
+		clips = PERSON
+	end
 	if not animator or not clips then
 		return
 	end

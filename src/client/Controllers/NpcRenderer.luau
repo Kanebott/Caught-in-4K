@@ -31,7 +31,11 @@ local function draw(node: Instance, npc: any)
 	local shirt = shirts[npc.index % #shirts + 1]
 	local role = node:GetAttribute("Role")
 	local look = { "person", shirt.R * 255, shirt.G * 255, shirt.B * 255, if role == "Kid" then 0.65 else 1 }
-	npc.model = ActorModels.create("Npc_" .. role, look)
+	local person = node:GetAttribute("Look")
+	npc.model = ActorModels.create(person or "Npc_" .. role, look)
+	if person and role == "Kid" then
+		npc.model:ScaleTo(0.7)
+	end
 	local billboard = Instance.new("BillboardGui")
 	billboard.Size = UDim2.fromOffset(36, 36)
 	billboard.StudsOffsetWorldSpace = Vector3.new(0, 7, 0)

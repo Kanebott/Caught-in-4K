@@ -54,6 +54,11 @@ return {
 		MomentBonusDivisor = 200, -- extra share a busy scene adds to a moment clip
 		Ratings = { { 0, "Meh 😐" }, { 8, "Nice 👀" }, { 25, "Wild 🔥" }, { 50, "INSANE 🤯" } },
 	},
+	Crowd = {
+		WalkerDensity = 1.6, -- times the number of walkers the city data asks for
+		CarOdds = { Common = 60, Uncommon = 25, Rare = 12, Exotic = 3 }, -- pricier cars turn up less
+		Townsfolk = 36,
+	},
 	Director = {
 		FirstDelay = 4,
 		Interval = 14,

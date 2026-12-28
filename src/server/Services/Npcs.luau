@@ -10,6 +10,8 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
+local Config = require(ReplicatedStorage.Shared.Config.Game)
+local Crowd = require(ReplicatedStorage.Shared.Crowd)
 
 local Data = require(script.Parent.Data)
 local Director = require(script.Parent.MomentDirector)
@@ -21,7 +23,7 @@ local Props = require(script.Parent.Props)
 
 local Npcs = {}
 
-local COUNT = 30
+local COUNT = Config.Crowd.Townsfolk
 local AREA = 170
 local WALK = 7
 
@@ -321,11 +323,19 @@ function Npcs.start()
 	peelFolder.Name = "Peels"
 	peelFolder.Parent = ReplicatedStorage
 
+	local models = ReplicatedStorage:FindFirstChild("Assets") and ReplicatedStorage.Assets:FindFirstChild("Models")
+	local life = models and models:FindFirstChild("CityLife")
+	local people = life and (require(life :: ModuleScript) :: any).People
 	local roles = { "Busker", "Busker", "Janitor", "Janitor", "Kid", "Kid", "Kid" }
 	for i = 1, COUNT do
 		local node = Instance.new("Configuration")
 		node.Name = "Npc" .. i
-		node:SetAttribute("Role", roles[i] or "Townie")
+		local role = roles[i] or "Townie"
+		node:SetAttribute("Role", role)
+		-- townies and kids wear the cast; buskers and janitors keep their work clothes
+		if people and (role == "Townie" or role == "Kid") then
+			node:SetAttribute("Look", Crowd.person(people, i))
+		end
 		local start = randomPoint()
 		local npc = { node = node, role = roles[i] or "Townie", from = start, to = start, start = now(), duration = 0, busyUntil = 0, behaviour = "wander" }
 		set(npc, "wander", nil, nil, random:NextNumber(0, 4))

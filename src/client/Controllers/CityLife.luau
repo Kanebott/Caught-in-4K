@@ -8,6 +8,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
 local LoopPath = require(ReplicatedStorage.Shared.LoopPath)
+local Crowd = require(ReplicatedStorage.Shared.Crowd)
 local Animations = require(script.Parent.Animations)
 local Studs = require(script.Parent.Parent.UI.Studs)
 local sound = require(script.Parent.Sound)
@@ -16,7 +17,7 @@ local CityLife = {}
 local player = Players.LocalPlayer
 
 local NEAR = 220
-local MAX_CARS, MAX_WALKERS, MAX_EMITTERS = 8, 12, 8
+local MAX_CARS, MAX_WALKERS, MAX_EMITTERS = 8, 22, 8
 
 local models: Instance
 local vfx: Instance?
@@ -44,11 +45,11 @@ local function clone(name: string): Model?
 	return model
 end
 
-local function addLoop(loop: any, count: number, names: { string }, isCar: boolean)
+local function addLoop(loop: any, count: number, name: (number) -> string, isCar: boolean)
 	for i = 1, count do
 		table.insert(movers, {
 			points = loop.points, y = loop.y or 0, speed = loop.speed, i = i, count = count,
-			name = names[(i - 1) % #names + 1], lag = 0, car = isCar,
+			name = name(i), lag = 0, car = isCar,
 		})
 	end
 end
@@ -243,11 +244,17 @@ function CityLife.start()
 			return
 		end
 		data = require(module) :: any
-		for _, loop in data.Traffic do
-			addLoop(loop, loop.cars, data.Cars, true)
+		for l, loop in data.Traffic do
+			addLoop(loop, loop.cars, function(i)
+				return (Crowd.car(data, l, i))
+			end, true)
 		end
+		local walker = 0
 		for _, loop in data.Walkers do
-			addLoop(loop, loop.people, loop.cast, false)
+			addLoop(loop, Crowd.walkers(loop), function(i)
+				walker += 1
+				return if data.People then Crowd.person(data.People, walker) else loop.cast[(i - 1) % #loop.cast + 1]
+			end, false)
 		end
 		for _, entry in data.Emitters do
 			table.insert(emitters, { name = entry[1], at = entry[2] })

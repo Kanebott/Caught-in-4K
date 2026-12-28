@@ -66,6 +66,9 @@ local function keepOnlyActors()
 		for _, name in data.Cars do
 			actors[name] = true
 		end
+		for _, name in data.People or {} do
+			actors[name] = true
+		end
 	end
 	for _, template in models:GetChildren() do
 		if not actors[template.Name] and not string.match(template.Name, "^Npc_") then

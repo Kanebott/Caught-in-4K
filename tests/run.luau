@@ -214,6 +214,32 @@ for page in string.gmatch(menu, '{ "[%a ]+", "([%a_]+)", "%a+", "%a+" }') do
 	check(page == "tools" or found ~= nil, "menu tab has no server page: " .. page)
 end
 
+-- expensive cars are rarer, and everyone in the cast gets to walk
+local Crowd = load("src/shared/Crowd")
+local life = { Cars = { "a", "b", "c", "d", "e" }, CarTier = { a = "Common", b = "Common", c = "Uncommon", d = "Rare", e = "Exotic" } }
+local seen = {}
+for l = 1, 40 do
+	for i = 1, 25 do
+		local _, tier = Crowd.car(life, l, i)
+		seen[tier] = (seen[tier] or 0) + 1
+	end
+end
+check(seen.Common > seen.Uncommon and seen.Uncommon > seen.Rare and seen.Rare > (seen.Exotic or 0) and (seen.Exotic or 0) > 0,
+	`car odds {seen.Common} {seen.Uncommon} {seen.Rare} {seen.Exotic}`)
+check(Crowd.car(life, 3, 4) == Crowd.car(life, 3, 4), "same car for server and client")
+for _, size in { 7, 14, 24 } do
+	local people, used, n = {}, {}, 0
+	for i = 1, size do
+		people[i] = "P" .. i
+	end
+	for i = 1, size do
+		local name = Crowd.person(people, i)
+		n += if used[name] then 0 else 1
+		used[name] = true
+	end
+	check(n == size, `cast of {size}: only {n} used`)
+end
+
 print(`{count} moments, {checks} checks, {failures} failed`)
 if failures > 0 then
 	process.exit(1)

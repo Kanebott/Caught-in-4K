@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local LoopPath = require(ReplicatedStorage.Shared.LoopPath)
+local Crowd = require(ReplicatedStorage.Shared.Crowd)
 
 local Clips = require(script.Parent.Clips)
 local World = require(script.Parent.World)
@@ -42,21 +43,34 @@ local function players(recorder: Player): { any }
 	return things
 end
 
-local function loops(things: { any }, list: any, count: string, key: string, wild: number, label: string, height: number)
-	local now = workspace:GetServerTimeNow()
-	for l, loop in list do
-		for i = 1, loop[count] do
-			local position = LoopPath.at(loop.points, LoopPath.along(loop.points, loop.speed, i, loop[count], now), loop.y or 0)
-			table.insert(things, { key = `{key}{l}_{i}`, kind = key, wild = wild, label = label, position = position + Vector3.new(0, height, 0) })
-		end
-	end
+-- spotting an expensive car is a moment of its own
+local CARS = {
+	Common = { "traffic", 7, "Rush hour" }, Uncommon = { "nicecar", 11, "A nice ride" },
+	Rare = { "rarecar", 20, "A rare car" }, Exotic = { "supercar", 34, "A supercar spotted" },
+}
+
+local function along(things: { any }, loop: any, i: number, count: number, key: string, spot: { any }, now: number)
+	local position = LoopPath.at(loop.points, LoopPath.along(loop.points, loop.speed, i, count, now), loop.y or 0)
+	table.insert(things, { key = key, kind = spot[1], wild = spot[2], label = spot[3], position = position + Vector3.new(0, 3, 0) })
 end
 
 local function traffic(): { any }
 	local things = {}
-	if life then
-		loops(things, life.Traffic, "cars", "traffic", 7, "Rush hour", 3)
-		loops(things, life.Walkers, "people", "walkers", 4, "People going by", 3)
+	if not life then
+		return things
+	end
+	local now = workspace:GetServerTimeNow()
+	for l, loop in life.Traffic do
+		for i = 1, loop.cars do
+			local _, tier = Crowd.car(life, l, i)
+			along(things, loop, i, loop.cars, `car{l}_{i}`, CARS[tier], now)
+		end
+	end
+	for l, loop in life.Walkers do
+		local count = Crowd.walkers(loop)
+		for i = 1, count do
+			along(things, loop, i, count, `walker{l}_{i}`, { "walkers", 4, "People going by" }, now)
+		end
 	end
 	return things
 end
