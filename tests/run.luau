@@ -64,6 +64,14 @@ local function check(ok, message)
 	end
 end
 
+-- the modeling side's set pieces join the same checks
+if fs.isFile("assets/InsaneMoments.luau") then
+	for id, moment in load("assets/InsaneMoments") do
+		check(Moments[id] == nil, id .. ": the same moment id twice")
+		moment.wild = true
+		Moments[id] = Moments[id] or moment
+	end
+end
 local Spots = load("assets/models/CityInfo").Spots
 for id, moment in Moments do
 	if moment.site then
@@ -74,8 +82,15 @@ for id, moment in Moments do
 			check(effect[1] < moment.duration and effect[2]:match("^%u+_%a+$") ~= nil, id .. ": bad effect")
 		end
 	end
+	if not moment.looks then
+		for actor in moment.actors do
+			local has = fs.isFile(`assets/models/{id}_{actor}.rbxmx`) or fs.isFile(`assets/models/{actor}.rbxmx`)
+				or fs.isFile(`assets/models/{id}_{actor}.luau`) or fs.isFile(`assets/models/{actor}.luau`)
+			check(has, id .. ": no model for " .. actor)
+		end
+	end
 	for actor in moment.actors do
-		if moment.wild and moment.effects then
+		if moment.wild and moment.effects and moment.looks then
 			check(moment.looks[actor] ~= nil, id .. ": no look for " .. actor)
 		end
 	end

@@ -147,6 +147,10 @@ local function pick(big: boolean): string?
 	for id, moment in Moments do
 		if not moment.tool and isBig(moment) == big and open[moment.district] and not Director.isActive(id) and not announced[id] and not occupied(id) then
 			local weight = RARITY_WEIGHT[moment.rarity]
+			-- alerts should mostly be the outrageous set pieces
+			if big and moment.insane then
+				weight = 10
+			end
 			if moment.universe == first or moment.universe == second then
 				weight *= Config.Mashup.WeightMultiplier
 			end

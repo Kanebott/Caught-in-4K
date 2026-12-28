@@ -173,6 +173,7 @@ end
 -- where two moments take turns on one spot; map markers may override either
 for id, moment in require(script.Parent.WildMoments) do
 	Moments[id] = moment
+	moment.insane = moment.wild
 end
 -- the modeling side's set pieces (assets/InsaneMoments.luau), when they have shipped them
 if game then
@@ -180,7 +181,7 @@ if game then
 	local module = assets and assets:FindFirstChild("InsaneMoments")
 	if module and module:IsA("ModuleScript") then
 		for id, moment in require(module) :: any do
-			moment.wild = true
+			moment.wild, moment.insane = true, true
 			Moments[id] = Moments[id] or moment
 		end
 	end
