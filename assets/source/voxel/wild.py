@@ -55,6 +55,13 @@ def hangar():
 def tower():
     M = new('ControlTower'); M.b(-6, 6, 0, 40, -6, 6, 'f0e6d6', mat='Concrete'); four(M, 5.2, 6.6, 0, 40, 5.2, 6.6, 'd8cbb8', mat='Concrete'); [M.b(-6.3, 6.3, y, y + 1.4, -6.3, 6.3, 'e8453c') for y in (12, 25)]; M.b(-9, 9, 39.5, 41.4, -9, 9, 'd8cbb8', mat='Concrete'); M.b(-8, 8, 41.4, 47.4, -8, 8, '9fe4ff', mat='G', tr=.35)
     four(M, 7.4, 8.4, 41.4, 47.6, 7.4, 8.4, WHITE); M.b(-9.6, 9.6, 47.4, 49.4, -9.6, 9.6, WHITE); M.b(-9.8, 9.8, 48, 48.6, -9.8, 9.8, 'e8453c'); M.b(-.3, .3, 49, 60, -.3, .3, IRON); M.b(-.8, .8, 59.6, 61.2, -.8, .8, 'ff4040', mat='N'); M.b(-5, 5, 41.4, 43.8, -4, 4, '3a4460'); M.b(-4.6, 4.6, 43.7, 44.4, -4.2, -2, '3fe8ff', mat='N'); M.b(-2.2, 2.2, 0, 8, -6.5, -6, '3f7fc9'); return M
+def barn():
+    M = new('Barn'); W, T = 'b83a32', 'f6f0e4'; M.b(-13, 13, 0, 1, -17, 17, '8f8a84', mat='Concrete'); M.b(-12, 12, 1, 13, -16, 16, W, mat='WoodPlanks')
+    for i, (w, y, h) in enumerate(((13.4, 13, 2.6), (11.6, 15.6, 2.6), (9.2, 18.2, 2), (6.2, 20.2, 1.6), (2.8, 21.8, 1.2))): M.b(-w, w, y, y + h, -17.2, 17.2, shade('5a4a4c', 1 + i * .05), mat='WoodPlanks'); M.b(-w + .8, w - .8, y, y + h - .1, -17.5, 17.5, shade(W, .92)) if i < 4 else None
+    for s in (1, -1): [M.b(min(11.4 * s, 12.5 * s), max(11.4 * s, 12.5 * s), 1, 13, z - .6, z + .6, T) for z in (-15.6, 0, 15.6)]
+    for x0, x1 in ((-6, -.2), (.2, 6)): M.b(x0, x1, 1, 11, -16.5, -16, shade(W, .8)); [M.b(x0, x1, y, y + .9, -16.8, -16.3, T) for y in (1, 5.6, 10.1)]; M.b(x0, x0 + .9, 1, 11, -16.8, -16.3, T); M.b(x1 - .9, x1, 1, 11, -16.8, -16.3, T)
+    M.b(-2.4, 2.4, 14, 18, -17.9, -17.4, '3a2a28'); M.b(-3, 3, 13.4, 14, -18.2, -17.3, T); M.b(-3, 3, 18, 18.6, -18.2, -17.3, T); [M.b(x, x + 1.8, 14, 15.6, -18, -17.6, 'f0c95a') for x in (-2, .2)]
+    M.cyl('y', (18, 11, 6), 22, 9, 'd4d8de', mat='Metal'); [M.cyl('y', (18, y, 6), .8, 9.4, 'a8aeb8', mat='Metal') for y in (4, 11, 18)]; M.cyl('y', (18, 23, 6), 2.4, 7, 'b83a32'); M.cyl('y', (18, 24.8, 6), 1.4, 3.6, 'b83a32'); return M
 def jet():
     M = new('PrivateJet'); M.solid = True; W, A = 'f6f8fc', '2f7de0'; M.cyl('z', (0, 6.4, 0), 34, 7, W, mat='S'); M.cyl('z', (0, 6.2, -18.6), 4.4, 5.6, W, mat='S'); M.cyl('z', (0, 6, -21.4), 2, 3.6, W, mat='S'); M.cyl('z', (0, 6.9, 19.4), 6, 5, W, mat='S'); M.cyl('z', (0, 7.3, 23.6), 4, 3, W, mat='S'); M.cyl('z', (0, 6.4, 0), 33.6, 7.06, A, mat='S') if 0 else None
     M.m(3.38, 3.56, 5.2, 5.7, -16, 16, A); M.b(-2.2, 2.2, 7.6, 9.2, -17.9, -16.4, '10172b')
@@ -123,4 +130,4 @@ def lifeguard():
     [M.b(-1.4, 1.4, y, y + .3, -6.4 - (9 - y) * .5, -5.6 - (9 - y) * .5, WOOD, mat='Wood') for y in range(1, 9, 1)]; M.b(-.15, .15, 16, 21, 0, .3, WHITE); M.b(.1, 3, 19, 21, .05, .2, 'e8453c', mat='Fabric'); return M
 
 
-ALL = [cactus, desert_rock, mesa_a, mesa_b, mesa_arch, ranch, pump, hangar, tower, jet, windsock, tank, peak_a, peak_b, snow_pine, ice_rock, cabin, ski_lift, snowman, pond, beach_palm, umbrella, lifeguard]
+ALL = [cactus, desert_rock, mesa_a, mesa_b, mesa_arch, ranch, pump, hangar, tower, barn, jet, windsock, tank, peak_a, peak_b, snow_pine, ice_rock, cabin, ski_lift, snowman, pond, beach_palm, umbrella, lifeguard]

@@ -9,6 +9,8 @@ def lua(name):
     s = re.sub(r'\(if ([^()]+?) then ([^()]+?) else ([^()]+?)\)', r'(\1 and \2 or \3)', s)
     s = re.sub(r'(\w+): (?:number|string|any)\??(?=[,)])', r'\1', s); s = re.sub(r'\)\s*:\s*number\n', ')\n', s)
     s = re.sub(r'for ([\w, ]+) in ((?:\{[^{}]*\})|\w+) do', r'for \1 in pairs(\2) do', s)
+    s = re.sub(r'= if (.+?) then (.+?) else (.+)', r'= (\1) and (\2) or (\3)', s); s = re.sub(r'\+= ', '+= ', s)
+    s = re.sub(r' in ([\w.]+ or \{\}) do', r' in pairs(\1) do', s)
     return s
 def plain(t):
     if hasattr(t, 'items'):
@@ -18,7 +20,8 @@ def plain(t):
 def load():
     L = LuaRuntime(unpack_returned_tuples=True)
     L.execute('math.atan2 = math.atan'); kit = L.execute(lua('MomentKit')); L.globals().Kit_ = kit; out = {}
-    for f in ('MoreMoments', 'ExtraMoments'): out.update(plain(L.execute(re.sub(r'require\(script\.Parent\.MomentKit\)', 'Kit_', lua(f)))))
+    for f in ('MoreMoments', 'ExtraMoments', 'WildMoments'): out.update(plain(L.execute(re.sub(r'require\(script\.Parent\.MomentKit\)', 'Kit_', lua(f)))))
+    import insane_plan; insane_plan.lua(); out.update(plain(L.execute(open(insane_plan.OUT, encoding='utf8').read())))
     m = lua('Moments'); out.update(plain(L.execute(m[:m.index('for _, source')] + '\nreturn Moments'))); return out
 
 

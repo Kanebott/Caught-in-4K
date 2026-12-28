@@ -4,7 +4,7 @@ from people import *
 from people import SHARED
 from avatar import *
 from avatar import top, low, put, pair, K
-from poses import P, write_shared
+from poses import P, write_shared, w as w_
 from bld import star
 LIB = {**SHARED, **P}; T_, H, HIP, FR, FL = 'Torso', 'Head', 'Hip', 'ForeR', 'ForeL'
 PEACH, TAN, BROWN, DARK, PALE = 'ffcfa0', 'eda277', '9a6340', '6b4128', 'ffe0c4'
@@ -169,4 +169,8 @@ who('Npc_Townie', 'Idle Walk Cheer Wave', P_(TAN, '5f8fc4', '4a5568', '2a1d1a', 
 who('Npc_Busker', 'Idle Dance Bow Wave', P_(BROWN, 'c2743c', '3a3f5a', '6b3f22', ('long', '241812'), ('1c120c', 'happy', 'grin'), [wears('Flannel', short=False), flatcap('5a4a78'), scarf('4fae9a'), guitar]))
 who('Npc_Janitor', 'Sweep Sweep Bow Wave', P_(PEACH, '6a8a5a', '6a8a5a', '3a2a20', ('balding', 'a86a3a'), ('6b3f22', 'happy', 'smile'), [wears('Overall', 'd8e0c8', True), flatcap('4f6a42'), lambda M: mustache(M, 'a86a3a'), mop]))
 who('Npc_Kid', 'Idle Run Cheer Wave', P_(PEACH, 'f07a5a', '3f7fc9', WHITE, ('cap', '4fae6a'), ('6b3f22', 'happy', 'open'), [stripes('fffaf0', 2), pack('ffc42e')]), .7)
-write_shared()
+# poses only the giants use
+from people import both
+P["Surf"] = (2, True, lambda t: {**both(Arm=(0, 0, 74 + 8 * w_(1, t)), Fore=(10, 0, 0)), "Hip": (0, 34, 5 * w_(1, t), 0, -.3, 0), "Torso": (-8, 10, 0), "Head": (0, -40, 0), "LegR": (24, 0, 14), "LegL": (-16, 0, -14), "ShinR": (-30, 0, 0), "ShinL": (-30, 0, 0)})
+P["Climb"] = (2, True, lambda t: {"ArmR": (150 + 24 * w_(1, t), 0, -8), "ArmL": (150 - 24 * w_(1, t), 0, 8), "ForeR": (24, 0, 0), "ForeL": (24, 0, 0), "LegR": (40 - 26 * w_(1, t), 0, 12), "LegL": (40 + 26 * w_(1, t), 0, -12), "ShinR": (-50, 0, 0), "ShinL": (-50, 0, 0), "Head": (22, 14 * w_(.5, t), 0)})
+LIB.update(P); write_shared()

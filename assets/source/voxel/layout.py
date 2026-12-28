@@ -134,9 +134,11 @@ DOWN = dict(ExamPass=(-50, 50), TwoCoffees=(50, 50), LiveMicFail=(-24, -54), Wro
             HarborRainbow=(-60, 705), FireworkShow=(-190, 705), GoosePhotobomb=(-150, 570), MeltedSculpture=(-60, 570), UmbrellaTakeoff=(60, 570), SeagullMob=(150, 570), SoldierHome=(-600, 692), FirstSprout=(-690, 692), IceCreamTruck=(-510, 692))
 def moments():
     from moments import load
-    spots = {k: (m['spot']['x'], m['spot']['z'], m['spot'].get('yaw', 0)) for k, m in load().items() if not m.get('tool')}
+    spots = {k: (m['spot']['x'], m['spot']['z'], m['spot'].get('yaw', 0)) for k, m in load().items() if not m.get('tool') and not m.get('share') and not m.get('site') and not m.get('wild')}
     for k, v in DOWN.items(): assert k in spots, k; spots[k] = (*v, 90 if k == 'BridgeClash' else spots[k][2])
     spots = {k: (*at(x, z), yaw) for k, (x, z, yaw) in spots.items()}
+    from insane_plan import SPOT
+    for k, (x, z, r) in SPOT.items(): spots[k] = (x, z, 0); CIRC.append((x, z, r))
     for k, (x, z, yaw) in spots.items(): CIRC.append((x, z, 26 if k in ('SlimeSneeze', 'BrokenBus', 'BrakesGone') else 20))
     return spots
 
@@ -191,6 +193,49 @@ def outland_ground():
 AIR = (1290 * K, 1290 * K + 80, -350 * K + 28, -350 * K + 28 + 390)                                                      # runway in the desert block north of the main road
 
 
+LAND = []                                                      # (kind, x, z, w, d) of what countryside() placed
+def countryside(part):
+    """fields, lakes, woods and an oasis: from the map and from every tower the land round the city is worked land, not lawn"""
+    C = random.Random({'green': 21, 'snow': 5, 'desert': 8}[part])
+    def blob(x, z, w, d, y, col, mat='S', solid=True, steps=((1, .5), (.84, .8), (.5, 1))): [new(x - w / 2 * a, x + w / 2 * a, -1.2, y + i * .012, z - d / 2 * b, z + d / 2 * b, col, mat, solid) for i, (a, b) in enumerate(steps)]
+    def free(x, z, w, d, pad): return not blocked(x, z, w, d, pad)
+    def field(x, z, w, d):
+        soil, a, b, m = C.choice((('8a6242', '7fbf4a', '6aa83c', 'Grass'), ('b98a4a', 'f0c95a', 'e2b548', 'S'), ('7a5638', 'a5744a', '94663f', 'Ground'), ('8a6242', 'e88a3c', '6aa83c', 'S'), ('6f9a48', 'c79be8', 'a77ad4', 'S'), ('6f9a48', 'f2708a', 'f6f0e0', 'S')))
+        new(x - w / 2, x + w / 2, -1.2, -.4, z - d / 2, z + d / 2, soil, 'Ground'); n = 9; q = (d - 8) / n
+        for i in range(n): zz = z - d / 2 + 4 + q * i; new(x - w / 2 + 4, x + w / 2 - 4, -.6, .15 if m == 'Ground' else .7, zz + q * .16, zz + q * .84, a if i % 2 else b, m, False)
+    def lake(x, z, w, d, shore, wat): blob(x, z, w, d, -.42, shore, GM.get(shore, 'S')); blob(x, z, w - 12, d - 12, -.34, wat, 'S'); blob(x + w * .05, z - d * .04, w * .6, d * .5, -.29, shade(wat, .86), 'S')
+    def wood(x, z, w, d, names, floor, mat, k=1.):
+        blob(x, z, w, d, -.44, floor, mat); LAND.append(('wood', x, z, w, d))
+        for _ in range(int(w * d / 330)):
+            a, q = C.uniform(0, math.tau), math.sqrt(C.random()) * .46; putn(C.choice(names), x + w * q * math.cos(a), z + d * q * math.sin(a), C.randrange(24) * 15, C.uniform(.9, 1.7) * k, pad=.2)
+    def place(kind, n, zones, w, d, pad, fn):
+        done = 0
+        for _ in range(n * 60):
+            if done >= n: break
+            x0, x1, z0, z1 = C.choice(zones); a, b = C.uniform(*w), C.uniform(*d)
+            if x1 - x0 < a or z1 - z0 < b: continue
+            x, z = C.uniform(x0 + a / 2, x1 - a / 2), C.uniform(z0 + b / 2, z1 - b / 2)
+            if not free(x, z, a, b, pad): continue
+            fn(x, z, a, b); done += 1
+            if kind != 'wood': LAND.append((kind, x, z, a, b)); RECTS.append((x - a / 2, x + a / 2, z - b / 2, z + b / 2))
+        print(kind, done, 'of', n)
+    green = [(-1330, 1330, -1310, -1130), (-560, -405, -1110, -590), (405, 560, -1110, -590), (-1360, -1130, -1130, -600), (1130, 1360, -1130, -600), (-1365, -1215, -500, 830), (1215, 1365, -500, 830), (840, 1365, 570, 965)]
+    snow, desert = [(-2170, -1450, -860, 870)], [(1450, 2170, -860, 940)]
+    farm = green[:1] * 3 + green[3:5] + green[7:] * 2
+    if part == 'green':
+        for x, z, yaw in ((-900, -1215, 0), (150, -1215, 0), (950, -1215, 0), (1080, 760, 90)):
+            if putn('Barn', x, z, yaw): [near('Haybale', (x + dx) / K, (z + 24) / K, C.randrange(24) * 15) for dx in (-16, 14, 20)]
+            else: print('no room for a barn', x, z)
+        place('lake', 7, green, (90, 170), (70, 120), 6, lambda *a: lake(*a, 'd9c58f', '4aa8dc')); place('field', 26, farm, (90, 170), (64, 100), 6, field)
+        place('wood', 30, green, (70, 150), (60, 110), 0, lambda *a: wood(*a, ['Pine', 'Pine', 'TreeRound', 'Pine'], '4f8f45', 'Grass', 1.25))
+    if part == 'snow':
+        place('ice', 5, snow, (80, 150), (60, 110), 8, lambda *a: lake(*a, 'd4e4f2', 'a5dcf4')); place('wood', 16, snow, (90, 170), (70, 130), 0, lambda *a: wood(*a, ['SnowPine'], 'c9dcea', 'Snow'))
+    if part == 'desert':
+        place('oasis', 2, desert, (110, 150), (90, 120), 8, lambda *a: lake(*a, '7fbf4a', '46b8c8'))
+        for k, x, z, w, d in [q for q in LAND if q[0] == 'oasis']: [putn('PalmTree', x + (w / 2 + 5) * math.cos(a), z + (d / 2 + 5) * math.sin(a), C.randrange(24) * 15, C.uniform(1, 1.5), pad=0) for a in [i * math.tau / 11 for i in range(11)]]
+        place('dry', 9, desert, (90, 190), (50, 90), 0, lambda x, z, w, d: (blob(x, z, w, d, -.4, 'c9824e', 'Sand'), blob(x, z, w * .7, d * .6, -.36, 'b56f40', 'Sand')))
+
+
 def outland():
     R2 = random.Random(9); E, W = EAST * K, WEST * K; far = lambda x, z: not blocked(x, z, 1, 1)
     # ---- desert: canyon on the main road, airfield, bunker, a few houses
@@ -199,6 +244,7 @@ def outland():
     x0, x1, z0, z1 = AIR; putn('Hangar', x1 + 88, z0 + 215, 90, force=True); putn('Hangar', x1 + 88, z0 + 286, 90, force=True); putn('ControlTower', x1 + 30, z0 + 350, 90, force=True); PUT.append(('PrivateJet', x1 + 28, -.22, z0 + 214, 90, 1, None)); PUT.append(('PrivateJet', (x0 + x1) / 2, -.2, z1 - 60, 0, 1, None)); putn('FuelTank', x1 + 24, z0 + 144, 0, force=True); putn('FuelTank', x1 + 48, z0 + 144, 0, force=True); putn('Windsock', x0 - 14, z0 + 60, 0, force=True)
     rowk(['DesertHouse'], 'x', 330, 1, 1200, 1640, 46, 14); rowk(['DesertHouse', 'DesertHouse'], 'z', 1180, -1, 60, 300, 60, 14); near('DesertGas', 1208, 40, 0); near('DesertGas', 1630, 292, 180)
     for n, x, z, k in (('MesaA', 1560, -520, 1.3), ('MesaA', 1330, -540, 1.1), ('MesaA', 1120, -560, 1.2), ('MesaA', 1790, -430, 1.3), ('MesaA', 1790, -200, 1.1), ('MesaA', 1800, 60, 1.4), ('MesaA', 1790, 280, 1.1), ('MesaA', 1770, 520, 1.3), ('MesaA', 1560, 660, 1.1), ('MesaB', 1400, 520, 1), ('MesaB', 1230, 620, 1.2), ('MesaA', 1330, 160, .8), ('MesaB', 1540, 180, 1)): putn(n, x * K, z * K, R2.randrange(4) * 90, k)
+    countryside('desert')
     for _ in range(330): x, z = R2.uniform(1075, EAST - 10) * K, R2.uniform(-660, 720) * K; putn(R2.choice(['Cactus', 'Cactus', 'DesertRock']), x, z, R2.randrange(24) * 15, R2.uniform(.8, 1.6), pad=2)
     for _ in range(26): x, z = R2.uniform(1090, EAST - 30) * K, R2.uniform(-640, 700) * K; w, d = R2.uniform(26, 60), R2.uniform(14, 34); blocked(x, z, 2 * w, 2 * d) or [new(x - w * a, x + w * a, -1, -.3 + i * .9, z - d * b, z + d * b, shade(DUNE, 1 + i * .03), 'Sand') for i, (a, b) in enumerate(((1, .7), (.8, 1), (.6, .55)))]
     # ---- snow: peaks round a valley, ski slope with a lift, frozen lake, cabins
@@ -206,6 +252,7 @@ def outland():
     x, z = -1540 * K, -190 * K; putn('FrozenLake', x, z, 0); RECTS.append((x - 26, x + 26, z - 150, z + 150)) if 0 else None
     for i in range(5): PUT.append(('SkiLift', -1290 * K, -.45, 60 * K + i * 60, 0, 1, None)); RECTS.append((-1290 * K - 12, -1290 * K + 12, 60 * K + i * 60 - 30, 60 * K + i * 60 + 30))
     rowk(['LogCabin'], 'x', 330, 1, -1640, -1200, 40, 12); rowk(['LogCabin'], 'z', -1180, 1, 40, 300, 46, 12); near('Snowman', -1215, 36, 90); near('Snowman', -1500, -60, 0); near('Snowman', -1600, 290, 0)
+    countryside('snow')
     for _ in range(420): x, z = R2.uniform(-1690, -1075) * K, R2.uniform(-660, 680) * K; putn(R2.choice(['SnowPine', 'SnowPine', 'SnowPine', 'IceRock']), x, z, R2.randrange(24) * 15, R2.uniform(.8, 1.7), pad=1.5)
     for _ in range(26): x, z = R2.uniform(-1680, -1090) * K, R2.uniform(-640, 660) * K; w, d = R2.uniform(20, 50), R2.uniform(14, 34); blocked(x, z, 2 * w, 2 * d) or [new(x - w * a, x + w * a, -1, -.3 + i * 1.1, z - d * b, z + d * b, shade(SNOW, 1 + i * .02), 'Snow') for i, (a, b) in enumerate(((1, .7), (.8, 1), (.6, .55)))]
     # ---- beach
@@ -224,8 +271,8 @@ def borders():
     """no ruler lines between city green, desert and snow: patches reach over the edge both ways"""
     R3 = random.Random(31); e = 1060 * K
     for s, c, m in ((1, DUNE, 'Sand'), (-1, SNOW, 'Snow')):
-        z = -700 * K
-        while z < 740 * K:
+        z = -700 * K; end = (740 if s > 0 else 640) * K
+        while z < end:
             d = R3.uniform(26, 90); a, b = R3.uniform(14, 90), R3.uniform(10, 60)
             for x0, x1, col, mat, y in ((e - a, e + 4, c, m, .06), (e - 4, e + b, GRASS, 'Grass', .03)):
                 zz = z + (d * .5 if col == GRASS else 0); X0, X1 = sorted((x0 * s, x1 * s))
@@ -239,6 +286,7 @@ def build():
     for c in ((412, 0), (-412, 0), (0, -436)): CIRC.append((*at(*c), 10))
     uploads = dict(Plaza=(-46, 14), DowntownEast=(121, 121), Harbor=(100, 602), Cape=(560, 64), Toon=(-560, 64), Wilds=(60, -540), Haunted=(-560, -560), Neon=(560, -570), Market=(560, 610), Homes=(-645, 672), Midtown=(-297, 153), Uptown=(121, -250), Cape2=(745, -60), Toon2=(-745, -60), Island=(265, 1050))
     for k, (x, z) in uploads.items(): CIRC.append((*at(x, z), 7))
+    countryside('green')
     # ---- seats for moments whose actors sit down
     for m, dx, dz, n in (('ChessRage', 3, 0, 'Stool'), ('ChessRage', -3, 0, 'Stool'), ('JanitorPiano', 0, 1.5, 'Stool'), ('TwoCoffees', 1.5, 0, 'Bench')): x, z, a = spots[m]; assert a == 0; putn(n, x + dx, z + dz, 0, force=True)
     # ---- downtown square: symmetric like a planned square, fountain in the middle, trees along the edge

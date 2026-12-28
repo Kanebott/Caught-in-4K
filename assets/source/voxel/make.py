@@ -5,7 +5,7 @@ import extras, close, land
 import people, critters, stage1_props, vehicles, town
 from kit import HERE, IDS, calm
 mods = [people, critters, stage1_props, vehicles, town]
-for extra in ('lite', 'cars', 'homes', 'downtown', 'universe', 'harbor', 'cast', 'walkers', 'actors', 'gear', 'ride', 'smoothcars', 'estate', 'wild', 'furniture', 'kitbag', 'garagecars'):
+for extra in ('lite', 'cars', 'homes', 'downtown', 'universe', 'harbor', 'cast', 'walkers', 'actors', 'gear', 'ride', 'smoothcars', 'estate', 'wild', 'furniture', 'kitbag', 'garagecars', 'insane', 'roles'):
     if os.path.exists(os.path.join(HERE, extra + '.py')): mods.append(__import__(extra))
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 # colour guide (docs/ALIVE_AND_COLOR.md): city models step back, actors, stalls and Wi-Fi spots keep full colour
@@ -15,7 +15,10 @@ def level(mod, name):
     low = name.lower()
     return .9 if any(w in low for w in ('toon', 'cupcake', 'lolly', 'icecream')) else .72 if any(w in low for w in ('cape', 'mansion', 'crooked', 'clock', 'tomb', 'dead')) else .78
 OLD = {a + b for a in ('Parked', 'Drive') for b in ('Sedan', 'Van', 'Pickup', 'Hatch')} if '_turn' in IDS else set()      # the smooth cars took over
+from moments import load
+ROLES = {a for k, m in load().items() for a in m['actors'] if not (k == 'MammothIce' and a == 'Mammoth') and not a.startswith('Skeleton')}
 def build(mod, f):
+    if mod == 'insane' and f.__name__ not in ROLES: return None              # only a pattern for roles.py
     M = f()
     if M.name in OLD: return None
     extras.apply(M) if mod != 'smoothcars' else None; M.calm = level(mod, M.name)

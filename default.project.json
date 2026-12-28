@@ -9,7 +9,9 @@
         "Models": { "$path": "assets/models" },
         "VFX": { "$path": "assets/vfx" },
         "Anims": { "$path": "assets/anims" },
-        "SoundIds": { "$path": "assets/SoundIds.luau" }
+        "SoundIds": { "$path": "assets/SoundIds.luau" },
+        "InsaneMoments": { "$path": "assets/InsaneMoments.luau" },
+        "MapArt": { "$path": "assets/MapArt.luau" }
       }
     },
     "ServerScriptService": { "Server": { "$path": "src/server" } },
