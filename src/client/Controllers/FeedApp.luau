@@ -12,6 +12,7 @@ local Kit = require(script.Parent.Parent.UI.Kit)
 local Hud = require(script.Parent.Hud)
 local Replay = require(script.Parent.Replay)
 local sound = require(script.Parent.Sound)
+local Vfx = require(script.Parent.Vfx)
 
 local FeedApp = {}
 local make = Kit.make
@@ -31,7 +32,7 @@ local function step(direction: number)
 	end
 	lastScroll = os.clock()
 	index = (index - 1 + direction) % #posts + 1
-	sound("Click")
+	sound("Swipe")
 	show()
 end
 
@@ -122,7 +123,9 @@ function show()
 			end
 			post.liked = true
 			post.likes += 1
-			sound("Like")
+			sound("LikePop")
+			local camera = workspace.CurrentCamera
+			Vfx("LikeBurst", (camera.CFrame * CFrame.new(1.5, 0, -7)).Position)
 			Net.get("Action"):FireServer("feedLike", post.id)
 			show()
 		end,

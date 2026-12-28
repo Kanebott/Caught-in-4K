@@ -12,6 +12,7 @@ local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Layout = require(ReplicatedStorage.Shared.Config.World)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Route = require(ReplicatedStorage.Shared.Route)
+local Vfx = require(script.Parent.Vfx)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local Window = require(script.Parent.Parent.UI.Window)
 local State = require(script.Parent.State)
@@ -579,7 +580,13 @@ function Map.start(open: () -> ())
 		if kind == "subway" then
 			Map.open(payload)
 		elseif kind == "rode" then
-			sound("Whoosh")
+			sound("SubwayTravel")
+			task.delay(0.3, function()
+				local root = rootPosition()
+				if root then
+					Vfx("SubwayTravel", root)
+				end
+			end)
 			Hud.toast("🚇 " .. payload)
 		elseif kind == "radar" then
 			early[payload.momentId] = { origin = payload.origin, startsAt = payload.startsAt }

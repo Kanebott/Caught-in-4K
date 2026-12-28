@@ -155,6 +155,7 @@ local function stop(player: Player)
 		clip.payoff = result.payoff
 		clip.mashup = run.mashup
 		clip.variant = run.variant
+		clip.cast = run.cast
 		clip.ending = run.ending
 		clip.origin = run.origin
 	end

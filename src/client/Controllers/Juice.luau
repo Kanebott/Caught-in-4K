@@ -127,14 +127,14 @@ function Juice.egg(picture: (Instance) -> GuiObject, seconds: number)
 		egg.Rotation = math.sin(os.clock() * (14 + share * 34)) * (6 + share * share * 28)
 		if os.clock() - beat > 0.42 - share * 0.3 then
 			beat = os.clock()
-			sound("Step")
+			sound("EggShake")
 			Juice.pop(egg, 1.06 + share * 0.2)
 		end
 		RunService.RenderStepped:Wait()
 	end
 	veil:Destroy()
 	Juice.flash(Color3.new(1, 1, 1), 0.95)
-	sound("BrickBurst")
+	sound("EggCrack")
 end
 
 return Juice

@@ -34,7 +34,7 @@ local scrolled = Vector2.zero
 
 local render: () -> ()
 
-local FEEL = { petUpgrade = "LevelUp", petEquip = "Sparkle", petBest = "Sparkle", petRelease = "DustWave" }
+local FEEL = { petUpgrade = "LevelUp", petEquip = "PetPop", petBest = "PetPop", petRelease = "DustWave" }
 
 local function act(action: string, arg: any?)
 	sound(FEEL[action] or "Click")
@@ -462,6 +462,13 @@ function PetsWindow.open(name: string)
 	render()
 end
 
+local function burst(name: string)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		Vfx(name, (root.CFrame * CFrame.new(0, 0, -5)).Position)
+	end
+end
+
 local revealing: ScreenGui?
 
 -- the egg shakes, cracks, and the pets pop out over turning rays
@@ -515,7 +522,8 @@ local function reveal(pets: { any }, egg: string?, quick: boolean)
 		sound("LevelUp")
 	end
 	if best >= 4 then
-		sound("Firework")
+		sound("BigWin")
+		burst("BigWin")
 		task.delay(0.3, Juice.flash, rarityColor(Config.Rarities[best].id), 0.6)
 	end
 	task.delay(if quick then 1 else 2.2 + (if best >= 4 then 1.2 else 0), function()
@@ -526,11 +534,49 @@ local function reveal(pets: { any }, egg: string?, quick: boolean)
 	end)
 end
 
-local function burst(name: string)
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if root then
-		Vfx(name, (root.CFrame * CFrame.new(0, 0, -5)).Position)
+-- the art's Assets.HatchShow when it is there
+local function show(): any
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local module = assets and assets:FindFirstChild("HatchShow")
+	if module then
+		local ok, result = pcall(require, module)
+		return ok and result or nil
 	end
+	return nil
+end
+
+local function described(petId: string, variant: number, new: boolean?): any
+	local pet = Config.ById[petId]
+	local kind = Config.Variants[variant].id
+	return { id = petId, name = pet.title, rarity = pet.rarity, variant = if kind == "" then "Normal" else kind, new = new == true }
+end
+
+local function hatched(egg: string, pets: { any }, fast: boolean)
+	local theirs = show()
+	if theirs then
+		local list = {}
+		for _, result in pets do
+			table.insert(list, described(result.pet, result.variant, result.new))
+		end
+		if pcall(theirs.play, { egg = egg, pets = list, fast = fast }) then
+			return
+		end
+	end
+	reveal(pets, egg, fast)
+end
+
+local function fused(result: any)
+	local theirs = show()
+	if theirs and theirs.fuse then
+		local from = {}
+		for _ = 1, Config.FuseCount do
+			table.insert(from, described(result.pet, result.from))
+		end
+		if pcall(theirs.fuse, { from = from, to = described(result.pet, result.variant, true) }) then
+			return
+		end
+	end
+	reveal({ result }, nil, false)
 end
 
 function PetsWindow.start()
@@ -558,19 +604,27 @@ function PetsWindow.start()
 			burst("HatchCharge")
 			local auto = PetData.data ~= nil and PetData.data.auto ~= nil
 			task.spawn(function()
-				reveal(payload.pets, payload.egg, auto)
+				hatched(payload.egg, payload.pets, auto)
 				burst("HatchBurst")
 			end)
 		elseif kind == "fused" then
 			burst("FuseBurst")
-			sound("Electric")
-			task.spawn(reveal, { payload }, nil, false)
+			sound("Fuse")
+			task.spawn(fused, payload)
 		elseif kind == "rebirthed" then
 			burst("RebirthBurst")
 			Juice.flash(Color3.fromRGB(200, 130, 255))
 			Juice.confetti(160)
-			sound("Firework")
+			sound("Rebirth")
 			sound("LevelUp")
+		elseif kind == "traded" then
+			burst("TradeBurst")
+			sound("TradeDone")
+		elseif kind == "quest" then
+			burst("QuestBurst")
+			sound("QuestDone")
+		elseif kind == "levelled" then
+			burst("LevelUpBurst")
 		elseif kind == "egg" then
 			PetsWindow.open("Eggs")
 		elseif kind == "fusion" then

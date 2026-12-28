@@ -333,12 +333,32 @@ local function placeholder(look: any): Model
 end
 
 -- `look` is used only when the art thread has not delivered a model of this name
-function ActorModels.create(name: string, look: any, momentId: string?): Model
+-- the art's Assets.Casts may list other people for the same parts: { [momentId] = { { actor = model } } }
+local casts: any
+local function castModel(momentId: string, name: string, cast: number): string?
+	if casts == nil then
+		local assets = ReplicatedStorage:FindFirstChild("Assets")
+		local module = assets and assets:FindFirstChild("Casts")
+		local ok, result = false, nil
+		if module then
+			ok, result = pcall(require, module)
+		end
+		casts = if ok then result else false
+	end
+	local list = casts and casts[momentId]
+	return list and #list > 0 and list[cast % #list + 1][name] or nil
+end
+
+function ActorModels.create(name: string, look: any, momentId: string?, cast: number?): Model
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local models = assets and assets:FindFirstChild("Models")
 	-- "<MomentId>_<name>" wins where two moments use the same actor name
 	local template = models and ((momentId and models:FindFirstChild(momentId .. "_" .. name)) or models:FindFirstChild(name))
 	local model
+	local stand = momentId and cast and castModel(momentId, name, cast)
+	if stand and models then
+		template = models:FindFirstChild(stand) or template
+	end
 	-- a set person can be asked for by name, and made any size
 	if not template and look and look.model and models then
 		template = models:FindFirstChild(look.model)
@@ -357,7 +377,7 @@ function ActorModels.create(name: string, look: any, momentId: string?): Model
 	if not model or not model.PrimaryPart then
 		model = placeholder(look or defaults[name] or { "person", 160, 160, 170 })
 	end
-	model.Name = if template then template.Name else name
+	model.Name = if template and not stand then template.Name else name
 	if look and look.model and look[5] and template then
 		model:ScaleTo(look[5])
 	end

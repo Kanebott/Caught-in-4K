@@ -173,6 +173,9 @@ local function execute(session: any)
 		Rules.apply(data, tradeId, side.give, side.receive, side.partner, now, Config.HoldSeconds)
 		task.spawn(Data.save, player)
 	end
+	for _, player in { a, b } do
+		Net.get("Notice"):FireClient(player, "traded")
+	end
 	close(session, "✅ Trade complete! New items are held for 3 days.")
 end
 

@@ -184,9 +184,10 @@ local function hatch(player: Player, egg: any): string?
 		if Data.get(player) ~= data then
 			break -- left while we were asking for a serial number
 		end
+		local new = not data.discovered[petId .. ":1"]
 		local uid = give(data, petId, 1, options)
 		data.items[uid].event = egg.event and egg.id
-		table.insert(results, { pet = petId, variant = 1, serial = data.items[uid].serial })
+		table.insert(results, { pet = petId, variant = 1, serial = data.items[uid].serial, new = new })
 	end
 	busy[player] = nil
 	if Data.get(player) == data then
@@ -278,6 +279,7 @@ local function actions()
 			return `You need {cost} Clicks.`
 		end
 		item.level += 1
+		Net.get("Notice"):FireClient(player, "levelled")
 		Collection.push(player)
 		return nil
 	end)
@@ -318,7 +320,7 @@ local function actions()
 		local made = give(data, item.pet, item.variant + 1, { bound = bound })
 		data.items[made].level = level
 		data.items[made].holdUntil = hold
-		Net.get("Notice"):FireClient(player, "fused", { pet = item.pet, variant = item.variant + 1 })
+		Net.get("Notice"):FireClient(player, "fused", { pet = item.pet, variant = item.variant + 1, from = item.variant })
 		Collection.push(player)
 		return nil
 	end)

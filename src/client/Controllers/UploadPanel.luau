@@ -122,6 +122,7 @@ function UploadPanel.start()
 			local character = game:GetService("Players").LocalPlayer.Character
 			if character then
 				Vfx("VFX_UploadSuccess", character:GetPivot().Position)
+				Vfx("CashBurst", character:GetPivot().Position)
 			end
 			showResult(payload)
 			victory(payload.pose)

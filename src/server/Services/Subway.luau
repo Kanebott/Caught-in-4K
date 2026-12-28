@@ -17,7 +17,7 @@ local Subway = {}
 
 -- places that already have an open spot; the rest are worked out from the street grid
 local FIXED = { Downtown = Vector3.new(52.67, 0, 0) }
-local RADIUS = 7
+local RADIUS = 5
 
 local stations: { [string]: CFrame } = {}
 local inside: { [Player]: string } = {}
@@ -105,6 +105,22 @@ local function build(name: string, at: CFrame, entrance: boolean)
 	label.Text = "🚇 Subway"
 	label.Parent = gui
 	gui.Parent = pad
+	-- the art's looping platform effect, when there is one
+	local vfx = assets and assets:FindFirstChild("VFX")
+	local idle = vfx and vfx:FindFirstChild("SubwayIdle")
+	if idle then
+		pcall(function()
+			local effect = if idle:IsA("ModuleScript") then (require(idle) :: any)() else idle:Clone()
+			if effect:IsA("ParticleEmitter") then
+				effect.Parent = pad
+			end
+			for _, item in effect:GetDescendants() do
+				if item:IsA("ParticleEmitter") then
+					item.Parent = pad
+				end
+			end
+		end)
+	end
 	folder.Parent = workspace
 end
 

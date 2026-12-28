@@ -86,7 +86,7 @@ function Replay.play(clip: any, embedded: boolean?): (() -> ())?
 		pcall(player.RequestStreamAroundAsync, player, origin.Position, 3)
 	end)
 	for name in moment and moment.actors or {} do
-		local model = ActorModels.create(name, moment.looks and moment.looks[name], clip.momentId)
+		local model = ActorModels.create(name, moment.looks and moment.looks[name], clip.momentId, clip.cast)
 		ActorModels.dress(model, clip.variant, clip.at or 1)
 		model.Parent = workspace
 		actors[name] = model

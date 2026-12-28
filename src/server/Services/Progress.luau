@@ -48,6 +48,7 @@ local function contract(player: Player, data: any, kind: string)
 	if cash > 0 then
 		Stats.add(player, "cash", cash, "contract")
 		toast(player, "✅ Contract done: +" .. cash .. " Clicks")
+		Net.get("Notice"):FireClient(player, "quest")
 	end
 end
 
@@ -67,7 +68,7 @@ local function pack(clip: any, clicks: number)
 	local _, yaw = clip.origin:ToOrientation()
 	return {
 		momentId = clip.momentId, title = clip.title, ending = clip.ending, clicks = clicks, fov = clip.fov,
-		origin = { x, y, z, yaw }, path = path, at = os.time(), quality = clip.quality, variant = clip.variant,
+		origin = { x, y, z, yaw }, path = path, at = os.time(), quality = clip.quality, variant = clip.variant, cast = clip.cast,
 	}
 end
 

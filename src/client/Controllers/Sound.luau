@@ -8,8 +8,16 @@ local ids = require(ReplicatedStorage:WaitForChild("Assets"):WaitForChild("Sound
 
 local RANGE = 120
 
+local UNTIL_UPLOADED = {
+	CoinTick = "Coins", Swipe = "Whoosh", LikePop = "Sparkle", PetPop = "Sparkle", TradeDone = "Confetti", QuestDone = "Confetti",
+	SubwayTravel = "Whoosh", BigWin = "Firework", Rebirth = "Firework", Fuse = "Electric", EggShake = "Step", EggCrack = "BrickBurst",
+}
+
 local function make(name: string): Sound?
 	local id = ids[name]
+	if (not id or id == 0) and UNTIL_UPLOADED[name] then
+		id = ids[UNTIL_UPLOADED[name]]
+	end
 	if not id or id == 0 then
 		return nil
 	end

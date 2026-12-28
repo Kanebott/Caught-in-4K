@@ -129,6 +129,7 @@ function Director.spawn(momentId: string, origin: CFrame?, chained: boolean?, va
 		start = workspace:GetServerTimeNow(),
 		origin = origin :: CFrame,
 		variant = variant or rollVariant(),
+		cast = random:NextInteger(0, 9999),
 		ending = if random:NextNumber() < 0.5 then "A" else "B",
 		mashup = moment.universe == first or moment.universe == second,
 	}
@@ -140,6 +141,7 @@ function Director.spawn(momentId: string, origin: CFrame?, chained: boolean?, va
 	node:SetAttribute("Start", run.start)
 	node:SetAttribute("Origin", run.origin)
 	node:SetAttribute("Variant", run.variant)
+	node:SetAttribute("Cast", run.cast)
 	node:SetAttribute("Tool", moment.tool == true)
 	node.Parent = folder
 	if isBig(moment) then

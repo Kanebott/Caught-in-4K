@@ -161,7 +161,7 @@ function Hud.start()
 			Juice.pop(label.Parent :: GuiObject, 1.18)
 			Juice.float("+" .. short(value - before), at, color)
 			if label == cash then
-				sound("Coins")
+				sound("CoinTick")
 				Juice.shower(emoji, at - Vector2.new(0, 30), math.clamp(math.floor(math.log10(value - before + 1)) * 3, 3, 14))
 			end
 		end
