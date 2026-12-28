@@ -63,15 +63,72 @@ local function isBig(moment: any): boolean
 	return moment.wild == true and not moment.tool
 end
 
-function Director.spawn(momentId: string, origin: CFrame?, chained: boolean?)
+-- two moments never play on top of each other
+local function taken(at: CFrame): boolean
+	local now = workspace:GetServerTimeNow()
+	for _, run in Director.runs do
+		if now < run.start + Moments[run.momentId].duration and (run.origin.Position - at.Position).Magnitude < 30 then
+			return true
+		end
+	end
+	for _, entry in announced do
+		if (entry.origin.Position - at.Position).Magnitude < 30 then
+			return true
+		end
+	end
+	return false
+end
+
+local lastSpot: { [string]: Vector3 } = {}
+local history: { string } = {}
+local nextGap = Config.Occasions.Gap
+
+--[[ A moment does not always happen in the same place: any spot another moment of its
+district uses will do (big set pieces only swap with big ones), plus the art's free spots. ]]
+local function spotFor(id: string): CFrame?
+	local moment = Moments[id]
+	local pool = {}
+	for other, entry in Moments do
+		if entry.district == moment.district and isBig(entry) == isBig(moment) and World.markers[other] then
+			table.insert(pool, World.markers[other])
+		end
+	end
+	for _, spot in Layout.info and Layout.info.Spots and Layout.info.Spots[moment.district] or {} do
+		table.insert(pool, CFrame.new(spot.x, 0, spot.z))
+	end
+	local choices = {}
+	for _, at in pool do
+		local last = lastSpot[id]
+		if not taken(at) and not (last and (at.Position - last).Magnitude < 40) then
+			table.insert(choices, at)
+		end
+	end
+	if #choices == 0 then
+		local own = World.markers[id]
+		return if own and not taken(own) then own else nil
+	end
+	local at = choices[random:NextInteger(1, #choices)]
+	return at
+end
+
+-- most runs are ordinary; golden and rainbow ones look different and pay more
+local function rollVariant(): string
+	local roll = random:NextNumber()
+	return if roll < 0.03 then "Rainbow" elseif roll < 0.14 then "Golden" else ""
+end
+
+function Director.spawn(momentId: string, origin: CFrame?, chained: boolean?, variant: string?)
 	local moment = Moments[momentId]
+	origin = origin or spotFor(momentId) or World.markers[momentId]
+	lastSpot[momentId] = (origin :: CFrame).Position
 	nextUid += 1
 	local first, second = Director.mashup()
 	local run = {
 		uid = nextUid,
 		momentId = momentId,
 		start = workspace:GetServerTimeNow(),
-		origin = origin or World.markers[momentId],
+		origin = origin :: CFrame,
+		variant = variant or rollVariant(),
 		ending = if random:NextNumber() < 0.5 then "A" else "B",
 		mashup = moment.universe == first or moment.universe == second,
 	}
@@ -82,6 +139,7 @@ function Director.spawn(momentId: string, origin: CFrame?, chained: boolean?)
 	node:SetAttribute("MomentId", momentId)
 	node:SetAttribute("Start", run.start)
 	node:SetAttribute("Origin", run.origin)
+	node:SetAttribute("Variant", run.variant)
 	node:SetAttribute("Tool", moment.tool == true)
 	node.Parent = folder
 	if isBig(moment) then
@@ -120,32 +178,12 @@ local function weeklyEventRunning(): boolean
 	return date.wday == weekly.weekday and date.hour == weekly.hourUtc and date.min < weekly.minutes
 end
 
--- two moments never play on top of each other
-local function occupied(id: string): boolean
-	local at = World.markers[id]
-	if not at then
-		return true
-	end
-	local now = workspace:GetServerTimeNow()
-	for _, run in Director.runs do
-		if now < run.start + Moments[run.momentId].duration and (run.origin.Position - at.Position).Magnitude < 30 then
-			return true
-		end
-	end
-	for _, entry in announced do
-		if (entry.origin.Position - at.Position).Magnitude < 30 then
-			return true
-		end
-	end
-	return false
-end
-
 local function pick(big: boolean): string?
 	local open = openDistricts()
 	local first, second = Director.mashup()
 	local choices, total = {}, 0
 	for id, moment in Moments do
-		if not moment.tool and isBig(moment) == big and open[moment.district] and not Director.isActive(id) and not announced[id] and not occupied(id) then
+		if not moment.tool and isBig(moment) == big and open[moment.district] and not Director.isActive(id) and not announced[id] and not table.find(history, id) then
 			local weight = RARITY_WEIGHT[moment.rarity]
 			-- alerts should mostly be the outrageous set pieces
 			if big and moment.insane then
@@ -201,7 +239,7 @@ end
 
 function Director.announce(momentId: string)
 	local moment = Moments[momentId]
-	local origin = World.markers[momentId]
+	local origin = moment and spotFor(momentId)
 	if not moment or not origin or announced[momentId] or Director.isActive(momentId) then
 		return
 	end
@@ -218,7 +256,12 @@ function Director.announce(momentId: string)
 
 	local now = workspace:GetServerTimeNow()
 	local seconds = countdown(moment, origin.Position) + head
-	local entry = { origin = origin, at = now + head, deadline = now + seconds }
+	local entry = { origin = origin, at = now + head, deadline = now + seconds, variant = rollVariant() }
+	lastSpot[momentId] = origin.Position
+	table.insert(history, momentId)
+	if #history > 14 then
+		table.remove(history, 1)
+	end
 	announced[momentId] = entry
 
 	for _, player in Players:GetPlayers() do
@@ -239,8 +282,10 @@ function Director.announce(momentId: string)
 		node.Name = momentId
 		node:SetAttribute("Origin", origin)
 		node:SetAttribute("StartsAt", entry.deadline)
+		node:SetAttribute("Variant", entry.variant)
 		node.Parent = upcoming
-		news(`⭐ BIG MOMENT: {moment.title} in {math.ceil(entry.deadline - workspace:GetServerTimeNow())}s. Check the map!`)
+		local mark = if entry.variant == "Rainbow" then "🌈 RAINBOW " elseif entry.variant == "Golden" then "✨ GOLDEN " else ""
+		news(`⭐ {mark}BIG MOMENT: {moment.title} in {math.ceil(entry.deadline - workspace:GetServerTimeNow())}s. Check the map!`)
 	end)
 end
 
@@ -264,7 +309,7 @@ local function startDue()
 			if node then
 				node:Destroy()
 			end
-			Director.spawn(momentId, entry.origin)
+			Director.spawn(momentId, entry.origin, nil, entry.variant)
 		end
 	end
 end
@@ -297,7 +342,8 @@ local function occasionLoop()
 		end
 		if bigBusy() then
 			quietSince = os.clock()
-		elseif os.clock() - quietSince >= Config.Occasions.Gap then
+		elseif os.clock() - quietSince >= nextGap then
+			nextGap = random:NextNumber(Config.Occasions.Gap / 2, Config.Occasions.Gap * 5)
 			local id = pick(true)
 			if id then
 				Director.announce(id)

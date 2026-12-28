@@ -86,6 +86,7 @@ local function setDrawn(run, drawn: boolean)
 	if drawn then
 		for name in moment.actors do
 			local model = ActorModels.create(name, moment.looks and moment.looks[name], run.momentId)
+			ActorModels.dress(model, run.node:GetAttribute("Variant"), run.start + #name * 17)
 			model.Parent = workspace
 			run.actors[name] = model
 		end
@@ -190,6 +191,13 @@ local function update()
 			then "❗ " .. moment.warning
 			elseif t < moment.payoff then "🎬 HAPPENING NOW"
 			else "✨ " .. moment.title
+		local variant = run.node:GetAttribute("Variant")
+		if variant == "Rainbow" then
+			headline = "🌈 RAINBOW x5 " .. headline
+			run.label.TextColor3 = Color3.fromHSV(os.clock() % 1, 0.6, 1)
+		elseif variant == "Golden" then
+			headline = "✨ GOLDEN x2 " .. headline
+		end
 		run.label.Text = headline .. "\n" .. distance .. " studs"
 	end
 end

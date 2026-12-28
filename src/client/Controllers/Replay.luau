@@ -13,14 +13,15 @@ local Hud = require(script.Parent.Hud)
 local Replay = {}
 local stopCurrent: (() -> ())?
 
-function Replay.play(clip: any)
+-- `embedded` leaves out the close button and stamp; returns a function that ends the replay
+function Replay.play(clip: any, embedded: boolean?): (() -> ())?
 	if stopCurrent then
 		stopCurrent()
 	end
 	-- clips of anything else replay the camera over the live town
 	local moment = clip.momentId and Moments[clip.momentId]
 	if (clip.momentId and not moment) or #clip.path < 2 then
-		return
+		return nil
 	end
 	local o = clip.origin
 	local origin = CFrame.new(o[1], o[2], o[3]) * CFrame.Angles(0, o[4], 0)
@@ -35,7 +36,7 @@ function Replay.play(clip: any)
 	MomentRenderer.hidden = true
 	local actors = {}
 	local connection: RBXScriptConnection?
-	local closeRoot: Frame
+	local closeRoot: Frame?
 	-- a clip squeezed through public Wi-Fi looks it: soft, grainy and jerky
 	local blur: BlurEffect?
 	local stamp: TextLabel?
@@ -44,7 +45,7 @@ function Replay.play(clip: any)
 		effect.Size = 7
 		effect.Parent = camera
 		blur = effect
-		stamp = Kit.label(Hud.gui(), `📶 {clip.quality}`, {
+		stamp = not embedded and Kit.label(Hud.gui(), `📶 {clip.quality}`, {
 			Size = UDim2.fromOffset(120, 30), Position = UDim2.new(0, 16, 1, -46), TextSize = 22,
 		})
 	end
@@ -57,7 +58,9 @@ function Replay.play(clip: any)
 		for _, model in actors do
 			model:Destroy()
 		end
-		closeRoot:Destroy()
+		if closeRoot then
+			closeRoot:Destroy()
+		end
 		if blur then
 			blur:Destroy()
 		end
@@ -70,11 +73,13 @@ function Replay.play(clip: any)
 	end
 	stopCurrent = stop
 
-	local _, root = Kit.button(Hud.gui(), {
-		text = `⏹ Close replay · {clip.clicks} clicks`, color = "red", size = UDim2.fromOffset(260, 52),
-		anchorPoint = Vector2.new(0.5, 1), position = UDim2.new(0.5, 0, 1, -30), onClick = stop,
-	})
-	closeRoot = root
+	if not embedded then
+		local _, root = Kit.button(Hud.gui(), {
+			text = `⏹ Close replay · {clip.clicks} clicks`, color = "red", size = UDim2.fromOffset(260, 52),
+			anchorPoint = Vector2.new(0.5, 1), position = UDim2.new(0.5, 0, 1, -130), onClick = stop,
+		})
+		closeRoot = root
+	end
 
 	-- the room is far from the city, so ask for that area before showing it
 	task.spawn(function()
@@ -82,6 +87,7 @@ function Replay.play(clip: any)
 	end)
 	for name in moment and moment.actors or {} do
 		local model = ActorModels.create(name, moment.looks and moment.looks[name], clip.momentId)
+		ActorModels.dress(model, clip.variant, clip.at or 1)
 		model.Parent = workspace
 		actors[name] = model
 	end
@@ -115,6 +121,7 @@ function Replay.play(clip: any)
 			model:PivotTo(MomentPath.sample(clip.momentId, name, ending, t, origin))
 		end
 	end)
+	return stop
 end
 
 return Replay

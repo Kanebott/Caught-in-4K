@@ -179,6 +179,11 @@ check(Daily.claim(daily, 10, Config.DailyRewards) == nil, "once a day")
 check(Daily.claim(daily, 12, Config.DailyRewards) == 1500, "one missed day forgiven")
 check(Daily.claim(daily, 20, Config.DailyRewards) == 1000, "long gap restarts")
 
+-- a clip of anything has no momentId and must still upload (it once filled the SD card for good)
+local Money = load("src/shared/Logic/Economy")
+check(Money.sendable({ id = 1 }, Moments), "scene clips upload")
+check(not Money.sendable({ id = 2, momentId = "Gone" }, Moments), "retired moment")
+
 local a, b = Profile.new(0), Profile.new(0)
 a.userId, b.userId = 1, 2
 a.items.x = { id = "Cap", title = "Cap", holdUntil = 0, history = {} }

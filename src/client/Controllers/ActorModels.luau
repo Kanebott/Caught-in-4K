@@ -365,4 +365,35 @@ function ActorModels.create(name: string, look: any, momentId: string?): Model
 	return model
 end
 
+local GOLD = Color3.fromRGB(255, 196, 30)
+
+--[[ Makes each showing look like itself: everybody gets other clothes (a hue turn picked
+by `seed`; skin tones stay), golden runs are gold all over and rainbow runs cycle colours. ]]
+function ActorModels.dress(model: Model, variant: string?, seed: number)
+	local random = Random.new(math.floor(seed))
+	local turn = random:NextNumber()
+	for _, part in model:GetDescendants() do
+		if not part:IsA("BasePart") or part.Transparency >= 1 then
+			continue
+		end
+		local hue, saturation, value = part.Color:ToHSV()
+		if variant == "Golden" then
+			part.Color = GOLD:Lerp(Color3.new(), (1 - value) * 0.45)
+			part.Material = Enum.Material.Metal
+		elseif variant == "Rainbow" then
+			part.Color = Color3.fromHSV((hue + part.Position.Y * 0.11) % 1, math.max(saturation, 0.75), math.max(value, 0.85))
+		else
+			local skin = hue > 0.02 and hue < 0.12 and saturation > 0.2 and saturation < 0.65
+			if not skin and saturation > 0.3 and value > 0.2 then
+				part.Color = Color3.fromHSV((hue + turn) % 1, saturation, value)
+			end
+		end
+	end
+	if variant == "Golden" or variant == "Rainbow" then
+		local sparkle = Instance.new("Sparkles")
+		sparkle.SparkleColor = if variant == "Golden" then GOLD else Color3.fromRGB(255, 120, 230)
+		sparkle.Parent = model.PrimaryPart
+	end
+end
+
 return ActorModels

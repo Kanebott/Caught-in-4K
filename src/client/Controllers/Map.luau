@@ -387,11 +387,12 @@ end
 
 local mapView: TextButton?
 
-function Map.open()
+-- `stations` turns the map into the subway picker
+function Map.open(stations: { any }?)
 	if Map.onOpen then
 		Map.onOpen()
 	end
-	Window.open("City Map", "🗺️", "purple")
+	Window.open(if stations then "Subway" else "City Map", if stations then "🚇" else "🗺️", "purple")
 	local body = Window.clear()
 
 	for _, gesture in gestures do
@@ -401,7 +402,7 @@ function Map.open()
 	askForRaster()
 	Map.refresh = function()
 		if Window.isOpen() and mapView and mapView.Parent then
-			Map.open()
+			Map.open(stations)
 		end
 	end
 	local view, canvas = viewport(body)
@@ -422,6 +423,38 @@ function Map.open()
 	end
 	for _, spot in Map.places() do
 		pin(canvas, spot.at, spot.icon, 22).ZIndex = 6
+	end
+	if stations then
+		local list = make("ScrollingFrame", {
+			Position = UDim2.fromOffset(422, 0), Size = UDim2.new(1, -422, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+			ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
+		}, body)
+		make("UIListLayout", { Padding = UDim.new(0, 8), SortOrder = Enum.SortOrder.LayoutOrder }, list)
+		make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 10) }, list)
+		for order, station in stations do
+			local function ride()
+				if not station.here and not station.locked then
+					sound("Whoosh")
+					Net.get("Action"):FireServer("ride", station.id)
+					Window.close()
+				end
+			end
+			local text = if station.here then "📍 " .. station.title
+				elseif station.locked then `🔒 {station.title} ({station.followers})`
+				else "🚇 " .. station.title
+			Kit.button(list, {
+				text = text, color = if station.here then "gold" elseif station.locked then "grey" else "blue", textSize = 18,
+				size = UDim2.new(1, 0, 0, 48), layoutOrder = order, onClick = ride,
+			})
+			local dot = make("TextButton", {
+				Text = "🚇", TextScaled = true, BackgroundColor3 = Color3.new(1, 1, 1), AnchorPoint = Vector2.new(0.5, 0.5),
+				Position = toMap(station.at), Size = UDim2.fromOffset(28, 28), ZIndex = 8,
+			}, canvas)
+			Kit.round(dot, 14)
+			Kit.outline(dot, 3)
+			dot.Activated:Connect(ride)
+		end
+		return
 	end
 	local routeLines: { Frame } = {}
 	local routeAt = 0
@@ -543,7 +576,12 @@ function Map.start(open: () -> ())
 	root.Visible = false
 
 	Net.get("Notice").OnClientEvent:Connect(function(kind, payload)
-		if kind == "radar" then
+		if kind == "subway" then
+			Map.open(payload)
+		elseif kind == "rode" then
+			sound("Whoosh")
+			Hud.toast("🚇 " .. payload)
+		elseif kind == "radar" then
 			early[payload.momentId] = { origin = payload.origin, startsAt = payload.startsAt }
 			Hud.toast(`📡 Scanner: {Moments[payload.momentId].title} is coming. You heard it first!`, 5)
 		elseif kind == "waypoint" then

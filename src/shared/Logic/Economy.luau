@@ -60,6 +60,11 @@ function Economy.frameSlots(layout: { { id: string } }): number
 	return math.min(slots, Career.Frames.MaxSlots)
 end
 
+-- can this held clip be sent? Clips of anything (no momentId) always can.
+function Economy.sendable(clip: any, moments: { [string]: any }): boolean
+	return clip.momentId == nil or moments[clip.momentId] ~= nil
+end
+
 -- where = "newsroom", "home" or "wifi"
 function Economy.payout(clicks: number, where: string, deskBonus: number): (number, string, number)
 	local multiplier, label = 1 + deskBonus, "Home studio"

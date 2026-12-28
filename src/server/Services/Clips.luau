@@ -10,6 +10,7 @@ local Career = require(ReplicatedStorage.Shared.Config.Career)
 local ClipJudge = require(ReplicatedStorage.Shared.ClipJudge)
 local Framing = require(ReplicatedStorage.Shared.Framing)
 local SceneJudge = require(ReplicatedStorage.Shared.SceneJudge)
+local EconomyMath = require(ReplicatedStorage.Shared.Logic.Economy)
 
 local Data = require(script.Parent.Data)
 local Director = require(script.Parent.MomentDirector)
@@ -153,6 +154,7 @@ local function stop(player: Player)
 		clip.hook = result.hook
 		clip.payoff = result.payoff
 		clip.mashup = run.mashup
+		clip.variant = run.variant
 		clip.ending = run.ending
 		clip.origin = run.origin
 	end
@@ -265,13 +267,24 @@ end
 
 function Clips.take(player: Player, clipId: number): any?
 	for index, clip in held[player] or {} do
-		if clip.id == clipId and Moments[clip.momentId] then
+		if clip.id == clipId and EconomyMath.sendable(clip, Moments) then
 			table.remove(held[player], index)
 			send(player)
 			return clip
 		end
 	end
 	return nil
+end
+
+-- throw a clip away to make room on the card
+function Clips.discard(player: Player, clipId: number)
+	for index, clip in held[player] or {} do
+		if clip.id == clipId then
+			table.remove(held[player], index)
+			break
+		end
+	end
+	send(player)
 end
 
 function Clips.remove(player: Player)

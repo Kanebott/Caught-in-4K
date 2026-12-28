@@ -22,6 +22,7 @@ local Rivals = require(script.Parent.Rivals)
 local RateLimit = require(script.Parent.RateLimit)
 local Inventory = require(script.Parent.Inventory)
 local Homes = require(script.Parent.Homes)
+local Pages = require(script.Parent.Pages)
 local Collection = require(script.Parent.Collection)
 
 local Upload = {}
@@ -94,6 +95,10 @@ local function finish(player: Player, clipId: number, caption: string, where: st
 	local data = Data.get(player)
 	local clip = data and Clips.take(player, clipId)
 	if not data or not clip then
+		if data then
+			Clips.discard(player, clipId) -- whatever it was, it must not block the card
+			Net.get("Notice"):FireClient(player, "toast", "That clip could not be sent and was removed.")
+		end
 		return
 	end
 
@@ -145,6 +150,12 @@ local function finish(player: Player, clipId: number, caption: string, where: st
 				table.insert(parts, { label = attachment.title, multiplier = 1 + extra })
 			end
 		end
+	end
+
+	local rare = ({ Golden = 2, Rainbow = 5 } :: any)[clip.variant or ""]
+	if rare then
+		clicks *= rare
+		table.insert(parts, { label = clip.variant .. " moment", multiplier = rare })
 	end
 
 	local payout, label, multiplier = EconomyMath.payout(clicks, where, deskBonus)
@@ -229,6 +240,12 @@ local function onUpload(player: Player, clipId: any, caption: any)
 end
 
 function Upload.start()
+	Pages.action("discardClip", function(player, clipId)
+		if type(clipId) == "number" and not sending[player] then
+			Clips.discard(player, clipId)
+		end
+		return nil
+	end)
 	Net.get("Upload").OnServerEvent:Connect(onUpload)
 end
 

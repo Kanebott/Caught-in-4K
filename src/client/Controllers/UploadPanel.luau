@@ -55,14 +55,22 @@ local function showCaptions(quality: string?)
 	random:Shuffle(options)
 	for index, caption in options do
 		Kit.button(body, {
-			text = caption, color = "purple", textSize = 22, size = UDim2.new(1, -20, 0, 70),
-			position = UDim2.new(0, 10, 0, 80 + (index - 1) * 84),
+			text = caption, color = "purple", textSize = 22, size = UDim2.new(1, -20, 0, 62),
+			position = UDim2.new(0, 10, 0, 80 + (index - 1) * 72),
 			onClick = function()
 				Window.close()
 				Net.get("Upload"):FireServer(clip.id, caption)
 			end,
 		})
 	end
+	Kit.button(body, {
+		text = `🗑️ Delete this clip ({#State.clips} on the card)`, color = "red", textSize = 18,
+		size = UDim2.new(0.6, 0, 0, 46), position = UDim2.new(0.2, 0, 0, 300),
+		onClick = function()
+			Window.close()
+			Net.get("Action"):FireServer("discardClip", clip.id)
+		end,
+	})
 end
 
 local function showResult(result)

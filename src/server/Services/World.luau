@@ -134,7 +134,7 @@ local function readMarkers(city: Instance)
 			World.markers[moment] = cf
 		elseif string.match(marker.Name, "^Wifi_") or string.match(marker.Name, "^Upload_") then
 			table.insert(wifi, cf)
-		elseif string.match(marker.Name, "^Egg_") or string.match(marker.Name, "^Board_") or marker.Name == "Fusion" then
+		elseif string.match(marker.Name, "^Egg_") or string.match(marker.Name, "^Board_") or string.match(marker.Name, "^Subway_") or marker.Name == "Fusion" then
 			World.stands[marker.Name] = cf
 		elseif marker.Name == "Newsroom" then
 			World.newsroom = cf

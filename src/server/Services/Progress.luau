@@ -14,6 +14,7 @@ local Data = require(script.Parent.Data)
 local Stats = require(script.Parent.Stats)
 local Pages = require(script.Parent.Pages)
 local Inventory = require(script.Parent.Inventory)
+local Feed = require(script.Parent.Feed)
 
 local Progress = {}
 
@@ -66,7 +67,7 @@ local function pack(clip: any, clicks: number)
 	local _, yaw = clip.origin:ToOrientation()
 	return {
 		momentId = clip.momentId, title = clip.title, ending = clip.ending, clicks = clicks, fov = clip.fov,
-		origin = { x, y, z, yaw }, path = path, at = os.time(), quality = clip.quality,
+		origin = { x, y, z, yaw }, path = path, at = os.time(), quality = clip.quality, variant = clip.variant,
 	}
 end
 
@@ -104,7 +105,9 @@ function Progress.uploaded(player: Player, clip: any, clicks: number, trending: 
 		end
 	end
 
-	table.insert(data.bestClips, pack(clip, clicks))
+	local packed = pack(clip, clicks)
+	Feed.publish(player, packed)
+	table.insert(data.bestClips, packed)
 	table.sort(data.bestClips, function(a, b)
 		return a.clicks > b.clicks
 	end)

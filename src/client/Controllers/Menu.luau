@@ -19,6 +19,7 @@ local Phone = require(script.Parent.Phone)
 local Radar = require(script.Parent.Radar)
 local CameraController = require(script.Parent.CameraController)
 local PetData = require(script.Parent.PetData)
+local FeedApp = require(script.Parent.FeedApp)
 local PetsWindow = require(script.Parent.PetsWindow)
 local sound = require(script.Parent.Sound)
 
@@ -324,14 +325,18 @@ function Menu.openMap()
 	current = nil
 	Phone.close()
 	Hud.setVisible(false)
-	Map.open()
+	Map.open(nil)
 end
 
 local function apps()
 	Phone.register({ title = "Camera", icon = "📷", color = "gold", run = function()
 		CameraController.setViewfinder(true)
 	end })
-	Phone.register({ title = "CloutFeed", icon = "📱", color = "pink", tabs = { { "Feed", "feed" }, { "My clips", "clips" } } })
+	Phone.register({ title = "CloutFeed", icon = "📱", color = "pink", run = function()
+		Phone.close()
+		Window.close()
+		FeedApp.open()
+	end })
 	Phone.register({ title = "GPS", icon = "🗺️", color = "purple", run = Menu.openMap })
 	Phone.register({ title = "Garage", icon = "🚗", color = "orange", tabs = { { "Rides", "vehicles" }, { "Tuning", "tuning" } } })
 	Phone.register({ title = "Property", icon = "🏠", color = "teal", tabs = { { "Property", "property" }, { "Home", "home" }, { "Decor", "furniture" } } })
@@ -498,6 +503,7 @@ function Menu.start()
 		Hud.setVisible(false)
 	end
 	PetsWindow.start()
+	FeedApp.start()
 
 	Window.onClose = function()
 		current = nil
@@ -507,6 +513,8 @@ function Menu.start()
 	end
 	Map.onOpen = function()
 		current = nil
+		Phone.close()
+		Hud.setVisible(false)
 	end
 	Map.start(Menu.openMap)
 	Radar.start(Menu.openMap)
