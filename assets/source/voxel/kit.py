@@ -122,6 +122,8 @@ class Model:
         if getattr(self, 'real', None): W, H, D = self.size = self.real                                        # keeps the footprint the map was planned with
         if any('mesh' in p and not (p['mesh'] in IDS and (not p.get('tex') or p['tex'] in IDS) and all(t in IDS for t in skins(p))) for p in self.parts): WAIT.append(self.name); return self.record()       # not uploaded yet: pictures only
         big = sorted((i for i in range(len(self.parts)) if not self.parts[i].get('d')), key=lambda i: -np.prod(self.parts[i]['s'])); shadow = set(big[:max(6, len(big) // 5)])
+        if getattr(self, 'real', None):                                 # realistic models: only the big body throws a shadow, trim and glass sit on it anyway (phones)
+            mesh = {p.get('name'): i for i, p in enumerate(self.parts) if 'mesh' in p}; body = [mesh[n] for n in ('Wall', 'Base') if n in mesh] or [i for n, i in mesh.items() if n in ('Bits', 'Leaf', 'Trim', 'Needle')]; shadow = set(body)
         f = lambda v: ('%.4f' % v).rstrip('0').rstrip('.').replace('-0', '0') if abs(v) < 5e-5 else ('%.4f' % v).rstrip('0').rstrip('.')
         cf = lambda n, T: '<CoordinateFrame name="%s">%s</CoordinateFrame>' % (n, ''.join('<%s>%s</%s>' % (t, f(v), t) for t, v in zip(
             ('X', 'Y', 'Z', 'R00', 'R01', 'R02', 'R10', 'R11', 'R12', 'R20', 'R21', 'R22'), list(T[1]) + [x for r in T[0] for x in r])))

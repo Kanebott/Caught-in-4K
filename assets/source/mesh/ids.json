@@ -145,6 +145,34 @@
 "Car_Zeffen_Glass": 108066321887647,
 "Car_Zeffen_Paint": 126590478906184,
 "Car_Zeffen_Trim": 99883701400686,
+"City_Asphalt_C": 135149910110860,
+"City_Asphalt_N": 136546009410927,
+"City_Asphalt_R": 124198270786553,
+"City_Brick_C": 74067794110458,
+"City_Brick_N": 138423228087618,
+"City_Brick_R": 74786384086235,
+"City_Leaf_C": 91253123095264,
+"City_Needle_C": 101885956390797,
+"City_Pal_C": 90006291773574,
+"City_Rock_C": 138818174543268,
+"City_Rock_N": 138096682121692,
+"City_Rock_R": 95320295029837,
+"City_Room_C": 122465459253222,
+"City_SkyBk": 102499020434594,
+"City_SkyDn": 117100745478637,
+"City_SkyFt": 127466825379796,
+"City_SkyLf": 110642590251184,
+"City_SkyRt": 73604827729381,
+"City_SkyUp": 101210526193029,
+"City_Stone_C": 79014631195845,
+"City_Stone_N": 95541718884695,
+"City_Stone_R": 79504076651203,
+"City_Stucco_C": 87726248698475,
+"City_Stucco_N": 128876362202824,
+"City_Stucco_R": 107991335509248,
+"City_Walk_C": 140382026223672,
+"City_Walk_N": 129476913223585,
+"City_Walk_R": 83145807510334,
 "Cloth": 81996162547600,
 "Face_0": 131388839961306,
 "Face_1": 83378527744284,
@@ -159,6 +187,359 @@
 "Low_Slacks": 71735331201121,
 "Low_Track": 122660683831045,
 "Palette": 96953134564769,
+"Real_ApartmentHome_Base": 79475198512839,
+"Real_ApartmentHome_Bits": 134615387424040,
+"Real_ApartmentHome_Glass": 120577564604342,
+"Real_ApartmentHome_Leaf": 129034472766148,
+"Real_ApartmentHome_Lit": 103903586613374,
+"Real_ApartmentHome_Trim": 139717884363994,
+"Real_ApartmentHome_Wall": 128248743114575,
+"Real_Arcade_Base": 80293824372351,
+"Real_Arcade_Bits": 139479585585308,
+"Real_Arcade_Glass": 114380239804734,
+"Real_Arcade_Lit": 140314143683643,
+"Real_Arcade_Trim": 83490157854553,
+"Real_Arcade_Wall": 102285694462986,
+"Real_Bank_Base": 85027873379095,
+"Real_Bank_Bits": 108911086439961,
+"Real_Bank_Glass": 92553996271224,
+"Real_Bank_Lit": 123030686300985,
+"Real_Bank_Trim": 88476951041867,
+"Real_Bank_Wall": 92999610365081,
+"Real_Bench_Bits": 131270414855766,
+"Real_BuildingB_Base": 76084380442050,
+"Real_BuildingB_Bits": 128284723113000,
+"Real_BuildingB_Glass": 139264181014787,
+"Real_BuildingB_Leaf": 104699380617315,
+"Real_BuildingB_Lit": 98519539269241,
+"Real_BuildingB_Trim": 120773434585891,
+"Real_BuildingB_Wall": 107477297196169,
+"Real_BuildingC_Base": 113222202294002,
+"Real_BuildingC_Bits": 123911901695357,
+"Real_BuildingC_Glass": 87532558057887,
+"Real_BuildingC_Leaf": 136771267402260,
+"Real_BuildingC_Lit": 100450069756817,
+"Real_BuildingC_Trim": 108779617321218,
+"Real_BuildingC_Wall": 137459689655844,
+"Real_Building_Base": 83363375564335,
+"Real_Building_Bits": 80151581616562,
+"Real_Building_Glass": 132752627066379,
+"Real_Building_Leaf": 96686214770083,
+"Real_Building_Lit": 72099569529200,
+"Real_Building_Trim": 103808670238232,
+"Real_Building_Wall": 89272709771115,
+"Real_BusStop_Bits": 79824337473092,
+"Real_BusStop_Glass": 113502726031579,
+"Real_BusStop_Lit": 121481019408814,
+"Real_BusStop_Trim": 120100166401290,
+"Real_Bush_Leaf": 89826704901044,
+"Real_CafeTable_Bits": 85836401978030,
+"Real_CapeBlockB_Base": 133985410995300,
+"Real_CapeBlockB_Bits": 126637266898987,
+"Real_CapeBlockB_Glass": 134304952292613,
+"Real_CapeBlockB_Lit": 78481779667919,
+"Real_CapeBlockB_Trim": 133782945189976,
+"Real_CapeBlockB_Wall": 104730595931317,
+"Real_CapeBlock_Base": 136636524272341,
+"Real_CapeBlock_Bits": 95963342434307,
+"Real_CapeBlock_Glass": 139562799312881,
+"Real_CapeBlock_Lit": 134687811071240,
+"Real_CapeBlock_Trim": 108034700305219,
+"Real_CapeBlock_Wall": 84170871225187,
+"Real_CapeHQ_Base": 133707546920148,
+"Real_CapeHQ_Bits": 108349052495606,
+"Real_CapeHQ_Glass": 135550654184040,
+"Real_CapeHQ_Lit": 111153064216281,
+"Real_CapeHQ_Trim": 78768459807209,
+"Real_CapeHQ_Wall": 135339007202561,
+"Real_CapeTower_Base": 106925261579615,
+"Real_CapeTower_Bits": 125261954428724,
+"Real_CapeTower_Glass": 119461355617540,
+"Real_CapeTower_Lit": 87210713208409,
+"Real_CapeTower_Trim": 94072559024387,
+"Real_CapeTower_Wall": 82398655806010,
+"Real_Cinema_Base": 89742307329425,
+"Real_Cinema_Bits": 107165044963744,
+"Real_Cinema_Glass": 133006452935881,
+"Real_Cinema_Lit": 121316871467720,
+"Real_Cinema_Trim": 136419197098822,
+"Real_Cinema_Wall": 119810048849558,
+"Real_ClockSpire_Base": 126121691458329,
+"Real_ClockSpire_Bits": 129435519201849,
+"Real_ClockSpire_Glass": 78322091109364,
+"Real_ClockSpire_Lit": 80051125647786,
+"Real_ClockSpire_Trim": 119291643705424,
+"Real_ClockSpire_Wall": 76788873930892,
+"Real_Cottage_Base": 71854367235420,
+"Real_Cottage_Bits": 140399090897336,
+"Real_Cottage_Glass": 111813410383639,
+"Real_Cottage_Leaf": 86673957147563,
+"Real_Cottage_Lit": 102358712681749,
+"Real_Cottage_Trim": 135848975674517,
+"Real_Cottage_Wall": 133536629529769,
+"Real_CrookedHouse_Base": 95825901077464,
+"Real_CrookedHouse_Bits": 118442432909694,
+"Real_CrookedHouse_Glass": 131266751526271,
+"Real_CrookedHouse_Leaf": 83282515759419,
+"Real_CrookedHouse_Lit": 121839003844072,
+"Real_CrookedHouse_Trim": 125446451781382,
+"Real_CrookedHouse_Wall": 91715399241854,
+"Real_CupcakeShop_Base": 133012723233705,
+"Real_CupcakeShop_Bits": 117196816966079,
+"Real_CupcakeShop_Glass": 90890512240743,
+"Real_CupcakeShop_Leaf": 133120694836427,
+"Real_CupcakeShop_Lit": 77768756724335,
+"Real_CupcakeShop_Trim": 123249198655425,
+"Real_CupcakeShop_Wall": 103244768256990,
+"Real_DeadTree_Bits": 86214169969527,
+"Real_DecoTower_Base": 110302861322243,
+"Real_DecoTower_Bits": 137729178128093,
+"Real_DecoTower_Glass": 127964276430905,
+"Real_DecoTower_Lit": 125803072089552,
+"Real_DecoTower_Trim": 102555247250267,
+"Real_DecoTower_Wall": 133751801299709,
+"Real_DesertHouse_Base": 139539112215229,
+"Real_DesertHouse_Bits": 88053978827854,
+"Real_DesertHouse_Glass": 102807048324852,
+"Real_DesertHouse_Lit": 70993088657540,
+"Real_DesertHouse_Trim": 128632115286281,
+"Real_DesertHouse_Wall": 98570444875740,
+"Real_Diner_Base": 107991023625394,
+"Real_Diner_Bits": 137642076471252,
+"Real_Diner_Glass": 109350813910916,
+"Real_Diner_Lit": 113404521904457,
+"Real_Diner_Trim": 95574806158742,
+"Real_Diner_Wall": 88084965301364,
+"Real_FishMarket_Base": 103786746429446,
+"Real_FishMarket_Bits": 80055473135203,
+"Real_FishMarket_Glass": 118554821318898,
+"Real_FishMarket_Lit": 112355965978275,
+"Real_FishMarket_Trim": 76721405890142,
+"Real_FishMarket_Wall": 74022058805456,
+"Real_FlatsTall_Base": 135419309873075,
+"Real_FlatsTall_Bits": 85756149623076,
+"Real_FlatsTall_Glass": 90454895772620,
+"Real_FlatsTall_Lit": 97591183881351,
+"Real_FlatsTall_Trim": 75823305763742,
+"Real_FlatsTall_Wall": 87284506953136,
+"Real_Flats_Base": 84073774513801,
+"Real_Flats_Bits": 84101734277136,
+"Real_Flats_Glass": 88370445729826,
+"Real_Flats_Leaf": 128871932843680,
+"Real_Flats_Lit": 126176711678503,
+"Real_Flats_Trim": 102802905331924,
+"Real_Flats_Wall": 102781918099767,
+"Real_FlowerBed_Bits": 119987435998494,
+"Real_FlowerBed_Leaf": 70832974398979,
+"Real_FlowerBed_Trim": 128855700493627,
+"Real_Fountain_Glass": 73709012639997,
+"Real_Fountain_Trim": 94553782304027,
+"Real_Gate_Base": 101252786700408,
+"Real_Gate_Bits": 131937111214904,
+"Real_Gate_Leaf": 129324530758331,
+"Real_Gate_Lit": 77772168913093,
+"Real_Gate_Trim": 137794548619448,
+"Real_Gate_Wall": 100154338389750,
+"Real_Gazebo_Bits": 122626776761720,
+"Real_Gazebo_Lit": 115155398778440,
+"Real_Gazebo_Trim": 101357543119271,
+"Real_GhostLamp_Bits": 73101982284577,
+"Real_GhostLamp_Lit": 135747455888423,
+"Real_GlassTower_Base": 121056260747396,
+"Real_GlassTower_Bits": 115084049336072,
+"Real_GlassTower_Glass": 97076793051137,
+"Real_GlassTower_Lit": 109306625281880,
+"Real_GlassTower_Trim": 118257253166149,
+"Real_GlassTower_Wall": 72666745183843,
+"Real_HauntedMansion_Base": 107496910455868,
+"Real_HauntedMansion_Bits": 83626775331821,
+"Real_HauntedMansion_Glass": 89633128784576,
+"Real_HauntedMansion_Leaf": 87504764730221,
+"Real_HauntedMansion_Lit": 139882237580434,
+"Real_HauntedMansion_Trim": 112246703273935,
+"Real_HauntedMansion_Wall": 95364896069328,
+"Real_Hedge_Bits": 108867959520135,
+"Real_Hedge_Leaf": 77157647266494,
+"Real_HoloTree_Bits": 140371825023696,
+"Real_HoloTree_Leaf": 94611124496659,
+"Real_House_Apartment_Base": 94482183735236,
+"Real_House_Apartment_Bits": 127927056529908,
+"Real_House_Apartment_Glass": 101696695515447,
+"Real_House_Apartment_Leaf": 132080023293973,
+"Real_House_Apartment_Lit": 104548649162487,
+"Real_House_Apartment_Trim": 130875668408260,
+"Real_House_Apartment_Wall": 76240727436155,
+"Real_House_Loft_Base": 91696819747708,
+"Real_House_Loft_Bits": 91097228126642,
+"Real_House_Loft_Glass": 131486849667077,
+"Real_House_Loft_Leaf": 117210253232540,
+"Real_House_Loft_Lit": 79981935728078,
+"Real_House_Loft_Trim": 124424516494316,
+"Real_House_Loft_Wall": 130188037981735,
+"Real_House_Mansion_Base": 82214120565079,
+"Real_House_Mansion_Bits": 82154314855900,
+"Real_House_Mansion_Glass": 138956656553895,
+"Real_House_Mansion_Leaf": 128837731004977,
+"Real_House_Mansion_Lit": 117861947012473,
+"Real_House_Mansion_Trim": 81014840114451,
+"Real_House_Mansion_Wall": 100234365264121,
+"Real_House_Room_Base": 79285342667555,
+"Real_House_Room_Bits": 115521143738327,
+"Real_House_Room_Glass": 133228618617941,
+"Real_House_Room_Leaf": 96611321461650,
+"Real_House_Room_Lit": 125778577194184,
+"Real_House_Room_Trim": 96037222269820,
+"Real_House_Room_Wall": 104226829882933,
+"Real_House_SkyMansion_Base": 76510233100997,
+"Real_House_SkyMansion_Bits": 112577482460356,
+"Real_House_SkyMansion_Glass": 88284255607410,
+"Real_House_SkyMansion_Leaf": 126534175315075,
+"Real_House_SkyMansion_Lit": 96325086871706,
+"Real_House_SkyMansion_Trim": 118475264174547,
+"Real_House_SkyMansion_Wall": 75322931749875,
+"Real_Hydrant_Bits": 80543104488565,
+"Real_LampPost_Bits": 129989957751517,
+"Real_LampPost_Lit": 99377615102137,
+"Real_LoftHome_Base": 127006636291300,
+"Real_LoftHome_Bits": 78977680883020,
+"Real_LoftHome_Glass": 130229915461559,
+"Real_LoftHome_Leaf": 92844469758724,
+"Real_LoftHome_Lit": 136712919404537,
+"Real_LoftHome_Trim": 78502420134521,
+"Real_LoftHome_Wall": 91655833861176,
+"Real_LollyTree_Bits": 79958718420942,
+"Real_LollyTree_Leaf": 108728697394747,
+"Real_NeonTowerA_Base": 90046508661539,
+"Real_NeonTowerA_Bits": 120799261800923,
+"Real_NeonTowerA_Glass": 72204445423411,
+"Real_NeonTowerA_Lit": 93441183065250,
+"Real_NeonTowerA_Neon": 98775237824396,
+"Real_NeonTowerA_Trim": 118096298271284,
+"Real_NeonTowerA_Wall": 139650387217818,
+"Real_NeonTowerB_Base": 90612301254753,
+"Real_NeonTowerB_Bits": 102622222129903,
+"Real_NeonTowerB_Glass": 128664353106296,
+"Real_NeonTowerB_Lit": 101488699180419,
+"Real_NeonTowerB_Trim": 91484928544820,
+"Real_NeonTowerB_Wall": 74049626389215,
+"Real_NeonTowerC_Base": 136135359027641,
+"Real_NeonTowerC_Bits": 113647131402474,
+"Real_NeonTowerC_Glass": 119497491554002,
+"Real_NeonTowerC_Lit": 77200780739108,
+"Real_NeonTowerC_Neon": 116952752545337,
+"Real_NeonTowerC_Trim": 114509249041343,
+"Real_NeonTowerC_Wall": 139601283799246,
+"Real_NewsHouse_Base": 106171528697818,
+"Real_NewsHouse_Bits": 98285562537314,
+"Real_NewsHouse_Glass": 107948668399712,
+"Real_NewsHouse_Leaf": 112629388857788,
+"Real_NewsHouse_Lit": 101986227188741,
+"Real_NewsHouse_Trim": 117218152615377,
+"Real_NewsHouse_Wall": 83451612935766,
+"Real_NewsStand_Bits": 131403581546079,
+"Real_NewsStand_Lit": 75903269176714,
+"Real_Newsroom_Base": 106729164615157,
+"Real_Newsroom_Bits": 111656295207136,
+"Real_Newsroom_Glass": 94655658386770,
+"Real_Newsroom_Lit": 90725509088065,
+"Real_Newsroom_Neon": 132871603841637,
+"Real_Newsroom_Trim": 122185134634829,
+"Real_Newsroom_Wall": 121431812817257,
+"Real_NoodleBar_Base": 87296156701642,
+"Real_NoodleBar_Bits": 73979486648367,
+"Real_NoodleBar_Glass": 120902613601043,
+"Real_NoodleBar_Lit": 108113233011395,
+"Real_NoodleBar_Trim": 134995757894138,
+"Real_NoodleBar_Wall": 94635506059576,
+"Real_OfficeTower_Base": 137816015513913,
+"Real_OfficeTower_Bits": 92072110889838,
+"Real_OfficeTower_Glass": 135211894547356,
+"Real_OfficeTower_Lit": 71933297564810,
+"Real_OfficeTower_Trim": 134011270486090,
+"Real_OfficeTower_Wall": 116023186390565,
+"Real_PicnicTable_Bits": 107785482722631,
+"Real_Pine_Bits": 77503433439718,
+"Real_Pine_Needle": 75113163465115,
+"Real_Planter_Bits": 129298496966743,
+"Real_Planter_Leaf": 87075335850813,
+"Real_Planter_Trim": 136190130379602,
+"Real_Postbox_Bits": 128730406351839,
+"Real_Property_Studio_Base": 121949388086757,
+"Real_Property_Studio_Bits": 76298655386289,
+"Real_Property_Studio_Glass": 73482432700398,
+"Real_Property_Studio_Lit": 108689137978606,
+"Real_Property_Studio_Trim": 78773073775989,
+"Real_Property_Studio_Wall": 79430233588359,
+"Real_SnowPine_Bits": 79063065409583,
+"Real_SnowPine_Needle": 83771407310979,
+"Real_StopSign_Bits": 107346071732190,
+"Real_StreetLamp_Bits": 79577164953873,
+"Real_StreetLamp_Lit": 89373610180872,
+"Real_Subway_Bits": 74609388343486,
+"Real_Subway_Lit": 76756253185508,
+"Real_Subway_Trim": 113489084165504,
+"Real_ToonHouseA_Base": 104407171500656,
+"Real_ToonHouseA_Bits": 84835376003869,
+"Real_ToonHouseA_Glass": 121337897552999,
+"Real_ToonHouseA_Leaf": 84864766820235,
+"Real_ToonHouseA_Lit": 117307810400277,
+"Real_ToonHouseA_Trim": 120060771455133,
+"Real_ToonHouseA_Wall": 132866188957987,
+"Real_ToonHouseB_Base": 100021039677179,
+"Real_ToonHouseB_Bits": 140528980646490,
+"Real_ToonHouseB_Glass": 77344451466656,
+"Real_ToonHouseB_Leaf": 138170689298152,
+"Real_ToonHouseB_Lit": 131605310494486,
+"Real_ToonHouseB_Trim": 75222291278573,
+"Real_ToonHouseB_Wall": 113541711692718,
+"Real_ToonHouseC_Base": 117585824078580,
+"Real_ToonHouseC_Bits": 96866427897467,
+"Real_ToonHouseC_Glass": 129990627456171,
+"Real_ToonHouseC_Leaf": 137287337707140,
+"Real_ToonHouseC_Lit": 78682493126891,
+"Real_ToonHouseC_Trim": 95736342191754,
+"Real_ToonHouseC_Wall": 104031531735718,
+"Real_ToonHouseD_Base": 110346007982600,
+"Real_ToonHouseD_Bits": 81580665098106,
+"Real_ToonHouseD_Glass": 136910801475871,
+"Real_ToonHouseD_Leaf": 97482225532600,
+"Real_ToonHouseD_Lit": 117166097765669,
+"Real_ToonHouseD_Trim": 130931312316946,
+"Real_ToonHouseD_Wall": 118942858579239,
+"Real_ToonTheater_Base": 136715355001252,
+"Real_ToonTheater_Bits": 79603723042382,
+"Real_ToonTheater_Glass": 120672509754120,
+"Real_ToonTheater_Lit": 94759659864829,
+"Real_ToonTheater_Trim": 117686271245119,
+"Real_ToonTheater_Wall": 77286129170124,
+"Real_ToonTree_Bits": 119053007399473,
+"Real_ToonTree_Leaf": 107794351926365,
+"Real_TownHall_Base": 88875445493520,
+"Real_TownHall_Bits": 121917787071274,
+"Real_TownHall_Glass": 91250347212590,
+"Real_TownHall_Lit": 85886327405835,
+"Real_TownHall_Trim": 116692673255789,
+"Real_TownHall_Wall": 108910416125027,
+"Real_TrafficLight_Bits": 116174634659349,
+"Real_TrafficLight_Red": 140593223793457,
+"Real_TrashCan_Bits": 95057135542204,
+"Real_TreeBlossom_Bits": 99924084800045,
+"Real_TreeBlossom_Leaf": 89523337201169,
+"Real_TreeRound_Bits": 95271215091522,
+"Real_TreeRound_Leaf": 84089124169270,
+"Real_TreeTall_Bits": 121767401705882,
+"Real_TreeTall_Leaf": 76973854936267,
+"Real_Tree_Bits": 76158385791390,
+"Real_Tree_Leaf": 118139875344056,
+"Real_Warehouse_Base": 128252864966294,
+"Real_Warehouse_Bits": 140054829689296,
+"Real_Warehouse_Glass": 112247437300706,
+"Real_Warehouse_Lit": 90412168860751,
+"Real_Warehouse_Trim": 99931168361702,
+"Real_Warehouse_Wall": 84596788185518,
+"Real_WifiSpot_Bits": 95406698106301,
+"Real_WifiSpot_Neon": 114953892546235,
+"Real_WifiSpot_Trim": 72289203591763,
 "Strands": 72303100373521,
 "Top_Blouse": 86957066236620,
 "Top_Camo": 96776468788199,
@@ -922,6 +1303,1771 @@
 6.1648,
 3.4972,
 13.2144
+],
+"Real_ApartmentHome_Base": [
+32.0,
+14.2,
+23.48
+],
+"Real_ApartmentHome_Bits": [
+32.0,
+47.0,
+30.72
+],
+"Real_ApartmentHome_Glass": [
+29.334,
+33.6,
+22.54
+],
+"Real_ApartmentHome_Leaf": [
+24.808,
+16.769,
+4.09
+],
+"Real_ApartmentHome_Lit": [
+29.792,
+33.6,
+25.9
+],
+"Real_ApartmentHome_Trim": [
+32.69501,
+45.8,
+31.5
+],
+"Real_ApartmentHome_Wall": [
+32.0,
+45.4,
+23.48
+],
+"Real_Arcade_Base": [
+27.0,
+12.6,
+22.6
+],
+"Real_Arcade_Bits": [
+27.0,
+33.2,
+25.514
+],
+"Real_Arcade_Glass": [
+24.03,
+18.728,
+21.46
+],
+"Real_Arcade_Lit": [
+24.8,
+21.428,
+23.85
+],
+"Real_Arcade_Trim": [
+27.0,
+32.0,
+26.5
+],
+"Real_Arcade_Wall": [
+27.0,
+28.8,
+22.6
+],
+"Real_Bank_Base": [
+35.0,
+14.6,
+26.6
+],
+"Real_Bank_Bits": [
+35.0,
+32.2,
+29.514
+],
+"Real_Bank_Glass": [
+31.92001,
+18.268,
+25.46
+],
+"Real_Bank_Lit": [
+32.78,
+20.968,
+29.02
+],
+"Real_Bank_Trim": [
+35.632,
+31.0,
+30.5
+],
+"Real_Bank_Wall": [
+35.0,
+27.8,
+26.6
+],
+"Real_Bench_Bits": [
+5.6,
+3.104,
+1.709
+],
+"Real_BuildingB_Base": [
+20.0,
+12.35,
+17.53
+],
+"Real_BuildingB_Bits": [
+20.0,
+34.75,
+23.718
+],
+"Real_BuildingB_Glass": [
+10.10699,
+6.57,
+16.29
+],
+"Real_BuildingB_Leaf": [
+13.152,
+7.026,
+4.344
+],
+"Real_BuildingB_Lit": [
+17.734,
+19.392,
+19.95
+],
+"Real_BuildingB_Trim": [
+20.562,
+33.55,
+24.5
+],
+"Real_BuildingB_Wall": [
+20.0,
+33.15,
+17.53
+],
+"Real_BuildingC_Base": [
+21.0,
+13.35,
+17.53
+],
+"Real_BuildingC_Bits": [
+21.0,
+56.55,
+23.718
+],
+"Real_BuildingC_Glass": [
+17.35001,
+40.55,
+16.29
+],
+"Real_BuildingC_Leaf": [
+7.109,
+6.068,
+2.625
+],
+"Real_BuildingC_Lit": [
+18.39999,
+40.622,
+19.95
+],
+"Real_BuildingC_Trim": [
+21.19501,
+55.35,
+24.5
+],
+"Real_BuildingC_Wall": [
+21.0,
+54.95,
+17.53
+],
+"Real_Building_Base": [
+24.0,
+12.6,
+20.7
+],
+"Real_Building_Bits": [
+24.0,
+44.2,
+25.20001
+],
+"Real_Building_Glass": [
+21.36,
+29.674,
+19.46
+],
+"Real_Building_Leaf": [
+17.819,
+16.218,
+3.315
+],
+"Real_Building_Lit": [
+21.8,
+32.374,
+21.85
+],
+"Real_Building_Trim": [
+24.0,
+43.0,
+24.5
+],
+"Real_Building_Wall": [
+24.0,
+39.8,
+20.6
+],
+"Real_BusStop_Bits": [
+13.6,
+12.2,
+4.8
+],
+"Real_BusStop_Glass": [
+8.3,
+6.9,
+0.05
+],
+"Real_BusStop_Lit": [
+11.2,
+7.6,
+2.1
+],
+"Real_BusStop_Trim": [
+13.2,
+0.12,
+4.5
+],
+"Real_Bush_Leaf": [
+4.55,
+3.41,
+3.618
+],
+"Real_CafeTable_Bits": [
+6.0,
+8.602,
+6.0
+],
+"Real_CapeBlockB_Base": [
+31.0,
+12.6,
+26.7
+],
+"Real_CapeBlockB_Bits": [
+31.0,
+72.1,
+31.2
+],
+"Real_CapeBlockB_Glass": [
+28.272,
+50.692,
+25.4
+],
+"Real_CapeBlockB_Lit": [
+28.8,
+53.392,
+27.85
+],
+"Real_CapeBlockB_Trim": [
+31.0,
+60.25,
+30.5
+],
+"Real_CapeBlockB_Wall": [
+31.0,
+57.2,
+26.6
+],
+"Real_CapeBlock_Base": [
+26.0,
+14.0,
+29.0
+],
+"Real_CapeBlock_Bits": [
+26.84,
+91.4,
+31.32
+],
+"Real_CapeBlock_Glass": [
+26.06,
+87.0,
+29.12
+],
+"Real_CapeBlock_Lit": [
+26.12,
+87.0,
+30.66
+],
+"Real_CapeBlock_Trim": [
+28.0,
+90.25,
+31.0
+],
+"Real_CapeBlock_Wall": [
+26.44,
+76.1,
+29.44
+],
+"Real_CapeHQ_Base": [
+47.2,
+17.6,
+55.2
+],
+"Real_CapeHQ_Bits": [
+47.2,
+57.2,
+56.8
+],
+"Real_CapeHQ_Glass": [
+47.32,
+42.354,
+54.62
+],
+"Real_CapeHQ_Lit": [
+47.32001,
+44.654,
+56.47001
+],
+"Real_CapeHQ_Trim": [
+52.0,
+56.0,
+60.00001
+],
+"Real_CapeHQ_Wall": [
+47.20001,
+38.0,
+55.20001
+],
+"Real_CapeTower_Base": [
+40.0,
+14.0,
+43.0
+],
+"Real_CapeTower_Bits": [
+40.84,
+183.2,
+45.32
+],
+"Real_CapeTower_Glass": [
+40.12,
+169.0,
+43.12
+],
+"Real_CapeTower_Lit": [
+40.12001,
+169.0,
+44.66
+],
+"Real_CapeTower_Trim": [
+42.0,
+172.25,
+45.0
+],
+"Real_CapeTower_Wall": [
+40.44,
+158.1,
+43.44
+],
+"Real_Cinema_Base": [
+36.00001,
+12.6,
+41.60001
+],
+"Real_Cinema_Bits": [
+36.0,
+50.2,
+44.0
+],
+"Real_Cinema_Glass": [
+32.832,
+35.134,
+40.46001
+],
+"Real_Cinema_Lit": [
+33.79999,
+37.834,
+42.85
+],
+"Real_Cinema_Trim": [
+36.4,
+49.0,
+45.5
+],
+"Real_Cinema_Wall": [
+36.0,
+45.8,
+41.60001
+],
+"Real_ClockSpire_Base": [
+13.6,
+12.6,
+13.60001
+],
+"Real_ClockSpire_Bits": [
+13.6,
+79.9,
+15.2
+],
+"Real_ClockSpire_Glass": [
+13.16,
+48.576,
+13.02
+],
+"Real_ClockSpire_Lit": [
+13.72,
+50.876,
+14.31
+],
+"Real_ClockSpire_Trim": [
+16.8,
+69.8,
+16.8
+],
+"Real_ClockSpire_Wall": [
+13.60001,
+56.7,
+13.60001
+],
+"Real_Cottage_Base": [
+23.0,
+11.5,
+19.58
+],
+"Real_Cottage_Bits": [
+23.0,
+30.7,
+24.714
+],
+"Real_Cottage_Glass": [
+3.7,
+6.7,
+18.34
+],
+"Real_Cottage_Leaf": [
+6.47,
+5.42,
+3.424
+],
+"Real_Cottage_Lit": [
+19.734,
+17.272,
+22.0
+],
+"Real_Cottage_Trim": [
+23.4,
+29.5,
+25.5
+],
+"Real_Cottage_Wall": [
+23.0,
+29.1,
+19.58
+],
+"Real_CrookedHouse_Base": [
+20.0,
+11.5,
+12.58
+],
+"Real_CrookedHouse_Bits": [
+20.0,
+42.1,
+17.71401
+],
+"Real_CrookedHouse_Glass": [
+17.184,
+27.47,
+11.34
+],
+"Real_CrookedHouse_Leaf": [
+20.50501,
+18.35,
+3.552
+],
+"Real_CrookedHouse_Lit": [
+17.45401,
+27.542,
+15.0
+],
+"Real_CrookedHouse_Trim": [
+20.562,
+40.9,
+18.5
+],
+"Real_CrookedHouse_Wall": [
+20.0,
+40.5,
+12.58
+],
+"Real_CupcakeShop_Base": [
+27.0,
+12.6,
+25.60001
+],
+"Real_CupcakeShop_Bits": [
+27.0,
+37.2,
+29.914
+],
+"Real_CupcakeShop_Glass": [
+24.03,
+22.008,
+24.46001
+],
+"Real_CupcakeShop_Leaf": [
+26.323,
+6.747,
+3.266
+],
+"Real_CupcakeShop_Lit": [
+24.8,
+24.708,
+26.85001
+],
+"Real_CupcakeShop_Trim": [
+27.0,
+36.0,
+29.5
+],
+"Real_CupcakeShop_Wall": [
+27.0,
+32.8,
+25.60001
+],
+"Real_DeadTree_Bits": [
+8.609,
+11.846,
+4.597
+],
+"Real_DecoTower_Base": [
+29.2,
+15.6,
+29.2
+],
+"Real_DecoTower_Bits": [
+29.2,
+145.9,
+30.514
+],
+"Real_DecoTower_Glass": [
+29.32001,
+114.836,
+28.56
+],
+"Real_DecoTower_Lit": [
+29.32001,
+117.136,
+30.47
+],
+"Real_DecoTower_Trim": [
+34.0,
+135.8,
+34.0
+],
+"Real_DecoTower_Wall": [
+29.20001,
+119.7,
+29.20001
+],
+"Real_DesertHouse_Base": [
+27.0,
+10.6,
+20.39999
+],
+"Real_DesertHouse_Bits": [
+27.0,
+25.2,
+23.31399
+],
+"Real_DesertHouse_Glass": [
+24.03001,
+11.808,
+19.26
+],
+"Real_DesertHouse_Lit": [
+24.85001,
+14.508,
+22.82001
+],
+"Real_DesertHouse_Trim": [
+27.702,
+24.0,
+24.29999
+],
+"Real_DesertHouse_Wall": [
+27.0,
+20.8,
+20.39999
+],
+"Real_Diner_Base": [
+32.0,
+12.6,
+19.60001
+],
+"Real_Diner_Bits": [
+32.0,
+24.2,
+23.914
+],
+"Real_Diner_Glass": [
+29.65399,
+11.348,
+18.46
+],
+"Real_Diner_Lit": [
+29.8,
+14.048,
+20.85001
+],
+"Real_Diner_Trim": [
+32.0,
+23.0,
+23.5
+],
+"Real_Diner_Wall": [
+32.0,
+19.8,
+19.60001
+],
+"Real_FishMarket_Base": [
+30.0,
+12.6,
+22.60001
+],
+"Real_FishMarket_Bits": [
+30.0,
+32.2,
+26.914
+],
+"Real_FishMarket_Glass": [
+27.36,
+17.908,
+21.45999
+],
+"Real_FishMarket_Lit": [
+27.79999,
+20.608,
+23.85001
+],
+"Real_FishMarket_Trim": [
+30.0,
+31.0,
+26.5
+],
+"Real_FishMarket_Wall": [
+30.0,
+27.8,
+22.60001
+],
+"Real_FlatsTall_Base": [
+26.0,
+12.6,
+26.60001
+],
+"Real_FlatsTall_Bits": [
+26.0,
+86.1,
+31.71001
+],
+"Real_FlatsTall_Glass": [
+23.14,
+64.57,
+25.40001
+],
+"Real_FlatsTall_Lit": [
+23.8,
+67.27,
+27.85001
+],
+"Real_FlatsTall_Trim": [
+26.0,
+74.25,
+30.5
+],
+"Real_FlatsTall_Wall": [
+26.0,
+71.2,
+26.60001
+],
+"Real_Flats_Base": [
+28.0,
+14.2,
+20.48
+],
+"Real_Flats_Bits": [
+28.0,
+57.4,
+27.72
+],
+"Real_Flats_Glass": [
+24.7,
+41.4,
+19.24001
+],
+"Real_Flats_Leaf": [
+27.113,
+26.789,
+3.089
+],
+"Real_Flats_Lit": [
+25.4,
+43.3,
+22.89999
+],
+"Real_Flats_Trim": [
+28.4,
+56.2,
+28.5
+],
+"Real_Flats_Wall": [
+28.0,
+55.8,
+20.48
+],
+"Real_FlowerBed_Bits": [
+7.39999,
+0.2,
+3.4
+],
+"Real_FlowerBed_Leaf": [
+8.203,
+2.321,
+3.455
+],
+"Real_FlowerBed_Trim": [
+8.4,
+0.52,
+4.4
+],
+"Real_Fountain_Glass": [
+10.2,
+2.15,
+10.2
+],
+"Real_Fountain_Trim": [
+12.0,
+6.1,
+12.0
+],
+"Real_Gate_Base": [
+46.8,
+7.0,
+6.0
+],
+"Real_Gate_Bits": [
+43.36,
+24.92,
+9.128
+],
+"Real_Gate_Leaf": [
+45.614,
+5.342,
+11.73
+],
+"Real_Gate_Lit": [
+40.60001,
+0.83,
+8.92
+],
+"Real_Gate_Trim": [
+47.5,
+42.0,
+7.8
+],
+"Real_Gate_Wall": [
+46.8,
+26.2,
+6.0
+],
+"Real_Gazebo_Bits": [
+16.20001,
+13.15,
+16.2
+],
+"Real_Gazebo_Lit": [
+0.6,
+0.8,
+0.6
+],
+"Real_Gazebo_Trim": [
+16.4,
+0.75,
+16.4
+],
+"Real_GhostLamp_Bits": [
+3.392,
+11.75,
+1.342
+],
+"Real_GhostLamp_Lit": [
+3.136,
+2.062,
+0.996
+],
+"Real_GlassTower_Base": [
+26.0,
+14.0,
+27.0
+],
+"Real_GlassTower_Bits": [
+26.84,
+138.4,
+29.32001
+],
+"Real_GlassTower_Glass": [
+26.12,
+134.0,
+27.06
+],
+"Real_GlassTower_Lit": [
+26.12,
+134.0,
+28.66
+],
+"Real_GlassTower_Trim": [
+28.0,
+137.25,
+29.0
+],
+"Real_GlassTower_Wall": [
+26.44,
+123.1,
+27.44
+],
+"Real_HauntedMansion_Base": [
+62.20001,
+14.6,
+33.20001
+],
+"Real_HauntedMansion_Bits": [
+62.20001,
+57.2,
+34.58002
+],
+"Real_HauntedMansion_Glass": [
+62.32001,
+43.477,
+32.62
+],
+"Real_HauntedMansion_Leaf": [
+61.93399,
+9.787,
+3.56302
+],
+"Real_HauntedMansion_Lit": [
+62.32001,
+45.777,
+34.47
+],
+"Real_HauntedMansion_Trim": [
+67.0,
+56.0,
+38.0
+],
+"Real_HauntedMansion_Wall": [
+62.2,
+41.0,
+33.20001
+],
+"Real_Hedge_Bits": [
+9.8,
+2.6,
+1.7
+],
+"Real_Hedge_Leaf": [
+11.12199,
+3.746,
+3.361
+],
+"Real_HoloTree_Bits": [
+5.535,
+13.115,
+4.978
+],
+"Real_HoloTree_Leaf": [
+10.50201,
+9.668,
+10.391
+],
+"Real_House_Apartment_Base": [
+34.24,
+15.1,
+28.24001
+],
+"Real_House_Apartment_Bits": [
+68.6,
+45.6,
+53.33
+],
+"Real_House_Apartment_Glass": [
+32.76,
+15.908,
+26.8
+],
+"Real_House_Apartment_Leaf": [
+65.51999,
+20.731,
+16.173
+],
+"Real_House_Apartment_Lit": [
+32.76001,
+26.916,
+28.75
+],
+"Real_House_Apartment_Trim": [
+69.2,
+45.4,
+54.17001
+],
+"Real_House_Apartment_Wall": [
+69.2,
+45.0,
+28.24
+],
+"Real_House_Loft_Base": [
+42.24,
+19.1,
+34.24
+],
+"Real_House_Loft_Bits": [
+68.59999,
+56.5,
+53.83002
+],
+"Real_House_Loft_Glass": [
+40.76,
+15.908,
+32.8
+],
+"Real_House_Loft_Leaf": [
+65.882,
+24.666,
+16.01899
+],
+"Real_House_Loft_Lit": [
+40.76001,
+30.916,
+34.75
+],
+"Real_House_Loft_Trim": [
+69.19999,
+49.4,
+54.67001
+],
+"Real_House_Loft_Wall": [
+69.19999,
+49.0,
+34.24001
+],
+"Real_House_Mansion_Base": [
+54.24002,
+17.1,
+42.24001
+],
+"Real_House_Mansion_Bits": [
+68.6,
+53.6,
+55.83002
+],
+"Real_House_Mansion_Glass": [
+52.76,
+20.828,
+40.79999
+],
+"Real_House_Mansion_Leaf": [
+65.84799,
+23.306,
+16.324
+],
+"Real_House_Mansion_Lit": [
+52.76001,
+34.256,
+42.75
+],
+"Real_House_Mansion_Trim": [
+69.2,
+53.4,
+56.67001
+],
+"Real_House_Mansion_Wall": [
+69.19999,
+53.0,
+42.24002
+],
+"Real_House_Room_Base": [
+26.24,
+14.1,
+22.23999
+],
+"Real_House_Room_Bits": [
+68.60001,
+35.6,
+51.83002
+],
+"Real_House_Room_Glass": [
+24.76001,
+6.656,
+20.79999
+],
+"Real_House_Room_Leaf": [
+65.64401,
+19.95,
+15.77299
+],
+"Real_House_Room_Lit": [
+24.76,
+16.762,
+21.819
+],
+"Real_House_Room_Trim": [
+69.2,
+35.4,
+52.67
+],
+"Real_House_Room_Wall": [
+69.2,
+35.0,
+22.23999
+],
+"Real_House_SkyMansion_Base": [
+62.24,
+19.1,
+46.23999
+],
+"Real_House_SkyMansion_Bits": [
+68.6,
+73.7,
+56.23001
+],
+"Real_House_SkyMansion_Glass": [
+60.76001,
+27.632,
+44.80002
+],
+"Real_House_SkyMansion_Leaf": [
+65.53799,
+24.944,
+15.99802
+],
+"Real_House_SkyMansion_Lit": [
+60.76001,
+42.747,
+46.75
+],
+"Real_House_SkyMansion_Trim": [
+69.19999,
+63.1,
+57.07001
+],
+"Real_House_SkyMansion_Wall": [
+69.19998,
+61.0,
+46.24002
+],
+"Real_Hydrant_Bits": [
+1.64001,
+2.64,
+1.48
+],
+"Real_LampPost_Bits": [
+1.302,
+12.309,
+4.695
+],
+"Real_LampPost_Lit": [
+0.966,
+1.26,
+0.836
+],
+"Real_LoftHome_Base": [
+33.0,
+12.6,
+21.60001
+],
+"Real_LoftHome_Bits": [
+33.0,
+51.1,
+24.79999
+],
+"Real_LoftHome_Glass": [
+30.888,
+27.748,
+20.45999
+],
+"Real_LoftHome_Leaf": [
+7.633,
+6.449,
+3.27899
+],
+"Real_LoftHome_Lit": [
+30.892,
+30.448,
+24.01999
+],
+"Real_LoftHome_Trim": [
+33.744,
+43.0,
+25.5
+],
+"Real_LoftHome_Wall": [
+33.0,
+39.8,
+21.60001
+],
+"Real_LollyTree_Bits": [
+4.222,
+9.515,
+4.284
+],
+"Real_LollyTree_Leaf": [
+7.702,
+7.765,
+7.9
+],
+"Real_NeonTowerA_Base": [
+32.00001,
+14.0,
+22.0
+],
+"Real_NeonTowerA_Bits": [
+32.84,
+101.4,
+24.32001
+],
+"Real_NeonTowerA_Glass": [
+32.06,
+97.0,
+22.06
+],
+"Real_NeonTowerA_Lit": [
+32.12,
+97.0,
+23.66
+],
+"Real_NeonTowerA_Neon": [
+33.0,
+84.85,
+23.10001
+],
+"Real_NeonTowerA_Trim": [
+34.0,
+100.25,
+24.0
+],
+"Real_NeonTowerA_Wall": [
+32.44,
+86.1,
+22.44
+],
+"Real_NeonTowerB_Base": [
+38.0,
+12.6,
+23.70001
+],
+"Real_NeonTowerB_Bits": [
+38.0,
+79.1,
+28.70999
+],
+"Real_NeonTowerB_Glass": [
+35.21401,
+57.822,
+22.39999
+],
+"Real_NeonTowerB_Lit": [
+35.8,
+60.522,
+24.85001
+],
+"Real_NeonTowerB_Trim": [
+38.0,
+67.25,
+27.5
+],
+"Real_NeonTowerB_Wall": [
+38.0,
+64.2,
+23.60001
+],
+"Real_NeonTowerC_Base": [
+30.0,
+14.0,
+22.0
+],
+"Real_NeonTowerC_Bits": [
+30.84,
+143.4,
+24.32001
+],
+"Real_NeonTowerC_Glass": [
+30.06,
+139.0,
+22.06
+],
+"Real_NeonTowerC_Lit": [
+30.11999,
+139.0,
+23.66
+],
+"Real_NeonTowerC_Neon": [
+31.0,
+126.85,
+23.10001
+],
+"Real_NeonTowerC_Trim": [
+32.0,
+142.25,
+24.0
+],
+"Real_NeonTowerC_Wall": [
+30.44,
+128.1,
+22.44
+],
+"Real_NewsHouse_Base": [
+34.0,
+12.6,
+26.60001
+],
+"Real_NewsHouse_Bits": [
+34.0,
+75.1,
+29.58002
+],
+"Real_NewsHouse_Glass": [
+31.008,
+53.557,
+25.39999
+],
+"Real_NewsHouse_Leaf": [
+33.16499,
+6.962,
+3.50198
+],
+"Real_NewsHouse_Lit": [
+31.83601,
+56.257,
+29.01999
+],
+"Real_NewsHouse_Trim": [
+34.688,
+63.25,
+30.50002
+],
+"Real_NewsHouse_Wall": [
+34.0,
+60.2,
+26.60001
+],
+"Real_NewsStand_Bits": [
+8.2,
+9.6,
+6.6
+],
+"Real_NewsStand_Lit": [
+6.8,
+0.15,
+0.60001
+],
+"Real_Newsroom_Base": [
+60.24002,
+21.1,
+40.24002
+],
+"Real_Newsroom_Bits": [
+60.24,
+126.0,
+41.55402
+],
+"Real_Newsroom_Glass": [
+58.84001,
+67.728,
+38.84001
+],
+"Real_Newsroom_Lit": [
+58.84001,
+85.306,
+40.75
+],
+"Real_Newsroom_Neon": [
+14.0,
+3.9,
+0.09998
+],
+"Real_Newsroom_Trim": [
+61.04001,
+115.4,
+42.34001
+],
+"Real_Newsroom_Wall": [
+60.24,
+93.9,
+40.23999
+],
+"Real_NoodleBar_Base": [
+22.00001,
+12.0,
+13.20001
+],
+"Real_NoodleBar_Bits": [
+22.0,
+23.2,
+17.51399
+],
+"Real_NoodleBar_Glass": [
+19.58002,
+10.42,
+12.06
+],
+"Real_NoodleBar_Lit": [
+19.79999,
+13.12,
+14.45001
+],
+"Real_NoodleBar_Trim": [
+22.0,
+22.0,
+16.5
+],
+"Real_NoodleBar_Wall": [
+22.0,
+18.8,
+13.20001
+],
+"Real_OfficeTower_Base": [
+25.20001,
+14.6,
+26.20001
+],
+"Real_OfficeTower_Bits": [
+25.2,
+129.1,
+27.0
+],
+"Real_OfficeTower_Glass": [
+25.32,
+107.601,
+25.56
+],
+"Real_OfficeTower_Lit": [
+25.32,
+109.901,
+26.29999
+],
+"Real_OfficeTower_Trim": [
+30.00001,
+117.25,
+31.0
+],
+"Real_OfficeTower_Wall": [
+26.60001,
+103.0,
+27.59998
+],
+"Real_PicnicTable_Bits": [
+6.0,
+2.976,
+5.72
+],
+"Real_Pine_Bits": [
+0.81799,
+13.0,
+0.798
+],
+"Real_Pine_Needle": [
+8.977,
+11.764,
+9.079
+],
+"Real_Planter_Bits": [
+4.60001,
+0.1,
+2.2
+],
+"Real_Planter_Leaf": [
+5.729,
+2.818,
+2.722
+],
+"Real_Planter_Trim": [
+5.2,
+1.64,
+2.8
+],
+"Real_Postbox_Bits": [
+1.9,
+3.95,
+2.06
+],
+"Real_Property_Studio_Base": [
+36.89999,
+14.6,
+28.0
+],
+"Real_Property_Studio_Bits": [
+36.89999,
+92.1,
+31.0
+],
+"Real_Property_Studio_Glass": [
+37.02,
+71.218,
+27.35999
+],
+"Real_Property_Studio_Lit": [
+36.46,
+73.518,
+29.40002
+],
+"Real_Property_Studio_Trim": [
+40.9,
+80.25,
+36.0
+],
+"Real_Property_Studio_Wall": [
+36.90001,
+65.4,
+28.0
+],
+"Real_SnowPine_Bits": [
+0.818,
+18.0,
+0.798
+],
+"Real_SnowPine_Needle": [
+9.82,
+15.894,
+9.963
+],
+"Real_StopSign_Bits": [
+2.772,
+8.9,
+0.257
+],
+"Real_StreetLamp_Bits": [
+3.392,
+11.75,
+1.342
+],
+"Real_StreetLamp_Lit": [
+3.136,
+2.062,
+0.996
+],
+"Real_Subway_Bits": [
+11.63999,
+9.4,
+13.72
+],
+"Real_Subway_Lit": [
+12.29999,
+1.65,
+1.5
+],
+"Real_Subway_Trim": [
+11.79999,
+1.6,
+13.60001
+],
+"Real_ToonHouseA_Base": [
+22.0,
+11.5,
+14.57999
+],
+"Real_ToonHouseA_Bits": [
+22.0,
+30.5,
+19.71399
+],
+"Real_ToonHouseA_Glass": [
+18.01599,
+6.7,
+13.34
+],
+"Real_ToonHouseA_Leaf": [
+13.685,
+6.54,
+4.47501
+],
+"Real_ToonHouseA_Lit": [
+19.066,
+17.272,
+17.0
+],
+"Real_ToonHouseA_Trim": [
+22.4,
+29.3,
+20.5
+],
+"Real_ToonHouseA_Wall": [
+22.0,
+28.9,
+14.58002
+],
+"Real_ToonHouseB_Base": [
+22.0,
+12.35,
+13.53
+],
+"Real_ToonHouseB_Bits": [
+22.0,
+33.35,
+19.43201
+],
+"Real_ToonHouseB_Glass": [
+17.886,
+18.92,
+12.29001
+],
+"Real_ToonHouseB_Leaf": [
+6.866,
+5.779,
+2.77899
+],
+"Real_ToonHouseB_Lit": [
+19.06601,
+18.992,
+15.95001
+],
+"Real_ToonHouseB_Trim": [
+22.39999,
+32.15,
+20.5
+],
+"Real_ToonHouseB_Wall": [
+22.0,
+31.75,
+13.53
+],
+"Real_ToonHouseC_Base": [
+22.0,
+12.75,
+13.53
+],
+"Real_ToonHouseC_Bits": [
+22.0,
+35.15,
+19.43201
+],
+"Real_ToonHouseC_Glass": [
+18.01601,
+19.85,
+12.29001
+],
+"Real_ToonHouseC_Leaf": [
+21.123,
+7.65,
+3.48199
+],
+"Real_ToonHouseC_Lit": [
+19.06599,
+19.922,
+15.95001
+],
+"Real_ToonHouseC_Trim": [
+22.4,
+33.95,
+20.5
+],
+"Real_ToonHouseC_Wall": [
+22.0,
+33.55,
+13.53
+],
+"Real_ToonHouseD_Base": [
+22.0,
+11.5,
+14.57999
+],
+"Real_ToonHouseD_Bits": [
+22.0,
+30.5,
+19.42801
+],
+"Real_ToonHouseD_Glass": [
+18.016,
+17.2,
+13.34003
+],
+"Real_ToonHouseD_Leaf": [
+5.561,
+6.275,
+2.961
+],
+"Real_ToonHouseD_Lit": [
+19.066,
+17.272,
+17.0
+],
+"Real_ToonHouseD_Trim": [
+22.4,
+29.3,
+20.5
+],
+"Real_ToonHouseD_Wall": [
+22.0,
+28.9,
+14.58002
+],
+"Real_ToonTheater_Base": [
+38.0,
+12.6,
+27.59999
+],
+"Real_ToonTheater_Bits": [
+38.00001,
+43.2,
+30.79999
+],
+"Real_ToonTheater_Glass": [
+34.656,
+26.928,
+26.46001
+],
+"Real_ToonTheater_Lit": [
+35.79999,
+29.628,
+28.84999
+],
+"Real_ToonTheater_Trim": [
+38.39999,
+42.0,
+31.5
+],
+"Real_ToonTheater_Wall": [
+38.0,
+38.8,
+27.59998
+],
+"Real_ToonTree_Bits": [
+5.975,
+14.115,
+6.117
+],
+"Real_ToonTree_Leaf": [
+10.378,
+10.134,
+10.49699
+],
+"Real_TownHall_Base": [
+49.20001,
+15.6,
+39.20001
+],
+"Real_TownHall_Bits": [
+49.20001,
+73.9,
+40.79999
+],
+"Real_TownHall_Glass": [
+49.32001,
+42.174,
+38.62
+],
+"Real_TownHall_Lit": [
+49.32001,
+44.474,
+40.47
+],
+"Real_TownHall_Trim": [
+54.0,
+63.8,
+44.0
+],
+"Real_TownHall_Wall": [
+49.20001,
+47.7,
+39.20001
+],
+"Real_TrafficLight_Bits": [
+9.22,
+14.0,
+1.95
+],
+"Real_TrafficLight_Red": [
+8.72,
+6.349,
+0.25999
+],
+"Real_TrashCan_Bits": [
+2.11999,
+3.04,
+2.06599
+],
+"Real_TreeBlossom_Bits": [
+5.439,
+9.821,
+4.66901
+],
+"Real_TreeBlossom_Leaf": [
+9.517,
+8.216,
+9.688
+],
+"Real_TreeRound_Bits": [
+5.61401,
+11.968,
+5.315
+],
+"Real_TreeRound_Leaf": [
+10.07001,
+9.888,
+9.989
+],
+"Real_TreeTall_Bits": [
+4.33899,
+13.911,
+4.097
+],
+"Real_TreeTall_Leaf": [
+8.101,
+11.469,
+8.381
+],
+"Real_Tree_Bits": [
+5.026,
+11.916,
+4.56601
+],
+"Real_Tree_Leaf": [
+10.317,
+9.582,
+10.253
+],
+"Real_Warehouse_Base": [
+38.0,
+12.6,
+26.59998
+],
+"Real_Warehouse_Bits": [
+38.0,
+32.2,
+28.71399
+],
+"Real_Warehouse_Glass": [
+35.21401,
+17.908,
+25.46002
+],
+"Real_Warehouse_Lit": [
+35.8,
+20.608,
+27.84998
+],
+"Real_Warehouse_Trim": [
+38.0,
+31.0,
+30.5
+],
+"Real_Warehouse_Wall": [
+38.0,
+27.8,
+26.59998
+],
+"Real_WifiSpot_Bits": [
+5.7,
+8.42,
+1.5
+],
+"Real_WifiSpot_Neon": [
+2.552,
+7.288,
+0.92001
+],
+"Real_WifiSpot_Trim": [
+5.8,
+1.2,
+5.79999
 ],
 "Wheel_aero": [
 1.00999,

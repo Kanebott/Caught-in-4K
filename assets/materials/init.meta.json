@@ -1,4 +1,7 @@
 {
  "className": "MaterialService",
- "properties": {}
+ "properties": {
+  "AsphaltName": "CityAsphalt",
+  "PavementName": "CityPavement"
+ }
 }
