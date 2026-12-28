@@ -355,6 +355,7 @@ function ActorModels.create(name: string, look: any, momentId: string?, cast: nu
 	-- "<MomentId>_<name>" wins where two moments use the same actor name
 	local template = models and ((momentId and models:FindFirstChild(momentId .. "_" .. name)) or models:FindFirstChild(name))
 	local model
+	local role = if template then template.Name else name -- clips are looked up by this
 	local stand = momentId and cast and castModel(momentId, name, cast)
 	if stand and models then
 		template = models:FindFirstChild(stand) or template
@@ -377,7 +378,10 @@ function ActorModels.create(name: string, look: any, momentId: string?, cast: nu
 	if not model or not model.PrimaryPart then
 		model = placeholder(look or defaults[name] or { "person", 160, 160, 170 })
 	end
-	model.Name = if template and not stand then template.Name else name
+	model.Name = if stand then role elseif template then template.Name else name
+	if stand then
+		model:SetAttribute("CastModel", stand)
+	end
 	if look and look.model and look[5] and template then
 		model:ScaleTo(look[5])
 	end
