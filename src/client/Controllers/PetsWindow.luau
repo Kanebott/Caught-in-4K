@@ -16,6 +16,7 @@ local Window = require(script.Parent.Parent.UI.Window)
 local PetData = require(script.Parent.PetData)
 local Vfx = require(script.Parent.Vfx)
 local sound = require(script.Parent.Sound)
+local Juice = require(script.Parent.Juice)
 
 local PetsWindow = {}
 PetsWindow.onShow = nil :: (() -> ())?
@@ -33,8 +34,10 @@ local scrolled = Vector2.zero
 
 local render: () -> ()
 
+local FEEL = { petUpgrade = "LevelUp", petEquip = "Sparkle", petBest = "Sparkle", petRelease = "DustWave" }
+
 local function act(action: string, arg: any?)
-	sound("Click")
+	sound(FEEL[action] or "Click")
 	Net.get("Action"):FireServer(action, arg)
 end
 
@@ -459,24 +462,68 @@ function PetsWindow.open(name: string)
 	render()
 end
 
--- the egg that pops up after hatching or fusing
-local function reveal(pets: { any })
-	local gui = make("ScreenGui", { Name = "CaughtReveal", DisplayOrder = 30, ResetOnSpawn = false }, player.PlayerGui)
+local revealing: ScreenGui?
+
+-- the egg shakes, cracks, and the pets pop out over turning rays
+local function reveal(pets: { any }, egg: string?, quick: boolean)
+	if revealing then
+		revealing:Destroy()
+	end
+	if egg then
+		sound("Whoosh")
+		Juice.egg(function(parent)
+			return Kit.icon(parent, "Egg_" .. egg, "🥚")
+		end, if quick then 0.6 else 1.5)
+	else
+		Juice.flash(Color3.new(1, 1, 1), 0.9)
+	end
+	local gui = make("ScreenGui", { Name = "CaughtReveal", DisplayOrder = 29, ResetOnSpawn = false }, player.PlayerGui)
+	revealing = gui
+	local best = 1
 	for i, result in pets do
 		local pet = Config.ById[result.pet]
+		local rank = 1
+		for order, rarity in Config.Rarities do
+			if rarity.id == pet.rarity then
+				rank = order
+			end
+		end
+		best = math.max(best, rank)
+		local color = rarityColor(pet.rarity)
 		local frame = make("Frame", {
-			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, (i - (#pets + 1) / 2) * 210, 0.42, 0),
-			Size = UDim2.fromOffset(190, 230), BackgroundTransparency = 1,
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, (i - (#pets + 1) / 2) * 220, 0.45, 0),
+			Size = UDim2.fromOffset(190, 250), BackgroundTransparency = 1,
 		}, gui)
-		local scale = make("UIScale", { Scale = 0.1 }, frame)
+		local scale = make("UIScale", { Scale = 0.05 }, frame)
+		Juice.rays(frame, color:Lerp(Color3.new(1, 1, 1), 0.35), 300 + rank * 50, UDim2.fromOffset(95, 95))
 		local tile = petTile(frame, result.pet, result.variant, nil, 1, true)
 		tile.Size = UDim2.fromOffset(190, 190)
-		Kit.label(frame, PetMath.title(result) .. (if result.serial then ` #{result.serial}` else "") .. "\n" .. pet.rarity, {
-			Size = UDim2.new(1, 40, 0, 56), Position = UDim2.fromOffset(-20, 192), TextSize = 22,
+		tile.ZIndex = 2
+		Kit.label(frame, PetMath.title(result) .. (if result.serial then ` #{result.serial}` else ""), {
+			Size = UDim2.new(1, 60, 0, 34), Position = UDim2.fromOffset(-30, 194), TextSize = 25, ZIndex = 3,
 		})
-		TweenService:Create(scale, TweenInfo.new(0.4, Enum.EasingStyle.Back), { Scale = 1 }):Play()
+		Kit.label(frame, string.upper(pet.rarity) .. (if rank >= 4 then "!!!" elseif rank == 3 then "!" else ""), {
+			Size = UDim2.new(1, 60, 0, 30), Position = UDim2.fromOffset(-30, 226), TextSize = 22, ZIndex = 3,
+			TextColor3 = color:Lerp(Color3.new(1, 1, 1), 0.3),
+		})
+		TweenService:Create(scale, TweenInfo.new(0.45, Enum.EasingStyle.Back), { Scale = 1 }):Play()
 	end
-	task.delay(2.2, gui.Destroy, gui)
+	sound("Sparkle")
+	Juice.confetti(if best >= 4 then 140 else 25 + best * 12)
+	if best >= 3 then
+		sound("Confetti")
+		sound("LevelUp")
+	end
+	if best >= 4 then
+		sound("Firework")
+		task.delay(0.3, Juice.flash, rarityColor(Config.Rarities[best].id), 0.6)
+	end
+	task.delay(if quick then 1 else 2.2 + (if best >= 4 then 1.2 else 0), function()
+		if revealing == gui then
+			revealing = nil
+		end
+		gui:Destroy()
+	end)
 end
 
 local function burst(name: string)
@@ -508,13 +555,22 @@ function PetsWindow.start()
 	end)
 	Net.get("Notice").OnClientEvent:Connect(function(kind, payload)
 		if kind == "hatched" then
-			burst("HatchBurst")
-			reveal(payload.pets)
+			burst("HatchCharge")
+			local auto = PetData.data ~= nil and PetData.data.auto ~= nil
+			task.spawn(function()
+				reveal(payload.pets, payload.egg, auto)
+				burst("HatchBurst")
+			end)
 		elseif kind == "fused" then
 			burst("FuseBurst")
-			reveal({ payload })
+			sound("Electric")
+			task.spawn(reveal, { payload }, nil, false)
 		elseif kind == "rebirthed" then
 			burst("RebirthBurst")
+			Juice.flash(Color3.fromRGB(200, 130, 255))
+			Juice.confetti(160)
+			sound("Firework")
+			sound("LevelUp")
 		elseif kind == "egg" then
 			PetsWindow.open("Eggs")
 		elseif kind == "fusion" then

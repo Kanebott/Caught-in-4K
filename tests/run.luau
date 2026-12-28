@@ -184,6 +184,50 @@ local Money = load("src/shared/Logic/Economy")
 check(Money.sendable({ id = 1 }, Moments), "scene clips upload")
 check(not Money.sendable({ id = 2, momentId = "Gone" }, Moments), "retired moment")
 
+-- pets, rebirth and the index
+do
+	local PetConfig = load("src/shared/Config/Pets")
+	local PetMath = load("src/shared/Logic/Pets")
+	local Progression = load("src/shared/Logic/Progression")
+	for _, egg in PetConfig.Eggs do
+		for id in egg.weights do
+			check(PetConfig.ById[id] ~= nil, egg.id .. " hatches a pet that exists: " .. id)
+		end
+		check(PetConfig.ById[PetMath.roll(egg, 0, 1)] ~= nil and PetConfig.ById[PetMath.roll(egg, 0.999999, 2)] ~= nil, egg.id .. " rolls at both ends")
+	end
+	local street = PetConfig.Eggs[1]
+	local function share(luck)
+		local weights, total = PetMath.weights(street, luck)
+		for _, entry in weights do
+			if entry.id == "GoldenGoose" then
+				return entry.weight / total
+			end
+		end
+		return 0
+	end
+	check(share(2) > share(1) * 1.8, "luck raises legendary odds")
+	local plain = { pet = "Pigeon", variant = 1, level = 1 }
+	check(PetMath.stats({ pet = "Pigeon", variant = 2, level = 1 }) > PetMath.stats(plain) * 2, "golden beats three plain levels")
+	check(PetConfig.Variants[2].mult < PetConfig.FuseCount, "fusing trades total power for a team slot")
+	local power, speed = PetMath.team({ a = plain }, { "a", "gone" })
+	check(power > 1 and speed > 0, "a missing uid is ignored")
+	check(Progression.rebirthCost(1) == Progression.rebirthCost(0) * 3, "rebirth cost grows")
+	check(Progression.rebirthMultiplier(2) > 3, "rebirth multiplier compounds")
+	local profile = Profile.new(0)
+	for i = 1, 5 do
+		profile.discovered["p" .. i] = true
+	end
+	check(#Progression.due(profile) == 1, "first index milestone")
+	profile.indexClaimed["1"] = true
+	check(#Progression.due(profile) == 0 and Progression.indexBoost(profile) > 0, "claimed once")
+	local weekend = PetConfig.Eggs[#PetConfig.Eggs]
+	check(PetMath.available(weekend, 1767441600) ~= PetMath.available(weekend, 1767441600 + 3 * 86400), "weekend egg comes and goes")
+	local holding = Profile.new(0)
+	holding.items.x = { title = "Pigeon", holdUntil = 0 }
+	holding.equipped = { "x" }
+	check(Trade.check(holding, { "x" }, 10, 6) ~= nil, "equipped pets cannot be traded")
+end
+
 local a, b = Profile.new(0), Profile.new(0)
 a.userId, b.userId = 1, 2
 a.items.x = { id = "Cap", title = "Cap", holdUntil = 0, history = {} }

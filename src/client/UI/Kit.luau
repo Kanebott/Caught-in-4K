@@ -178,7 +178,7 @@ function Kit.button(parent: Instance, props: ButtonProps): (TextButton, Frame, T
 		TweenService:Create(object, TweenInfo.new(0.08), goal):Play()
 	end
 	face.MouseEnter:Connect(function()
-		tween(scale, { Scale = 1.05 })
+		tween(scale, { Scale = 1.07 })
 	end)
 	face.MouseLeave:Connect(function()
 		tween(scale, { Scale = 1 })

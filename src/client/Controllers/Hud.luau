@@ -6,6 +6,7 @@ local Net = require(ReplicatedStorage.Shared.Net)
 local Kit = require(script.Parent.Parent.UI.Kit)
 local State = require(script.Parent.State)
 local sound = require(script.Parent.Sound)
+local Juice = require(script.Parent.Juice)
 
 local Hud = {}
 Hud.onAdd = nil :: (() -> ())?
@@ -149,11 +150,29 @@ function Hud.start()
 		TextSize = 22, TextColor3 = Kit.Gold,
 	})
 
+	-- what you gain floats off the counter; big gains throw coins at it
+	local previous: { [TextLabel]: number } = {}
+	local function count(label: TextLabel, value: number, emoji: string, color: Color3)
+		local before = previous[label]
+		previous[label] = value
+		label.Text = short(value)
+		if before and value > before and gui.Enabled then
+			local at = label.AbsolutePosition + Vector2.new(label.AbsoluteSize.X - 60, label.AbsoluteSize.Y + 36)
+			Juice.pop(label.Parent :: GuiObject, 1.18)
+			Juice.float("+" .. short(value - before), at, color)
+			if label == cash then
+				sound("Coins")
+				Juice.shower(emoji, at - Vector2.new(0, 30), math.clamp(math.floor(math.log10(value - before + 1)) * 3, 3, 14))
+			end
+		end
+	end
 	local function refreshStats()
 		local leaderstats = player:FindFirstChild("leaderstats") :: any
-		followers.Text = short(leaderstats and leaderstats.Clout.Value or 0)
-		likes.Text = short(leaderstats and leaderstats.Likes.Value or 0)
-		cash.Text = short(leaderstats and leaderstats.Clicks.Value or 0)
+		if leaderstats then
+			count(followers, leaderstats.Clout.Value, "👥", Color3.fromRGB(120, 200, 255))
+			count(likes, leaderstats.Likes.Value, "❤️", Color3.fromRGB(255, 120, 160))
+			count(cash, leaderstats.Clicks.Value, "🖱️", Kit.Green)
+		end
 		trendLabel.Text = "🔥 " .. (ReplicatedStorage:GetAttribute("TrendMood") or "?")
 	end
 

@@ -463,14 +463,14 @@ local function stands()
 	for _, egg in Config.Eggs do
 		local at = Map.stands["Egg_" .. egg.id]
 		if not at and egg.rebirths == 0 then
-			at = Map.spawn * CFrame.new(-22 + beside * 9, 0, 24)
+			at = Map.spawn * CFrame.new(-30 - beside * 10, 0, 8)
 			beside += 1
 		end
 		if at then
 			stand("Egg_" .. egg.id, at, egg.title, Color3.fromHSV(beside * 0.17 % 1, 0.6, 1), "egg")
 		end
 	end
-	stand("FusionMachine", Map.stands.Fusion or Map.spawn * CFrame.new(20, 0, 24), "Fusion Machine", Color3.fromRGB(180, 90, 255), "fusion")
+	stand("FusionMachine", Map.stands.Fusion or Map.spawn * CFrame.new(30, 0, 8), "Fusion Machine", Color3.fromRGB(180, 90, 255), "fusion")
 	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt, player)
 		local open = opens[prompt]
 		if open then

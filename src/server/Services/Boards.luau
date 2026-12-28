@@ -99,7 +99,7 @@ local function screenFor(board: any, index: number): BasePart
 	local at = World.stands["Board_" .. board.id]
 	if not at then
 		-- a row of three across from the spawn, facing it
-		local spot = (World.spawn * CFrame.new((index - 2) * 15, 0, -34)).Position
+		local spot = (World.spawn * CFrame.new((index - 2) * 15, 0, 42)).Position
 		at = CFrame.lookAt(spot, Vector3.new(World.spawn.X, spot.Y, World.spawn.Z))
 	end
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
