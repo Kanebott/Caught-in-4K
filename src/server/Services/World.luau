@@ -57,6 +57,7 @@ local function keepOnlyActors()
 	if life then
 		local data = (require(life) :: any)
 		actors.CityLife = true
+		actors.CityDetail = true
 		actors[data.Ferris.cabin] = true
 		actors.Pigeon = true
 		for name in data.Rollers do
