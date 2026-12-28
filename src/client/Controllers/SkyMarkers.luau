@@ -10,25 +10,40 @@ local Kit = require(script.Parent.Parent.UI.Kit)
 local SkyMarkers = {}
 
 local HEIGHT = 230
-local FAR = 1800 -- at this distance and beyond the name is at its smallest
+local FAR = 2600 -- at this distance and beyond the name is at its smallest
+
+-- the art's town list has its own heights and places with no district (the sky island)
+local function towns(): { any }
+	if World.info and World.info.Towns then
+		return World.info.Towns
+	end
+	local list = {}
+	for name, district in World.Districts do
+		table.insert(list, { name = name, x = district.x, y = HEIGHT, z = district.z })
+	end
+	return list
+end
 
 function SkyMarkers.start()
 	local markers = {}
-	for name, district in World.Districts do
+	for _, town in towns() do
+		local district = World.Districts[town.name]
+		local colour = if district then district.color else { 200, 180, 250 }
 		local part = Instance.new("Part")
 		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
 		part.Transparency = 1
 		part.Size = Vector3.one
-		part.Position = Vector3.new(district.x, HEIGHT, district.z)
+		part.Position = Vector3.new(town.x, town.y, town.z)
 		part.Parent = workspace
 		local gui = Instance.new("BillboardGui")
 		gui.AlwaysOnTop = true
 		gui.LightInfluence = 0
 		gui.Parent = part
-		local label = Kit.label(gui, string.upper((string.gsub(name, "(%l)(%u)", "%1 %2"))), { TextScaled = true })
-		label.TextColor3 = Color3.fromRGB(district.color[1], district.color[2], district.color[3]):Lerp(Color3.new(1, 1, 1), 0.65)
+		local label = Kit.label(gui, string.upper((string.gsub(town.name, "(%l)(%u)", "%1 %2"))), { TextScaled = true })
+		label.TextColor3 = Color3.fromRGB(colour[1], colour[2], colour[3]):Lerp(Color3.new(1, 1, 1), 0.65)
 		-- hidden inside this range: the town is in front of you
-		table.insert(markers, { at = Vector3.new(district.x, 0, district.z), near = math.max(district.w, district.d) * 0.75, gui = gui, label = label })
+		local near = if district then math.max(district.w, district.d) * 0.6 else 150
+		table.insert(markers, { at = Vector3.new(town.x, 0, town.z), near = near, gui = gui, label = label })
 	end
 	task.spawn(function()
 		while true do

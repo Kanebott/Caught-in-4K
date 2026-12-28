@@ -18,6 +18,9 @@ return {
 		ToonTown = { tint = rgb(255, 250, 240), saturation = 0.08, contrast = 0.03, haze = rgb(255, 225, 190), motes = { rgb(255, 150, 210), 4 } },
 		MonsterWilds = { tint = rgb(236, 252, 232), saturation = -0.08, contrast = 0.05, haze = rgb(165, 200, 160), motes = { rgb(215, 255, 150), 8 } },
 		HauntedSide = { tint = rgb(228, 220, 250), saturation = -0.22, contrast = 0.06, haze = rgb(140, 125, 170), motes = { rgb(190, 180, 230), 6 } },
+		SunsetDesert = { tint = rgb(255, 244, 228), saturation = 0, contrast = 0.04, haze = rgb(235, 200, 160), motes = { rgb(240, 210, 160), 4 } },
+		SnowPeaks = { tint = rgb(236, 246, 255), saturation = -0.1, contrast = 0.03, haze = rgb(210, 228, 245), motes = { rgb(255, 255, 255), 8 } },
+		Coast = { tint = rgb(236, 250, 255), saturation = 0, contrast = 0.03, haze = rgb(180, 220, 235) },
 		NeonFuture = { tint = rgb(232, 232, 255), saturation = 0, contrast = 0.1, haze = rgb(90, 90, 150), motes = { rgb(90, 240, 255), 5 } },
 	},
 	-- one-off calls per district; the looping bed is SoundIds["Bed_" .. district]

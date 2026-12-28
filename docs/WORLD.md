@@ -4,19 +4,11 @@ Deliver the city as `assets/models/City.luau` (returns a `Model`) or `City.rbxmx
 centre (0,0,0), about 2000 x 2000. North is -Z. Everything anchored. Keep part count phone-friendly
 (aim under 25k parts, StreamingEnabled is on).
 
-| District | Centre (x, z) | Size | Look | Followers needed |
-|---|---|---|---|---|
-| Downtown (town square, fountain) | 0, 0 | 400 x 400 | realistic street | 0 |
-| Harbor and bridge (south) | 0, 650 | 700 x 400 | water, pier, big bridge | 0 |
-| Cape City (east) | 650, 0 | 500 x 500 | hero skyscrapers | 250 |
-| Toon Town (west) | -650, 0 | 500 x 500 | bendy bright houses | 250 |
-| Monster Wilds (north) | 0, -650 | 600 x 400 | jungle, swamp | 1000 |
-| Haunted Side (north-west) | -650, -650 | 400 x 400 | gentle spooky | 2500 |
-| Neon Future (north-east) | 650, -650 | 400 x 400 | neon towers | 2500 |
-| Market dock (south-east) | 500, 600 | 250 x 250 | trading pier | 0 |
-| Homes (south-west) | -600, 600 | 350 x 350 | house fronts | 0 |
-
-Roads: 30 wide, connecting every district (cars must be able to drive everywhere).
+The current layout is generated: `assets/models/CityInfo.luau` holds the district rectangles, road graph
+(roads are 56 wide, map scale 1.3), town signs, property spots and flocks, and the `Markers` folder in the
+city is authoritative for spots. The code reads both, so map positions are not repeated here. Followers
+(Clout) needed per district: Downtown, Harbor, MarketDock, Homes 0; CapeCity, ToonTown 250; MonsterWilds,
+Coast 1,000-1,200; HauntedSide, NeonFuture 2,500; SnowPeaks 3,600; SunsetDesert 9,800.
 
 ## `Markers` folder (invisible anchored parts, bottom face on the ground, -Z = facing)
 - `PlayerSpawn`
