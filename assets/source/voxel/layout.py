@@ -2,9 +2,11 @@
 Heights: grass -.5, district ground -.35, road -.2, sidewalk and plaza 0. x = east, z = south."""
 import json, math, os, random, re
 from kit import HERE, MODELS, ASSETS, shade
-from kit import calm
+from kit import calm, IDS
+import smoothcars
 import streets
 R = random.Random(4000); REC = {r['name']: r for r in json.load(open(os.path.join(HERE, 'out', 'models.json')))}
+SMOOTH = '_turn' in IDS; Q = random.Random(77)              # smooth cars and avatar walkers once their meshes are uploaded
 RAW, PUT, MARK, RECTS, CIRC = [], [], [], [], []
 GRASS, ROAD, WALK, LINE, WATER = '6fb85a', '555963', 'cfcdc6', 'eef0ea', '3f9fdc'
 
@@ -114,6 +116,9 @@ BRICK = {'Building': [None, {'c4573c': '8a6a9c', '2f6b52': '3a3352'}, {'c4573c':
          'FlatsTall': [None, {'f2c078': '9fc8d8'}, {'f2c078': 'e89a8a'}], 'OfficeTower': [None, {'3f6fb5': '5a8f7f', '8fd8ff': 'a8ecd8'}, {'3f6fb5': 'c2604a', '8fd8ff': 'ffd9b0'}], 'BuildingC': [None, {'4a5f9e': '3f7a74'}],
          'Cottage': [None, {'ffe0b0': 'b8dcf0', 'd9574a': '3f6f9c'}, {'ffe0b0': 'd0e8b8', 'd9574a': '4f8a5c'}, {'ffe0b0': 'f5c0c8', 'd9574a': '7a4f8f'}], 'CapeBlock': [None, {'5fa0e8': 'e8eef8'}, {'5fa0e8': 'd8555a'}], 'Taxi': [None]}
 CARS = ['ParkedSedan', 'ParkedVan', 'ParkedPickup', 'ParkedTaxi', 'ParkedHatch', 'ParkedSedan']; CT = [None, {'e8534a': 'f0f0f4', '3f8fd0': 'ff9a3c', '4fae6a': '4a5568', '8a6ad8': 'e8453c'}, {'e8534a': '2f7de0', '3f8fd0': 'f5e6c8', '4fae6a': 'c2453c', '8a6ad8': 'f0f0f4'}, {'e8534a': '3f4658', '3f8fd0': '7a5cd8', '4fae6a': 'e8b23a', '8a6ad8': '4fb8c8'}]
+def smooth_car(room=99):
+    """a random parked car: tier by the street odds, then model and colour; room = studs of space along the street"""
+    t = Q.choices(list(smoothcars.ODDS), list(smoothcars.ODDS.values()))[0]; n = Q.choice([k for k, v in smoothcars.TIER.items() if v == t and REC['Parked' + k]['size'][2] <= room] or ['Kivo']); return 'Parked' + n, Q.choice(smoothcars.tints(n))
 PLOTS = [(x + 28.5 * s, 403 + 35.7 + i * 71.4, 90 * s) for x, s in ((-737, 1), (-623, -1), (-577, 1), (-463, -1)) for i in range(3)]             # twelve building plots; yaw 90 looks west, -90 east
 
 
@@ -183,7 +188,8 @@ def build():
         for z0, z1 in ((-380, -215), (-215, -92), (-92, 92), (92, 215), (215, 380)): fill(['TreeRound', 'FlowerBed', 'TreeBlossom', 'Bench', 'TreeRound', 'PicnicTable'], x0, x0 + 165, z0, z1, 24)
     for x0, x1 in ((-215, -92), (-92, 92), (92, 215)):
         for z0, z1 in ((-380, -215), (215, 380)): fill(['CafeTable', 'Planter', 'TreeRound', 'Bench', 'TrashCan', 'FlowerBed'], x0, x1, z0, z1, 16) if (x0, z0) != (-215, -380) else None
-    for i in range(6): PUT.append((CARS[i % 5], -180.6 + i * 10.4, -.05, -250, 180 * (i % 2), 1, CT[i % 4])) if i not in (2,) else None
+    for i in range(6):
+        if i != 2: n, t = smooth_car() if SMOOTH else (CARS[i % 5], CT[i % 4]); PUT.append((n, -180.6 + i * 10.4, -.05, -250, 180 * (i % 2), 1, t))
     for x, z in ((-30, 330), (30, 330)): near('BusStop', x, z, 180)
     # ---- cape city: avenue with towers, squares behind
     put('HeroStatue', 672, 26, 0, **F); put('HeroStatue', 628, -26, 180, **F)
@@ -280,11 +286,12 @@ def build():
         mid = (p + q) / 2; X, Z = (c, mid) if ax == 'z' else (mid, c)
         if (abs(X) > 395 and abs(Z) < 200 and X < 0) or Z < -400: continue
         for s in (1, -1):
-            m = p + 33 + R.uniform(0, 24)
+            m = p + 33 + R.uniform(0, 24); end = -1e9
             while m < q - 33:
                 x, z = (c + 11.8 * s, m) if ax == 'z' else (m, c + 11.8 * s); yaw = {'z': (0 if s > 0 else 180), 'x': (-90 if s > 0 else 90)}[ax]
-                if not any(math.hypot(x - a, z - b) < 14 for a, b, _ in VS) and not any(math.hypot(x - g[0], z - g[1]) < 15 for g in GATES): PUT.append((R.choice(CARS), x, -.2, z, yaw % 360, 1, R.choice(CT)))
-                m += R.choice((13, 13, 65, 91, 130)) * (1 if abs(X) < 390 and abs(Z) < 390 else 1.8)
+                if not any(math.hypot(x - a, z - b) < 14 for a, b, _ in VS) and not any(math.hypot(x - g[0], z - g[1]) < 15 for g in GATES): 
+                    n, t = smooth_car(min(16.5, 2 * (m - end - .7))) if SMOOTH else (R.choice(CARS), R.choice(CT)); PUT.append((n, x, -.2, z, yaw % 360, 1, t)); end = m + REC[n]['size'][2] / 2
+                m += R.choice((14, 14, 65, 91, 130) if SMOOTH else (13, 13, 65, 91, 130)) * (1 if abs(X) < 390 and abs(Z) < 390 else 1.8)
     # ---- pieces of other universes hanging in the sky, cliffs round the land, invisible sea wall
     for i, (x, z, y, s) in enumerate(((330, -70, 108, 1), (-330, 90, 114, 1), (120, -330, 120, 1.1), (-140, 330, 118, 1), (430, -330, 130, 1.4), (-450, -300, 124, 1.3), (330, 330, 130, 1.2), (-330, 420, 116, 1), (0, -480, 130, 1.2), (520, 330, 120, 1), (-520, 320, 120, 1.2), (60, 720, 140, 1.3), (-840, -330, 110, 1.2), (850, 330, 116, 1.2))): PUT.append((('ChunkToon', 'ChunkNeon', 'ChunkWild', 'ChunkHaunt')[i % 4], x, y, z, i * 50 % 360, s, None))
     for i in range(27): PUT.append(('Cliff', -1040 + i * 80, -.6, -1036, 180, 1, None))
@@ -317,10 +324,15 @@ def life():                                                    # assets/models/C
     [add('Fireflies', p[1], p[2] + 4, p[3]) for n in ('GlowShroom', 'Tomb') for p in P(n)[::3]]
     L = ['-- Generated by assets/source/voxel/layout.py. Data for the living city; the client moves only what is close.', 'return {', '\t-- models that turn around the hub (offset in the model): axis z, degrees per second', '\tRollers = { WindmillSails = { hub = Vector3.new(0, 28, -8), speed = 24 }, FerrisRotor = { hub = Vector3.new(0, 30, 0), speed = 8 } },',
          '\t-- cabins keep upright: cabin i hangs at hub + 23 studs, angle i * 30 + the rotor angle; the model origin is 5 below that point', '\tFerris = { cabin = "FerrisCabin", count = 12, radius = 23, drop = 5 },',
-         '\t-- every loop is one block; cars keep it on their right, so loops never cross. front is -Z', '\tCars = { "DriveSedan", "DriveTaxi", "DriveVan", "DriveHatch", "DrivePickup" },', '\tTraffic = {'] + ['\t\t{ y = -0.2, speed = 18, cars = %d, points = { %s } },' % (n, ', '.join(v(x, 0, z) for x, z in streets.soft(streets.inset(f, streets.LANE)))) for f, n in loops(150)] + ['\t},',
+         '\t-- every loop is one block; cars keep it on their right, so loops never cross. front is -Z', *street(), '\tTraffic = {'] + ['\t\t{ y = -0.2, speed = 18, cars = %d, points = { %s } },' % (n, ', '.join(v(x, 0, z) for x, z in streets.soft(streets.inset(f, streets.LANE)))) for f, n in loops(150)] + ['\t},',
          '\t-- people stroll round their block on the pavement; they turn and wave when a player comes close', '\tWalkers = {'] + ['\t\t{ speed = 5, people = %d, cast = { %s }, points = { %s } },' % (n, ', '.join('"%s"' % c for c in FOLK[i % len(FOLK)]), ', '.join(v(x, 0, z) for x, z in streets.soft(streets.inset(f, streets.PATH), 3))) for i, (f, n) in enumerate(loops(95))] + ['\t},', '\t-- always running emitters: only the 8 closest should be on', '\tEmitters = {'] + ['\t\t' + e for e in E] + ['\t},', '}', '']
     open(os.path.join(MODELS, 'CityLife.luau'), 'w', encoding='utf8', newline='\n').write('\n'.join(L)); print(len(E), 'ambient emitters')
 FOLK = (('Npc_Townie', 'Npc_Kid', 'Npc_Janitor', 'Npc_Busker'), ('Npc_Kid', 'Npc_Townie', 'Npc_Busker'), ('Npc_Busker', 'Npc_Townie', 'Npc_Janitor'))
+def street():
+    if not SMOOTH: return ['\tCars = { "DriveSedan", "DriveTaxi", "DriveVan", "DriveHatch", "DrivePickup" },']
+    T = smoothcars.TIERS; people = sorted(k for k in REC if k.startswith('Person_')); q = lambda l: ', '.join('"%s"' % n for n in l)
+    global FOLK; FOLK = [people[i::6] for i in range(6)]
+    return ['\tCars = { %s },' % q(T), '\t-- how rare a car is in traffic, like in real life', '\tCarTier = {', *('\t\t%s = "%s",' % kv for kv in T.items()), '\t},', '\tPeople = { %s },' % q(people)]
 def loops(space): return [(f, max(1, round(sum(math.dist(p, q) for p, q in zip(f, f[1:] + f[:1])) / space))) for a, f in streets.faces()]
 def detail(rows, tints):                                      # assets/models/CityDetail/init.luau: the same places, for the near detail
     has = {k: sum(1 for q in REC[k]['parts'] if q.get('d')) for k in rows}; has = {k: n for k, n in has.items() if n}

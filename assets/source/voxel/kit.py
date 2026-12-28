@@ -10,11 +10,13 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.normpath(os.path.join(HERE, '..', '..'))
-MODELS = os.path.join(ASSETS, 'models')
+MODELS = os.environ.get('C4K_MODELS') or os.path.join(ASSETS, 'models')
 MAT = {'P': 256, 'S': 272, 'N': 288, 'G': 1568}        # Plastic (studs), SmoothPlastic, Neon, Glass
 STUD = {'fine': 'StudFine', 'big': 'Stud'}
+IDS = json.load(open(os.path.join(HERE, '..', 'mesh', 'ids.json'))) if os.path.exists(os.path.join(HERE, '..', 'mesh', 'ids.json')) else {}     # name -> asset number, meshes and pictures (Kane's uploads)
 SHAPE = {'ball': 0, 'box': 1, 'cyl': 2}
-I3 = np.eye(3)
+I3 = np.eye(3); WAIT = []
+MESH = json.load(open(os.path.join(HERE, '..', 'mesh', 'meshes.json')))
 
 
 def rot(rx=0, ry=0, rz=0):                                      # = CFrame.fromEulerAnglesYXZ
@@ -48,7 +50,7 @@ class Model:
         self.bones[name] = (np.array(pivot, float), parent); self.j[name] = (I3, np.zeros(3), name); return name
 
     def _add(self, c, s, R, col, on, mat, shape, tr):
-        jr, jt, bone = self.j[on or self.base]; n = sum(1 for p in self.parts if not p.get('d')); e = self.whole * n if self.whole else .0008 * (len(self.parts) % 25) if self.det else .0012 * (n if n < 150 else 150 + n % 50)     # later part wins on shared faces, so nothing flickers
+        mat = 'S' if mat == 'P' and getattr(self, 'smooth', False) else mat; jr, jt, bone = self.j[on or self.base]; n = sum(1 for p in self.parts if not p.get('d')); e = self.whole * n if self.whole else .0008 * (len(self.parts) % 25) if self.det else .0012 * (n if n < 150 else 150 + n % 50)     # later part wins on shared faces, so nothing flickers
         self.parts.append(dict(c=jr @ np.array(c, float) + jt, s=[a + e for a in s], R=jr @ R, col=col, on=bone, mat=mat, shape=shape, tr=tr, **(dict(d=1) if self.det else {}), **({'name': self.tag} if self.tag else {})))
 
     @contextmanager
@@ -113,6 +115,7 @@ class Model:
             for p in self.parts: p['c'] = p['c'] - np.array((0, lo[1], 0))      # feet exactly on the floor
             hi[1] -= lo[1]; lo[1] = 0
         W, H, D = 2 * max(-lo[0], hi[0]), hi[1], 2 * max(-lo[2], hi[2]); self.size = (W, H, D)
+        if any('mesh' in p and not (p['mesh'] in IDS and (not p.get('tex') or p['tex'] in IDS)) for p in self.parts): WAIT.append(self.name); return self.record()       # not uploaded yet: pictures only
         big = sorted((i for i in range(len(self.parts)) if not self.parts[i].get('d')), key=lambda i: -np.prod(self.parts[i]['s'])); shadow = set(big[:max(6, len(big) // 5)])
         f = lambda v: ('%.4f' % v).rstrip('0').rstrip('.').replace('-0', '0') if abs(v) < 5e-5 else ('%.4f' % v).rstrip('0').rstrip('.')
         cf = lambda n, T: '<CoordinateFrame name="%s">%s</CoordinateFrame>' % (n, ''.join('<%s>%s</%s>' % (t, f(v), t) for t, v in zip(
@@ -142,12 +145,19 @@ class Model:
         for n in self.bones:
             own = [i for i in range(len(self.parts)) if self.parts[i]['on'] == n]; assert own, (self.name, n, 'has no parts')
             carrier[n] = max(own, key=lambda i: np.prod(self.parts[i]['s'])) + 1
-        N = [rootN] + [(p['R'], p['c']) for p in self.parts]; posed = self.posed(); refs = [0]
+        face = np.diag(np.array(IDS.get('_turn', [1, 1, 1]), float)); N = [rootN] + [(p['R'] @ face if 'mesh' in p else p['R'], p['c']) for p in self.parts];      # the importer turned the meshes: joints must know
+        posed = self.posed(); refs = [0]
 
         def link(cls, name, p0, p1, C0, C1):
             refs[0] += 1
             return ('<Item class="%s" referent="J%d"><Properties><string name="Name">%s</string><Ref name="Part0">P%d</Ref><Ref name="Part1">P%d</Ref>%s%s</Properties></Item>'
                     % (cls, refs[0], name, p0, p1, cf('C0', C0), cf('C1', C1)))
+        def meshpart(i, name, T, p, cast, anchored, kids):
+            r, g, b = rgb(p['col']); refs[0] += 1; q = MESH[p['mesh']]; url = lambda n: 'rbxassetid://%s' % IDS[n]; turn = np.array(IDS.get('_turn', [1, 1, 1]), float); flat = p.get('tex') == 'Palette'
+            skin = '<Item class="SurfaceAppearance" referent="S%d"><Properties><string name="Name">Look</string><token name="AlphaMode">0</token><Content name="ColorMap"><url>%s</url></Content></Properties></Item>' % (refs[0], url(p['tex'])) if p.get('tex') and not flat else ''
+            return ('<Item class="MeshPart" referent="P%d"><Properties><string name="Name">%s</string>%s%s%s<Content name="MeshId"><url>%s</url></Content>%s<Color3uint8 name="Color3uint8">%d</Color3uint8><token name="Material">%d</token><float name="Transparency">%g</float><float name="Reflectance">%g</float><token name="CollisionFidelity">2</token><token name="RenderFidelity">0</token>'
+                    '<bool name="Anchored">%s</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="Massless">true</bool><bool name="CastShadow">%s</bool></Properties>%s%s</Item>') % (
+                        i, name, cf('CFrame', (np.array(T[0]) @ np.diag(turn), T[1])), v3('size', p['s']), v3('InitialSize', IDS.get('_size', {}).get(p['mesh'], q['s'])), url(p['mesh']), '<Content name="TextureID"><url>%s</url></Content>' % url(p['tex']) if flat else '', 0xFF000000 | r << 16 | g << 8 | b, MAT[p['mat']], p['tr'], p.get('shine', 0), *('true' if v else 'false' for v in (anchored, cast)), skin, kids)
         out = ['<roblox version="4"><Item class="Model" referent="M"><Properties><string name="Name">%s</string><Ref name="PrimaryPart">P0</Ref></Properties>' % self.name,
                part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, -H / 2, 0)))))]
         fineout = [part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, -H / 2, 0)))))]
@@ -159,8 +169,10 @@ class Model:
                     piv, par = self.bones[n]; v = list(self.rest.get(n, (0, 0, 0))) + [0] * 6
                     kids = link('Motor6D', n, carrier[par], k, mul(inv(N[carrier[par]]), (rot(*v[:3]), piv + np.array(v[3:6]))), mul(inv(N[k]), (I3, piv)))
                 else: kids = link('Weld', 'Weld', carrier[n], k, mul(inv(N[carrier[n]]), N[k]), (I3, np.zeros(3)))
-            kids += sign(p); out.append(part(k, p.get('name') or n or 'Body', (np.array(p['R']), np.array(p['c'])), p['s'], p['col'], p['mat'], p['shape'], p['tr'], cast=i in shadow,
-                            solid=self.solid and not p.get('spot') and (p['tr'] < .5 or p['mat'] == 'G') and min(p['s']) > .3 and np.prod(p['s']) > 2.5, anchored=not rig, kids=kids))
+            kids += sign(p)
+            if 'mesh' in p: out.append(meshpart(k, p.get('name') or n or 'Body', (np.array(p['R']), np.array(p['c'])), p, i in shadow, not rig, kids)); continue
+            out.append(part(k, p.get('name') or n or 'Body', (np.array(p['R']), np.array(p['c'])), p['s'], p['col'], p['mat'], p['shape'], p['tr'], cast=i in shadow,
+                            solid=bool(p.get('hull')) or self.solid and not p.get('spot') and (p['tr'] < .5 or p['mat'] == 'G') and min(p['s']) > .3 and np.prod(p['s']) > 2.5, anchored=not rig, kids=kids))
         out.append('</Item></roblox>')
         os.makedirs(MODELS, exist_ok=True)
         open(os.path.join(MODELS, self.name + '.rbxmx'), 'w', encoding='utf8').write('\n'.join(out))
@@ -168,7 +180,9 @@ class Model:
         if len(fineout) > 1: open(fp, 'w', encoding='utf8').write('\n'.join(['<roblox version="4"><Item class="Model" referent="M"><Properties><string name="Name">%s</string><Ref name="PrimaryPart">P0</Ref></Properties>' % self.name] + fineout + ['</Item></roblox>']))
         elif os.path.exists(fp): os.remove(fp)
         if self.clips or self.use: self.write_clips()
-        return dict(name=self.name, calm=getattr(self, 'calm', 1), sink=self.sink, stud=self.stud, size=[round(float(v), 2) for v in self.size], parts=self.posed())
+        return self.record()
+
+    def record(self): return dict(name=self.name, calm=getattr(self, 'calm', 1), sink=self.sink, stud=self.stud, size=[round(float(v), 2) for v in self.size], parts=self.posed())
 
     def write_clips(self, fps=12, file=None):
         """assets/anims/<Name>Clips.luau: Rest = pose baked into the model, clips = sampled poses (only bones that move)."""
