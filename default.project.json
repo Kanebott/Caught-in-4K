@@ -10,6 +10,10 @@
         "VFX": { "$path": "assets/vfx" },
         "Anims": { "$path": "assets/anims" },
         "SoundIds": { "$path": "assets/SoundIds.luau" },
+        "HatchShow": { "$path": "assets/HatchShow.luau" },
+        "Casts": { "$path": "assets/Casts.luau" },
+        "PetSkins": { "$path": "assets/PetSkins.luau" },
+        "UiIcons": { "$path": "assets/UiIcons.luau" },
         "InsaneMoments": { "$path": "assets/InsaneMoments.luau" },
         "MapArt": { "$path": "assets/MapArt.luau" },
         "Sky": { "$path": "assets/Sky.luau" }

@@ -4,10 +4,12 @@ import base64, json, math, os, random, struct, sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 from kit import HERE, ASSETS, rgb
+import fxsoft
 TEX = os.path.join(HERE, '..', 'textures'); OUT = os.path.join(ASSETS, 'vfx'); os.makedirs(OUT, exist_ok=True)
 IDS = json.load(open(os.path.join(TEX, 'ids.json'))) if os.path.exists(os.path.join(TEX, 'ids.json')) else {}
 B = 'rbxasset://textures/particles/'
 STAND = dict(glow='explosion01_implosion_main', ring='explosion01_shockwave_main', flare='sparkles_main', star='sparkles_main', burst='sparkles_main', puff='smoke_main', splat='smoke_main', swirl='forcefield_vortex_main')
+STAND.update(fxsoft.NEW)
 GRID = dict(puff=(2, 1), confetti=(1, 0), debris=(1, 0))                            # texture: (layout token, flipbook mode)
 
 # ------------------------------------------------------------------ textures: 32 x 32 blocks per sprite
@@ -47,7 +49,7 @@ def textures():
     def sw(d, c):
         for arm in range(3):
             for i in range(60): t = i / 60; a = arm * 2.094 + t * 3.6; q = .9 * t + .05; w = .13 * math.sin(math.pi * min(1, t * 1.05)) + .03; d.ellipse([c + (q * math.cos(a) - w) * c, c + (q * math.sin(a) - w) * c, c + (q * math.cos(a) + w) * c, c + (q * math.sin(a) + w) * c], 255)
-    save('swirl', shape(sw, outline=False), 8)
+    save('swirl', shape(sw, outline=False), 8); fxsoft.pictures(TEX)
 
 
 # ------------------------------------------------------------------ effects
@@ -114,6 +116,8 @@ def effects():
     FX['AMB_Embers'] = [A('Embers', 'debris', 5, life=(2, 3.5), size=[(0, .6), (1, .1)], col=['fff0a0', 'ff7a2c', '8a2418'], tr=[(0, 0), (1, 0)], speed=(6, 11), spread=(20, 20), acc=(.6, 1, 0), rot=(0, 360), spin=(-120, 120), bright=3, box=(8, 1, 8)), A('Smoke', 'puff', 1.5, life=(4, 6), size=[(0, 4), (1, 12)], col=['8a5a58', '4a4050'], tr=[(0, .3), (.6, .5), (1, 1)], speed=(5, 7), spread=(8, 8), rot=(0, 360), spin=(-12, 12), li=.6)]
     FX['AMB_Portal'] = [A('Swirl', 'swirl', 1, life=(3, 3), size=[(0, 6), (1, 13)], col=['ffffff', 'b89aff'], tr=[(0, 1), (.3, .35), (1, 1)], spin=(70, 70), le=.4, bright=1.5), A('Motes', 'star', 4, life=(1.4, 2.2), size=[(0, 0), (.2, .7), (1, 0)], col=['ffffff', '9ae8ff'], tr=[(0, 0), (1, 0)], speed=(2, 5), spread=ALL, rot=(0, 360), spin=(-60, 60), box=(8, 9, 1))]
     FX['AMB_WifiSpot'] = [A('Arrows', 'arrow', 1.6, life=(1.6, 2.2), size=[(0, 0), (.2, 1), (.8, 1), (1, 0)], col=['fff3c8', GOLD], tr=[(0, 0), (1, 0)], speed=(3, 4.5), box=(5, 1, 5)), A('Pulse', 'ring', .6, life=(1.6, 1.6), size=[(0, 5), (1, 13)], col=GOLD, tr=[(0, .1), (.6, .5), (1, 1)], speed=(.01, .01), flat=True)]
+
+    fxsoft.effects(FX, E, flash, ring, streaks, puffs, toss, rise, confetti, W)
 
 
 # which effect each ending gets (A, B)
@@ -189,13 +193,14 @@ def preview(names, file, times=(.05, .15, .35, .7, 1.1)):
     F = ImageFont.truetype('arialbd.ttf', 20); im = Image.new('RGB', (len(times) * 304, len(names) * 304), 'white')
     for r, n in enumerate(names):
         for c, t in enumerate(times): im.paste(shot(FX[n], t), (c * 304, r * 304))
-        ImageDraw.Draw(im).text((8, r * 304 + 8), n.split('_')[1], 'white', F, stroke_width=2, stroke_fill='black')
+        ImageDraw.Draw(im).text((8, r * 304 + 8), n.split('_')[-1], 'white', F, stroke_width=2, stroke_fill='black')
     im.save(file)
 
 
 if __name__ == '__main__':
     textures(); effects(); write(); print(len(FX), 'effects', sum(len(v) for v in FX.values()), 'emitters', len(MOMENTS), 'moments; most particles', max((sum(e['n'] for e in v), k) for k, v in FX.items()))
     import moments; M = set(moments.load()); print('missing', M - set(MOMENTS), 'unknown', set(MOMENTS) - M, {x for v in MOMENTS.values() for x in v.split() if 'VFX_' + x not in FX})
+    if 'soft' in sys.argv: [preview(fxsoft.SHOW[i:i + 8], os.path.join(HERE, 'out', 'vs%d.png' % (i // 8))) for i in range(0, len(fxsoft.SHOW), 8)]
     if 'preview' in sys.argv:
         N = [n for n in FX if n[:3] == 'VFX']; [preview(N[i:i + 6], os.path.join(HERE, 'out', 'v%d.png' % (i // 6))) for i in range(0, len(N), 6)]; preview([n for n in FX if n[:3] == 'AMB'], os.path.join(HERE, 'out', 'va.png'), (0, .5, 1))
         im = Image.new('RGB', (1040, 392), (110, 120, 140)); names = sorted(f[:-4] for f in os.listdir(TEX) if f.endswith('.png') and f != 'stud_diffuse.png')

@@ -22,12 +22,27 @@ local function toCFrame(p, scale: number): CFrame
 		* CFrame.fromEulerAnglesYXZ(math.rad(p[1]), math.rad(p[2]), math.rad(p[3]))
 end
 
+-- somebody else plays the part (Casts.luau): the clips stay those of the part, but the joints start from the rest pose of the stand-in
+local function restOf(model: Model, clips)
+	local stand = model:GetAttribute("CastModel")
+	if type(stand) ~= "string" then
+		return clips.Rest
+	end
+	local module = script.Parent:FindFirstChild(stand .. "Clips")
+	local ok, own = false, nil
+	if module and module:IsA("ModuleScript") then
+		ok, own = pcall(require, module)
+	end
+	return if ok and own then own.Rest else {}
+end
+
 -- Baked base = C0 without the rest pose. C0 = base * translation * rotation.
 local function collect(model: Model, clips)
+	local pose = restOf(model, clips)
 	local motors = {}
 	for _, item in model:GetDescendants() do
 		if item:IsA("Motor6D") then
-			local rest = toCFrame(clips.Rest[item.Name] or NONE, 1)
+			local rest = toCFrame(pose[item.Name] or NONE, 1)
 			motors[item.Name] = { motor = item, base = item.C0 * rest:Inverse(), now = rest, from = rest }
 		end
 	end

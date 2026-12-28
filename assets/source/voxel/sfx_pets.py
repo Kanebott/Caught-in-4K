@@ -1,0 +1,30 @@
+"""Sounds of pets, eggs, rewards and the subway. Own file, own random numbers, so the uploaded sounds never change: python sfx_pets.py"""
+import os, numpy as np, soundfile as sf, sfx
+from sfx import *
+sfx.RN = RN = np.random.default_rng(2025); S = {}
+glit = lambda n, d, lo=84, hi=100, g=.16, s=.0: [(s + d * RN.random() ** 1.4, bell(int(RN.integers(lo, hi)), .4), g) for _ in range(n)]
+up = lambda d, a, b, g=.4: (0, sweep(d, a, b) * np.linspace(.05, 1, int(SR * d)) ** 1.6, g)
+chord = lambda ms, d=1.6, g=.4, at=0: [(at, bell(m, d), g) for m in ms]
+brass = lambda m, d: hold(band(osc(N(m), d, 'saw', .006, 5.2) + .6 * osc(N(m) * 1.005, d, 'saw'), 90, 3200), min(.03, d * .2), min(.25, d * .4))
+crackle = lambda n, d, g=.5: [(d * RN.random(), click(.02 + .02 * RN.random(), 1500 + 1500 * RN.random(), 8000), g * (.4 + .6 * RN.random())) for _ in range(n)]
+S['EggDrop'] = room(mix((0, env(sweep(.28, 2600, 500), .02, curve=1.5), .35), (.26, thump(230, 60, .28), 1.1), (.27, click(.05, 500, 4000), .5), (.42, thump(260, 90, .12), .35)), .14, .3)
+S['EggShake'] = room(mix(*[(i * .055, env(osc([330 + 60 * (i % 2), 260], .05, 'tri'), .002, curve=4) + .4 * click(.05, 900, 5000)[:int(SR * .05)], .7) for i in range(6)], (0, thump(170, 80, .2), .5)), .12, .3)
+S['EggCrack'] = room(mix((0, click(.06, 1200, 9000), 1), (.012, thump(420, 140, .07), .6), *crackle(12, .22), *glit(3, .2, 90, 100, .12)), .16, .35)
+S['EggHatch'] = room(mix((0, thump(150, 36, .7), 1.2), (0, env(noise(.3, 500, 10000), .001, curve=5), .7), *crackle(18, .35, .45), (.03, env(sweep(.8, 6500, 700), .01, curve=2.4), .4), *[(.05 + i * .055, bell(m, 1.0), .42) for i, m in enumerate((72, 76, 79, 84, 88, 91))], *glit(14, 1.0, s=.3)), .26, .8)
+S['RevealRare'] = room(mix(*[(i * .07, bell(m, .9), .5) for i, m in enumerate((69, 76, 81, 85))], *glit(6, .6, s=.2), (0, thump(160, 50, .3), .6)), .24, .7)
+S['RevealEpic'] = room(mix(up(.25, 600, 5000, .3), (.22, thump(140, 38, .6), 1), *[(.22 + i * .06, bell(m, 1.2), .46) for i, m in enumerate((64, 71, 76, 80, 83, 88))], *[(.22, brass(m, .8), .16) for m in (52, 59, 64)], *glit(14, .9, s=.35)), .28, .9)
+S['RevealLegendary'] = room(mix(up(.4, 400, 6000, .35), (.38, thump(130, 32, 1.), 1.3), (.38, env(noise(.9, 3000, 14000), .002, curve=3.4), .28), *[(.38 + t, brass(m, d), .24) for t, ms, d in ((0, (55, 62, 67), .18), (.2, (55, 62, 67), .12), (.34, (60, 67, 72, 76), 1.3)) for m in ms], *[(.72 + i * .06, bell(m, 1.4), .36) for i, m in enumerate((72, 76, 79, 84, 88, 91, 96))], *glit(26, 1.6, s=.8)), .3, 1.1)
+S['RevealSecret'] = room(mix((0, hold(voice([70, 62], 1.1, (300, 700)), .2, .3), .5), up(1.0, 200, 8000, .4), (1.0, thump(120, 26, 1.4), 1.5), (1.0, env(noise(1.3, 2500, 15000), .002, curve=2.8), .32), *[(1.0 + t, brass(m, d), .2) for t, ms, d in ((0, (50, 57, 62, 66), .5), (.5, (53, 60, 65, 69), .5), (1.0, (57, 64, 69, 73, 76), 1.8)) for m in ms], *[(1.0 + i * .07, bell(m, 1.3), .3) for i, m in enumerate((74, 78, 81, 86, 90, 93, 98, 93, 98, 102))], *glit(40, 2.4, 86, 106, .13, 1.3)), .32, 1.2)
+S['Fuse'] = room(mix((0, hold(osc([110, 180, 420, 900], 1.0, 'saw', .02, 14), .05, .05) * np.linspace(.15, 1, SR), .22), up(1.0, 300, 7000, .4), *[(.2 * i, osc([300 + 160 * i, 500 + 160 * i], .1, 'tri') * np.hanning(int(SR * .1)), .3) for i in range(5)], (1.0, thump(170, 34, .8), 1.3), (1.0, env(noise(.5, 800, 12000), .001, curve=4), .5), *[(1.03 + i * .06, bell(m, 1.2), .42) for i, m in enumerate((67, 74, 79, 83, 86, 91))], *glit(16, .9, s=1.2)), .26, .8)
+S['Rebirth'] = room(mix(up(1.4, 150, 9000, .45), (0, hold(osc([55, 65, 98, 110], 1.4, 'saw'), .3, .05), .22), (1.4, thump(130, 26, 1.5), 1.5), *[(1.4, brass(m, 2.2), .2) for m in (48, 55, 60, 64, 67)], *[(1.4 + i * .08, bell(m, 1.8), .34) for i, m in enumerate((60, 64, 67, 72, 76, 79, 84, 88, 91, 96))], *glit(34, 2.0, s=1.8)), .34, 1.2)
+S['CoinTick'] = mix((0, bell(93, .22), .7), (.035, bell(98, .28), .6), (0, click(.012, 3000, 9000), .25))
+S['QuestDone'] = room(mix(*[(t, bell(m, .8), .5) for t, m in ((0, 72), (.1, 79), (.2, 76), (.32, 84))], (.32, bell(88, 1.0), .35), (.32, thump(180, 70, .25), .5)), .2, .6)
+S['TradeDone'] = room(mix((0, thump(260, 120, .12), .6), (.09, thump(320, 150, .12), .6), *[(.2 + i * .07, bell(m, .8), .45) for i, m in enumerate((67, 71, 74, 79))], *[(.2 + .05 * i, bell(95 + i % 3, .25), .22) for i in range(6)]), .2, .5)
+S['SubwayTravel'] = room(mix((0, tune([76, 72], .16, bell, .5), .5), (.35, sweep(1.5, 200, 3600) * np.sin(np.linspace(0, np.pi, int(SR * 1.5))) ** 1.3, .7), (.35, hold(osc([60, 130, 190, 90], 1.5, 'saw'), .3, .4), .2), *[(.5 + .17 * i, thump(120, 60, .08), .5) for i in range(8)], (1.8, tune([79, 84], .12, bell, .7), .5)), .2, .6)
+S['Swipe'] = env(sweep(.16, 900, 4200), .02, curve=2.2) * .8
+S['LikePop'] = room(mix((0, drop(520, .07), .9), (.06, bell(88, .35), .4), (.1, bell(93, .4), .3)), .1, .25)
+S['PetPop'] = room(mix((0, drop(420, .09), .8), (.08, osc([700, 1150, 950], .12, 'tri') * np.hanning(int(SR * .12)), .5), (.2, osc([900, 1400, 1200], .1, 'tri') * np.hanning(int(SR * .1)), .4)), .1, .25)
+S['GiftOpen'] = room(mix((0, env(noise(.22, 1500, 9000), .06, curve=2), .4), (.2, drop(360, .1), .8), (.24, thump(200, 60, .3), .6), *[(.26 + i * .05, bell(m, .8), .4) for i, m in enumerate((74, 78, 81, 86))], *glit(8, .5, s=.4)), .2, .5)
+S['BigWin'] = room(mix(*[(t, brass(m, d), .22) for t, ms, d in ((0, (55, 59, 62), .14), (.16, (55, 59, 62), .14), (.32, (60, 64, 67), .3), (.66, (62, 65, 69), .2), (.88, (67, 71, 74, 79), 1.7)) for m in ms], *[(t, thump(150, 45, .3), .8) for t in (0, .16, .32, .66)], (.88, thump(130, 28, 1.1), 1.3), (.88, env(noise(1.2, 3000, 14000), .002, curve=3), .3), *[(.9 + .045 * i, bell(91 + int(RN.integers(0, 10)), .35), .22) for i in range(34)]), .28, 1.0)
+if __name__ == '__main__':
+    for n, x in S.items(): x = x / abs(x).max() * .8; x = np.concatenate([x[:-800], x[-800:] * np.linspace(1, 0, 800)]) if len(x) > 1600 else x; sf.write(os.path.join(OUT, n + '.ogg'), x.astype('float32'), SR, format='OGG', subtype='VORBIS'); print(n, round(len(x) / SR, 2), 'nan' if np.isnan(x).any() else round(float((x ** 2).mean() ** .5), 3), end=' | ')

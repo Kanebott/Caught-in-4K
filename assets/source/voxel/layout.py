@@ -303,7 +303,7 @@ def build():
         for s in (1, -1): a = (-62, -31, 0, 31, 62)[i]; [put('Tree', x, z, i * 90 % 360, **F) for x, z in ((a, 65 * s), (65 * s, a)) if a and abs(a) < 60 and not (x == -31 and z == -65)]
     for x, z in ((16, 30), (-16, 30), (18, -4), (-18, -4), (64, 64), (-64, 64), (64, -64), (-64, -64)): put('StreetLamp', x, z, **F)
     for x, z, y in ((-10, 62, 0), (10, 62, 0), (10, -62, 0), (62, 10, 90), (62, -10, 90), (-62, 10, 90)): put('Planter', x, z, y, **F)
-    put('FoodCart', 60, 24, 90, **F); put('NewsStand', -62, -4, -90, **F); put('Subway', 44, 0, 90, **F); put('Postbox', 20, 64, 0, **F); put('TrashCan', -12, 40, 0, **F); put('TrashCan', 26, -22, 0, **F)
+    put('FoodCart', 60, 24, 90, **F); put('NewsStand', -62, -4, -90, **F); put('Postbox', 20, 64, 0, **F); put('TrashCan', -12, 40, 0, **F); put('TrashCan', 26, -22, 0, **F)
     # ---- downtown: landmarks look at the square, closed street fronts behind, open squares hold the moments
     T = BRICK; small = ['Building', 'BuildingB', 'Flats', 'BuildingC', 'FlatsTall']; big = ['OfficeTower', 'Building', 'FlatsTall', 'BuildingC', 'Flats', 'BuildingB', 'DecoTower', 'GlassTower']
     for n, x, z, y in (('NewsHouse', -150, 0, 90), ('Diner', 150, 0, -90), ('Arcade', 0, -157, 180)): put(n, x, z, y, force=True)
@@ -444,6 +444,28 @@ def build():
     mark('PlayerSpawn', 0, 55, 0); mark('HomeDoor', -600, 666, 0); mark('TradeDock', 500, 600, 0)
     for k, (x, z) in uploads.items(): mark('Upload_' + k, x, z); pin('WifiSpot', x, height(*at(x, z)), z)
     for i, (x, z, y) in enumerate(VS): markn('Vehicle_%d' % (i + 1), x, z, y)
+    services()
+DIST = dict(Homes=(-793, 741, 468, 494), CapeCity=(832, 0, 650, 988), ToonTown=(-832, 0, 650, 988), MonsterWilds=(0, -845, 780, 546), HauntedSide=(-845, -845, 546, 546), NeonFuture=(845, -845, 546, 546), Harbor=(0, 832, 1118, 300), MarketDock=(650, 806, 338, 300), SunsetDesert=(1820, 0, 936, 1690), SnowPeaks=(-1820, 0, 936, 1690), Coast=(-1404, 949, 780, 100))      # new coordinates
+def services():
+    """eggs, fusion machine, boards and subway stations: the game puts the models on these markers (src/server/Services)"""
+    for i, k in enumerate(('Street', 'Neon', 'Monster', 'Desert', 'Snow', 'Weekend')): markn('Egg_' + k, -40, -42 + i * 14, -90)
+    markn('Fusion', 58, -40, 90); markn('Subway_Downtown', 47, 6, 90)
+    for k, x in (('Clicks', -4), ('Rebirths', 15), ('Time', 34)): markn('Board_' + k, x, -60, 180)
+    W_, D_, off = 17, 36, 9.5                                          # platform in front, stairs behind it
+    for k, (cx, cz, w, d) in DIST.items():
+        best = None
+        for r in range(54 if min(w, d) > 280 else 0, int(max(w, d) / 2), 6):
+            for i in range(1 if r == 0 else 24):
+                x, z = cx + r * math.cos(i * math.tau / 24), cz + r * math.sin(i * math.tau / 24)
+                if abs(x - cx) > w / 2 - 20 or abs(z - cz) > d / 2 - 20: continue
+                for yaw in (180, 0, 90, -90):
+                    a = math.radians(yaw); mx, mz = x + off * math.sin(a), z + off * math.cos(a); ww, dd = (W_, D_) if yaw % 180 == 0 else (D_, W_)
+                    H = [height(mx + p * ww / 2, mz + q * dd / 2) for p in (-1, 0, 1) for q in (-1, 0, 1)]
+                    if max(H) - min(H) > .3 or min(H) < -1.5 or any(math.hypot(m[1] - X, m[3] - Z) < 24 for m in MARK for X, Z in ((x, z), (mx, mz))) or blocked(mx, mz, ww, dd, 1.5): continue
+                    best = (x, z, yaw, mx, mz, ww, dd); break
+                if best: break
+            if best: break
+        assert best, k; x, z, yaw, mx, mz, ww, dd = best; markn('Subway_' + k, x, z, yaw); RECTS.append((mx - ww / 2, mx + ww / 2, mz - dd / 2, mz + dd / 2)); print('station', k, round(x), round(z), yaw, 'off the middle by', round(math.hypot(x - cx, z - cz)))
 GS = 1.75; GATES = [at(*g) for g in ((412, 0), (-412, 0), (0, -436), (-650, -440), (650, -440), (0, 440), (-600, 400), (500, 528), (412, 215), (412, -215), (-412, 215), (-412, -215))]
 
 
