@@ -13,9 +13,6 @@ local function ground(parent, row)
 	part.Position = Vector3.new(row[1], row[2], row[3])
 	part.Color = Color3.fromHex(row[7])
 	part.Material = M[row[8]]
-	if row[8] == "P" then
-		part.MaterialVariant = "Stud"
-	end
 	part.CanCollide = row[9]
 	part.CanQuery = row[9] and row[10] < 1
 	part.Transparency = row[10]
@@ -55,6 +52,16 @@ return function()
 	for _, row in Ground do
 		ground(base, row)
 	end
+	-- the sea: real water, swims and shines
+	local terrain = workspace.Terrain
+	terrain.WaterColor = Color3.fromRGB(38, 132, 178)
+	terrain.WaterTransparency = 0.45
+	terrain.WaterReflectance = 0.35
+	terrain.WaterWaveSize = 0.18
+	terrain.WaterWaveSpeed = 9
+	for x = Sea[1], Sea[2] - 1, 500 do
+		terrain:FillBlock(CFrame.new(math.min(x + 250, Sea[2]), -13, (Sea[3] + Sea[4]) / 2), Vector3.new(500, 16, Sea[4] - Sea[3]), Enum.Material.Water)
+	end
 	local count = 0
 	for name, rows in Places do
 		local template = script.Parent:FindFirstChild(name)
@@ -83,8 +90,9 @@ return function()
 		part.CanQuery = false
 		part.CanTouch = false
 		part.Transparency = 1
-		part.Size = Vector3.new(4, 4, 4)
-		part.CFrame = CFrame.new(row[1], row[2] + 2, row[3]) * CFrame.Angles(0, math.rad(row[4]), 0)
+		-- plain spots stand on the ground; screens (with a size) are given by their middle
+		part.Size = if row[5] then Vector3.new(row[5], row[6], row[7]) else Vector3.new(4, 4, 4)
+		part.CFrame = CFrame.new(row[1], row[2] + (if row[5] then 0 else 2), row[3]) * CFrame.Angles(0, math.rad(row[4]), 0)
 		part.Parent = markers
 	end
 	markers.Parent = city

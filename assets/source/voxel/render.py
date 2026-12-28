@@ -15,8 +15,9 @@ def lin(h): return tuple((((c + .055) / 1.055) ** 2.4 if c > .04045 else c / 12.
 def srgb(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,)       # bmesh byte colours are already sRGB
 
 
+SURF = dict(Grass=('noise', .9, .3), LeafyGrass=('noise', 1.6, .4), Ground=('noise', .6, .3), Sand=('noise', .25, .14), Snow=('noise', .2, .08), Rock=('noise', .5, .35), Slate=('noise', .7, .3), Sandstone=('noise', .35, .28), Basalt=('noise', .6, .3), Asphalt=('noise', 3, .16), Concrete=('noise', .5, .12), Pavement=('brick', .3, .12), Plaster=('noise', .8, .08), Brick=('brick', .7, .3), Cobblestone=('brick', .6, .35), Wood=('row', .5, .2), WoodPlanks=('row', .5, .25), RoofShingles=('brick', .8, .3), ClayRoofTiles=('brick', .8, .3), CeramicTiles=('brick', .5, .12))
 def material(kind, tile, tr=0):
-    n = 'C4K_%s_%g_%g' % (kind, tile if kind in 'PSNG' else 0, tr); m = bpy.data.materials.get(n)
+    n = 'C4K_%s_%g_%g' % (kind, tile if kind in ('P', 'S', 'N', 'G') else 0, tr); m = bpy.data.materials.get(n)
     if m: return m
     m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; P = nt.nodes['Principled BSDF']; P.inputs['Roughness'].default_value = .5 if kind == 'P' else .3
     vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'; out = vc.outputs['Color']
@@ -24,10 +25,16 @@ def material(kind, tile, tr=0):
         tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(HERE, '..', 'mesh', 'out', 'tex', kind[2:] + '.png'), check_existing=True); tx.interpolation = 'Closest' if kind == 'T:Palette' else 'Linear'
         mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(tx.outputs['Alpha'], mx.inputs['Factor']); nt.links.new(out, mx.inputs[6]); nt.links.new(tx.outputs['Color'], mx.inputs[7]); out = mx.outputs[2]; P.inputs['Roughness'].default_value = .55
     if kind == 'C': P.inputs['Coat Weight'].default_value = .8; P.inputs['Coat Roughness'].default_value = .05
-    if kind == 'P':
-        tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(HERE, '..', 'textures', 'stud_diffuse.png'), check_existing=True)
-        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1
-        nt.links.new(out, mx.inputs[6]); nt.links.new(tx.outputs['Color'], mx.inputs[7]); out = mx.outputs[2]
+    P.inputs['Roughness'].default_value = .35 if kind in ('S', 'N', 'G', 'Ice', 'Metal', 'DiamondPlate') else P.inputs['Roughness'].default_value if kind[:2] == 'T:' or kind == 'C' else .85
+    if kind in SURF:                                              # stand-ins for the Roblox materials: only for our own pictures
+        how, sc, amt = SURF[kind]; ge = nt.nodes.new('ShaderNodeNewGeometry'); mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1
+        if how == 'noise':
+            t = nt.nodes.new('ShaderNodeTexNoise'); t.inputs['Scale'].default_value = sc; t.inputs['Detail'].default_value = 4; nt.links.new(ge.outputs['Position'], t.inputs['Vector']); f = t.outputs['Fac']
+        else:                                                     # courses: rows by height, or by width on flat faces
+            sp = nt.nodes.new('ShaderNodeSeparateXYZ'); nt.links.new(ge.outputs['Position'], sp.inputs[0]); ad = nt.nodes.new('ShaderNodeMath'); nt.links.new(sp.outputs[0], ad.inputs[0]); nt.links.new(sp.outputs[1], ad.inputs[1]); cb = nt.nodes.new('ShaderNodeCombineXYZ'); nt.links.new(ad.outputs[0], cb.inputs[0]); nt.links.new(sp.outputs[2], cb.inputs[1])
+            t = nt.nodes.new('ShaderNodeTexBrick'); t.inputs['Scale'].default_value = sc; t.inputs['Mortar Size'].default_value = .03; t.inputs['Color1'].default_value = (1, 1, 1, 1); t.inputs['Color2'].default_value = (.6, .6, .6, 1); t.inputs['Mortar'].default_value = (.1, .1, .1, 1); t.inputs['Row Height'].default_value = .5 if how == 'brick' else .3; t.inputs['Brick Width'].default_value = 1 if how == 'brick' else 6; nt.links.new(cb.outputs[0], t.inputs['Vector']); f = t.outputs['Color']
+        r = nt.nodes.new('ShaderNodeMapRange'); nt.links.new(f, r.inputs[0]); r.inputs[1].default_value, r.inputs[2].default_value = (.3, .7) if how == 'noise' else (0, 1); r.inputs[3].default_value = 1 - amt; r.inputs[4].default_value = 1 + amt * .35
+        nt.links.new(out, mx.inputs[6]); nt.links.new(r.outputs[0], mx.inputs[7]); out = mx.outputs[2]
     nt.links.new(out, P.inputs['Base Color'])
     if kind == 'N': nt.links.new(vc.outputs['Color'], P.inputs['Emission Color']); P.inputs['Emission Strength'].default_value = 1.3
     if tr: P.inputs['Alpha'].default_value = 1 - tr; m.surface_render_method = 'BLENDED'
@@ -140,7 +147,7 @@ def lineup(names, path, gap=1.2, yaw=-22, ground='6fb35c', res=(1800, 640), pitc
 def city():
     """the whole map out of out/city.json, one scene; then call shoot() from anywhere"""
     R = load(); C = json.load(open(os.path.join(OUT, 'city.json'))); sc = scene('C4K City'); stage(sc, None, res=(1900, 1060), samples=16); T = {}
-    g = dict(name='Slabs', stud='big', parts=[dict(c=[(a + b) / 2, (c + d) / 2, (e + f) / 2], s=[b - a, d - c, f - e], R=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], col=col, mat=m, shape='box', tr=tr) for a, b, c, d, e, f, col, m, so, tr in C['raw'] if tr < 1]); put(sc, g)
+    g = dict(name='Slabs', stud='big', parts=[dict(c=[(a + b) / 2, (c + d) / 2, (e + f) / 2], s=[b - a, d - c, f - e], R=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], col=col, mat=m, shape='box', tr=tr) for a, b, c, d, e, f, col, m, so, tr in C['raw'] if tr < 1] + [dict(c=[0, -5.2, 1400], s=[4900, .4, 860], R=[[1, 0, 0], [0, 1, 0], [0, 0, 1]], col='2f8fc0', mat='S', shape='box', tr=0)]); put(sc, g)
     for n, x, y, z, yaw, s, tint in C['put']:
         k = n
         if tint:

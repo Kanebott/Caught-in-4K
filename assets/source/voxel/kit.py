@@ -11,8 +11,8 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.normpath(os.path.join(HERE, '..', '..'))
 MODELS = os.environ.get('C4K_MODELS') or os.path.join(ASSETS, 'models')
-MAT = {'P': 256, 'S': 272, 'N': 288, 'G': 1568}        # Plastic (studs), SmoothPlastic, Neon, Glass
-STUD = {'fine': 'StudFine', 'big': 'Stud'}
+import dress
+MAT = {'P': 272, 'S': 272, 'N': 288, 'G': 1568, **dress.CODE}        # P = plain box, dress.py picks its material; S = SmoothPlastic, Neon, Glass
 IDS = json.load(open(os.path.join(HERE, '..', 'mesh', 'ids.json'))) if os.path.exists(os.path.join(HERE, '..', 'mesh', 'ids.json')) else {}     # name -> asset number, meshes and pictures (Kane's uploads)
 SHAPE = {'ball': 0, 'box': 1, 'cyl': 2}
 I3 = np.eye(3); WAIT = []
@@ -110,7 +110,7 @@ class Model:
 
     def write(self):
         self.rescale()
-        lo, hi = self.bounds(); self.sink = max(0., -float(lo[1])) if not self.bones else 0.      # how deep the model reaches below its own ground line
+        lo, hi = self.bounds(); axis = -lo[1] if getattr(self, 'mid', False) else 0; self.sink = max(0., -float(lo[1])) if not self.bones else 0.      # how deep the model reaches below its own ground line
         if not self.bones:
             for p in self.parts: p['c'] = p['c'] - np.array((0, lo[1], 0))      # feet exactly on the floor
             hi[1] -= lo[1]; lo[1] = 0
@@ -133,7 +133,7 @@ class Model:
         rig = bool(self.bones); rootN = (I3, np.array((0, H / 2, 0)))
 
         def part(i, name, T, s, col, mat, shape, tr, extra='', cast=False, solid=False, anchored=True, kids=''):
-            r, g, b = rgb(col); variant = STUD[self.stud] if mat == 'P' else ''
+            r, g, b = rgb(col); variant = ''
             return ('<Item class="Part" referent="P%d"><Properties><string name="Name">%s</string>%s%s<Color3uint8 name="Color3uint8">%d</Color3uint8>'
                     '<token name="Material">%d</token><string name="MaterialVariantSerialized">%s</string><token name="shape">%d</token><float name="Transparency">%g</float>'
                     '<bool name="Anchored">%s</bool><bool name="CanCollide">%s</bool><bool name="CanQuery">%s</bool><bool name="CanTouch">false</bool><bool name="Massless">true</bool>'
@@ -159,8 +159,8 @@ class Model:
                     '<bool name="Anchored">%s</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="Massless">true</bool><bool name="CastShadow">%s</bool></Properties>%s%s</Item>') % (
                         i, name, cf('CFrame', (np.array(T[0]) @ np.diag(turn), T[1])), v3('size', p['s']), v3('InitialSize', IDS.get('_size', {}).get(p['mesh'], q['s'])), url(p['mesh']), '<Content name="TextureID"><url>%s</url></Content>' % url(p['tex']) if flat else '', 0xFF000000 | r << 16 | g << 8 | b, MAT[p['mat']], p['tr'], p.get('shine', 0), *('true' if v else 'false' for v in (anchored, cast)), skin, kids)
         out = ['<roblox version="4"><Item class="Model" referent="M"><Properties><string name="Name">%s</string><Ref name="PrimaryPart">P0</Ref></Properties>' % self.name,
-               part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, -H / 2, 0)))))]
-        fineout = [part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, -H / 2, 0)))))]
+               part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, float(axis) - H / 2, 0)))))]
+        fineout = [part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, float(axis) - H / 2, 0)))))]
         for i, p in enumerate(posed):
             k = i + 1; kids = ''; n = p['on']
             if p.get('d') and not rig: fineout.append(part(k, 'Detail', (np.array(p['R']), np.array(p['c'])), p['s'], p['col'], p['mat'], p['shape'], p['tr'], kids=sign(p))); continue
