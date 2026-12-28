@@ -40,7 +40,8 @@ local function localPart(size: Vector3): Part
 	return part
 end
 
-local GOLD = Color3.fromRGB(255, 196, 160)
+local GOLD = Color3.fromRGB(255, 200, 170)
+local WARM_TINT = Color3.fromRGB(255, 240, 226)
 local grade: ColorCorrectionEffect
 local air: Atmosphere
 local motes: ParticleEmitter
@@ -51,7 +52,9 @@ local calls: { string } = {}
 local function enter(name: string)
 	local mood = Config.Districts[name] or Config.Districts.Road
 	local info = TweenInfo.new(Config.BlendSeconds, Enum.EasingStyle.Sine)
-	TweenService:Create(grade, info, { TintColor = mood.tint, Saturation = mood.saturation, Contrast = mood.contrast }):Play()
+	TweenService:Create(grade, info, {
+		TintColor = mood.tint:Lerp(WARM_TINT, 0.6), Saturation = mood.saturation + 0.04, Contrast = mood.contrast + 0.05,
+	}):Play()
 	TweenService:Create(air, info, { Color = mood.haze:Lerp(GOLD, 0.55) }):Play()
 	motes.Enabled = mood.motes ~= nil
 	if mood.motes then
@@ -70,11 +73,12 @@ local function build()
 	grade.Parent = Lighting
 	air = Instance.new("Atmosphere")
 	-- soft golden-hour haze
-	air.Density = 0.3
-	air.Haze = 1.8
+	air.Density = 0.33
+	air.Offset = 0.1
+	air.Haze = 1.9
 	air.Glare = 0.35
 	air.Color = GOLD
-	air.Decay = Color3.fromRGB(150, 100, 140)
+	air.Decay = Color3.fromRGB(146, 92, 112)
 	air.Parent = Lighting
 
 	moteBox = localPart(Vector3.new(70, 1, 70))
