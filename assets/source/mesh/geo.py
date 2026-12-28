@@ -25,9 +25,9 @@ def pchip(keys, x):
 
 def fillet(P, f, n=4, seg=2):
     """polyline with corners rounded: P (k, d), f = share of the shorter neighbour edge used by each inner corner"""
-    P = np.asarray(P, float); out = [P[0]]; f = [f] * len(P) if np.isscalar(f) else f
+    P = np.asarray(P, float); out = [P[0]]; f = [f] * len(P) if np.isscalar(f) else f; k = len(P); L = np.linalg.norm(P[1:] - P[:-1], axis=1); q = [0, *[f[i] * min(L[i - 1], L[i]) for i in range(1, k - 1)], 0]; m = [min(1, .96 * L[i] / max(q[i] + q[i + 1], 1e-9)) for i in range(k - 1)]          # neighbours never overlap, or the skin folds back on itself
     for i in range(1, len(P) - 1):
-        L0, L1 = np.linalg.norm(P[i] - P[i - 1]), np.linalg.norm(P[i + 1] - P[i]); r = f[i] * min(L0, L1); a = P[i] + (P[i - 1] - P[i]) / max(L0, 1e-9) * r; b = P[i] + (P[i + 1] - P[i]) / max(L1, 1e-9) * r
+        L0, L1 = np.linalg.norm(P[i] - P[i - 1]), np.linalg.norm(P[i + 1] - P[i]); r = q[i] * min(m[i - 1], m[i]); a = P[i] + (P[i - 1] - P[i]) / max(L0, 1e-9) * r; b = P[i] + (P[i + 1] - P[i]) / max(L1, 1e-9) * r
         out += [out[-1] + (a - out[-1]) * j / seg for j in range(1, seg)] + [(1 - t) ** 2 * a + 2 * t * (1 - t) * P[i] + t * t * b for t in np.linspace(0, 1, n)]
     out += [out[-1] + (P[-1] - out[-1]) * j / seg for j in range(1, seg + 1)]; return np.array(out)
 

@@ -38,24 +38,34 @@ def obj(V, F):
             try: bm.faces.new([vs[i] for i in f])
             except ValueError: pass
     bmesh.ops.delete(bm, geom=[v for v in bm.verts if not v.link_faces], context='VERTS'); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if len(e.link_faces) == 1], sides=0); bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free(); o = bpy.data.objects.new('tmp', me); bpy.context.scene.collection.objects.link(o); return o
+def outside(P, s):
+    """a good cut never leaves anything outside the old skin"""
+    for p in P[::2]:
+        q, n, i, d = s.near(p)
+        if d > .004 and (p - q) @ n > .003: return True
+    return False
+def tidy(me):
+    """tiny slivers left by earlier cuts upset the next one"""
+    bm = bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=2e-4); bmesh.ops.dissolve_degenerate(bm, dist=1e-4, edges=bm.edges); bmesh.ops.holes_fill(bm, edges=[e for e in bm.edges if len(e.link_faces) == 1], sides=0); bmesh.ops.triangulate(bm, faces=bm.faces); bmesh.ops.recalc_face_normals(bm, faces=bm.faces); bm.to_mesh(me); bm.free()
 def vol(me): bm = bmesh.new(); bm.from_mesh(me); v = abs(bm.calc_volume(signed=True)); bm.free(); return v
-def carve(V, F, cutters):
+def carve(V, F, cutters, skin=None):
     """boolean difference, one cutter at a time; a cut that makes the body bigger is a failed one and is tried again a hair further"""
     o = obj(V, F); box = np.abs(np.array(V)).max(0) + 1e-3
     for c in cutters:
-        for i in range(6):
+        for i in range(10):
+            if i == 4: tidy(o.data)
             q = obj(np.array(c.V) + (np.array((.0011, .0007, .0013)) * i), c.F); v0, vq = vol(o.data), vol(q.data); m = o.modifiers.new('b', 'BOOLEAN'); m.operation = 'DIFFERENCE'; m.solver = ('MANIFOLD', 'EXACT')[i % 2]; m.object = q; me = bpy.data.meshes.new_from_object(o.evaluated_get(bpy.context.evaluated_depsgraph_get())); o.modifiers.remove(m); d = q.data; bpy.data.objects.remove(q); bpy.data.meshes.remove(d)
-            P = np.array([tuple(v.co) for v in me.vertices]); v1 = vol(me); good = len(P) > 50 and (np.abs(P).max(0) <= box).all() and .0002 < v0 - v1 < vq * 1.01
+            P = np.array([tuple(v.co) for v in me.vertices]); v1 = vol(me); good = len(P) > 50 and (np.abs(P).max(0) <= box).all() and 5e-6 < v0 - v1 < vq * 1.01 and (skin is None or not outside(P, skin))
             if good: old = o.data; o.data = me; bpy.data.meshes.remove(old); break
             bpy.data.meshes.remove(me)
-        else: print('cut failed')
+        else: print('cut failed', np.round(np.array(c.V).mean(0), 2), 'v', round(v0 - v1, 5), round(vq, 5), len(P), outside(P, skin) if skin else '')
     me = o.data; me.calc_loop_triangles(); V = [tuple(v.co) for v in me.vertices]; F = [tuple(t.vertices) for t in me.loop_triangles]; bpy.data.objects.remove(o); bpy.data.meshes.remove(me); return V, F
 
 
 class Car:
     def __init__(self, name, tier, L, W, wheel, axles, rim, body, house, paints, **o):
         """body / house: curves over z (front negative), see defaults"""
-        self.name, self.tier, self.L, self.W, self.paints = name, tier, L, W / 2, paints; self.R, self.tw = wheel; self.za, self.zb = axles; self.rim = rim; self.o = o
+        self.name, self.tier, self.L, self.W, self.paints = name, tier, L, W / 2, paints; self.R, self.tw = wheel; self.za, self.zb = axles; self.rim = rim; self.o = o; self.pk = []; self.holes = []; self.floors = []; self.lift = o.get('lift')
         self.paint, self.trim, self.glass = Geo(), Geo(), Geo(); b = dict(top=[(0, .9)], crown=[(0, .04)], it=[(0, .16)], drop=[(0, .07)], si=[(0, .035)], w=[(0, W / 2)], mid=[(0, .62)], low=[(0, .3)], li=[(0, .03)], bot=[(0, .2)], bt=[(0, .14)],
                  er=(.22, .22), bow=(.28, .2), rake=([(0, 0)], [(0, 0)]), f=(.5, .5, .6, .5, .6, .5), ry=(1, 1)); b.update(body); self.b = b
         h = dict(zc=-.9, ze=1.6, roof=[], gi=[(0, .02)], tumble=.2, crown=.045, rf=-.2, rr=.9, c=(1.2, .9), pil=[], cab=(-.6, 1.1), glassroof=False, sink=.02, band=.06, f=.55); h.update(house); self.h = h; self.shell()
@@ -73,7 +83,7 @@ class Car:
         h = self.L / 2; e0, e1 = self.b['er']; t = 1 - np.cos(np.linspace(0, math.pi / 2, 6)); z = np.concatenate([-h + e0 * t, np.linspace(-h + e0, h - e1, 30)[1:-1], (h - e1 * t)[::-1]]); S_ = self.sec(z); f = [0, *self.b['f'], 0]; Rg = np.array([fillet(s, f, 4, 2) for s in S_]); n = Rg.shape[1]
         P = np.concatenate([Rg, np.repeat(z[:, None, None], n, 1)], -1); full = np.concatenate([P, (P * (-1, 1, 1))[:, -2:0:-1]], 1); g = Geo(); g.grid(self.bend(full), wrap=True); c = np.linspace(1, -1, 15)
         for i, fl in ((0, True), (len(z) - 1, False)): g.grid(self.bend(P[i][:, None] * np.stack([c, c * 0 + 1, c * 0 + 1], 1)[None]), flip=fl)
-        o = obj(g.V, g.F); self.V = [tuple(v.co) for v in o.data.vertices]; self.F = [tuple(p.vertices) for p in o.data.polygons]; d = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(d); self.s = Surf(self.V, self.F)
+        o = obj(g.V, g.F); self.V = [tuple(v.co) for v in o.data.vertices]; self.F = [tuple(p.vertices) for p in o.data.polygons]; d = o.data; bpy.data.objects.remove(o); bpy.data.meshes.remove(d); self.s = Surf(self.V, self.F); s = self.s; k = int(((s.N[s.T] * s.fn[:, None]).sum(-1).min(1) < 0).sum()); print('folds', k) if k else None
 
     def cut(self):
         cs = []; a = self.R + self.o.get('gap', .055)
@@ -81,11 +91,26 @@ class Car:
             for s in (1, -1): cs.append(Geo().lathe([(0, -.4), (a, -.4), (a, .4), (0, .4)], 'x', (s * (self.W + .4 - self.tw - .1), self.R + .01, z), 40))
         if self.h['cab']:
             z0, z1 = self.h['cab']; z = np.linspace(z0, z1, 25); x = self.wg(z) - .11; x = np.where(z > self.zb - a - .12, np.minimum(x, self.W - self.tw - .15), x); r = np.concatenate([np.stack([x, z], 1), np.stack([-x, z], 1)[::-1]]); cs.append(Geo().plate(r, self.o.get('floor', .36), 1.6))
-        V, F = carve(self.V, self.F, cs + self.o.get('cuts', [])); VV = np.array(V)
+        V, F = carve(self.V, self.F, self.holes + cs + self.o.get('cuts', []), self.s); VV = np.array(V)
+        o = 0; fv, ff = [], []
+        for Q, G_ in self.floors: fv += [tuple(q) for q in Q]; ff += [tuple(int(i) + o for i in f) for f in G_]; o += len(Q)
+        fl = BVHTree.FromPolygons(fv, ff) if ff else None
         for f in F:
             p = VV[list(f)]; n = np.cross(p[1] - p[0], p[2] - p[0]); a = np.linalg.norm(n)
             if a < 1e-9: continue
-            c = p.mean(0); q, nn, i, d = self.s.near(c); skin = d < 2e-3 and abs(self.s.fn[i] @ n / a) > .9; g = self.paint if skin and not (n[1] / a < -.75 and c[1] < .45) else self.trim; g.add(p, [(0, 1, 2)], 'white' if g is self.paint else 'trim' if skin or c[1] < .5 else 'dark')
+            c = p.mean(0); q, nn, i, d = self.s.near(c); skin = d < 2e-3 and abs(self.s.fn[i] @ n / a) > .9
+            if skin and self.opened(c, n / a): continue
+            if fl and not skin and (h := fl.find_nearest(Vector((abs(c[0]), c[1], c[2]))))[0] is not None and h[3] < 1.5e-3 and abs(h[1] @ Vector((abs(n[0]) * (1 if n[0] * c[0] >= 0 else -1), n[1], n[2]))) > .9 * a: continue          # hidden under the coloured floor
+            g = self.paint if skin and not n[1] / a < -.965 else self.trim; g.add(p, [(0, 1, 2)], 'white' if g is self.paint else 'trim' if skin or c[1] < .5 else 'dark')
+
+    def opened(self, c, n):
+        """slivers of skin left standing in front of an opening"""
+        x = abs(c[0]); z0 = self.L / 2 - 1.1
+        for ax, poly, dp in self.pk:
+            if ax == 'side': q = (c[2], c[1]) if x > .5 else None
+            else: s = -1 if ax == 'front' else 1; h = s * c[2] - z0; q = (x / h * 1.1, c[1]) if h > .25 and n[2] * s > -.1 else None
+            if q and inside(np.array([q]), poly)[0] and edge(np.array([q]), poly)[0] > .004: return True
+        return False
 
     # ---- glass house
     def wg(self, z): b = self.b; return pchip(b['w'], z) - pchip(b['it'], z) - pchip(self.h['gi'], z)
@@ -102,8 +127,8 @@ class Car:
         p = np.where((np.abs(t - .5) < r)[..., None], bz, p); return np.concatenate([p, z[..., None]], -1)
     def gp(self, poly, col, off=.012, step=.07, thick=True, half=False):
         """patch on the glass house, polygon in (z, v); both sides"""
-        q = np.array(poly, float) * (1, .8); P, F = cdt(q, step * 1.5); P = P / (1, .8); g = self.paint if col == 'paint' else self.trim; c = 'white' if col == 'paint' else col; T = Geo(); T.add(self.G(P[:, 0], P[:, 1], off), F, c); self.face(T, lambda p: (0, .75, .2)); g.join(T); g.join(T.mirror_only())
-        if thick: I = Geo(); I.add(self.G(P[:, 0], P[:, 1], -.012), F, self.o.get('head', 'grey')); self.face(I, lambda p: (0, .75, .2)); I.F = [f[::-1] for f in I.F]; self.trim.join(I); self.trim.join(I.mirror_only())
+        k = 2.2; q = np.array(poly, float) * (1, k); P, F = cdt(q, step * 1.5); P = P / (1, k); g = self.paint if col == 'paint' else self.trim; c = 'white' if col == 'paint' else col; T = Geo(); T.add(self.G(P[:, 0], P[:, 1], off), F, c); self.face(T, lambda p: (0, .75, .2)); g.join(T); g.join(T.mirror_only())
+        if thick: P, F = cdt(np.array(poly, float) * (1, .8), step * 1.8); P = P / (1, .8); I = Geo(); I.add(self.G(P[:, 0], P[:, 1], -.03), F, self.o.get('head', 'grey')); self.face(I, lambda p: (0, .75, .2)); I.F = [f[::-1] for f in I.F]; self.trim.join(I); self.trim.join(I.mirror_only())
     @staticmethod
     def face(T, inner):
         """all faces look away from the point inner(p)"""
@@ -123,8 +148,8 @@ class Car:
                 F.append((i * b + j, i * b + j + 1, (i + 1) * b + j + 1, (i + 1) * b + j))
         T.add(P.reshape(-1, 3), F, 'glow'); self.face(T, lambda p: (0, .7, p[:, 2].mean())); self.glass.join(T); self.glass.join(T.mirror_only()); w = h['band']; lin = np.linspace
         if not h.get('back', True): return
-        roof = [(rf, 0), (rf, .56), (rr, .56), (rr, 0)]; self.gp([(rf - .02, -.0), (rf - .02, .5), (rr + .02, .5), (rr + .02, 0)], 'black' if h['glassroof'] else 'paint', .014, .09)
-        self.gp([(zc, .5 - w), (rf + .06, .5 - w), (rf + .06, .5 + w * .9), (zc, .5 + w * 1.6)], 'paint', .014, .05); self.gp([(rf, .5 - w), (rr + .07, .5 - w), (rr + .07, .5 + w * .8), (rf, .5 + w * .8)], 'paint', .016, .06)                 # A pillar, gutter
+        ge = max(rr + .07, c1 + .05); self.gp([(rf - .02, -.0), (rf - .02, .5), (rr + .02, .5), (rr + .02, 0)], 'black' if h['glassroof'] else 'paint', .014, .09)
+        self.gp([(zc, .5 - w), (rf + .06, .5 - w), (rf + .06, .5 + w * .9), (zc, .5 + w * 1.6)], 'paint', .014, .05); self.gp([(rf, .5 - w), (ge, .5 - w), (ge, .5 + w * .8), (rf, .5 + w * .8)], 'paint', .016, .06)                 # A pillar, gutter
         self.gp([(c1, .5), (rr, .5 - w * 1.2), (ze, .5 - w * 1.6), (ze, 1), (c0, 1)], 'paint', .014, .06)                      # rear pillar
         self.gp([(zc, .5 - w * 1.9), (rf, .5 - w * 1.9), (rf, .5 + w * 2.2), (zc, .5 + w * 2.6)], 'black', .005, .06, False); self.gp([(rf - .1, 0), (rf - .1, .45), (rf + .02, .45), (rf + .02, 0)], 'black', .006, .08, False); self.gp([(rr - .02, 0), (rr - .02, .45), (rr + .06, .45), (rr + .06, 0)], 'black', .006, .08, False)
         self.gp([(c1 - .035, .5), (c1 + .02, .5), (c0 + .02, 1), (c0 - .035, 1)], 'black', .008, .05, False); self.gp([(rf, .5 + w * .5), (c1, .5 + w * .5), (c1, .5 + w * 1.5), (rf, .5 + w * 1.5)], 'black', .007, .06, False)
@@ -132,22 +157,77 @@ class Car:
         for p in h['pil']: b0, b1, t0, t1, col = p; self.gp([(t0, .52), (t1, .52), (b1, 1), (b0, 1)], col, .01 if col != 'paint' else .014, .05)
 
     # ---- things on the skin
-    def on(self, axis, poly, col, off=.012, holes=(), step=.06, both=True, sm=0):
-        """polygon projected along an axis: 'side' (z, y), 'top' (x, z), 'front' / 'rear' (x, y); both = mirrored too"""
-        if sm: poly = curve(poly, sm, True)
-        P, F = cdt(poly, step * 1.45, holes); g = self.paint if col == 'paint' else self.trim; c = 'white' if col == 'paint' else col; V = []
-        for a, b in P: p, n = self.at(axis, a, b); V.append(p + n * off)
+    def up(self, axis, P):
+        """front art was drawn for a lower nose: lift = (from y, full at y, by) raises lamps and grilles with the bonnet edge"""
+        P = np.array(P, float)
+        if axis == 'front' and self.lift: a, b, d = self.lift; P[:, 1] += d * np.clip((P[:, 1] - a) / (b - a), 0, 1)
+        return P
+    HOLE = dict(ink=.05, black=.05, lens=.036, deepred=.016)
+    def on(self, axis, poly, col, off=.012, holes=(), step=.06, both=True, sm=0, flat=False):
+        """polygon projected along an axis: 'side' (z, y), 'top' (x, z), 'front' / 'rear' (x, y); both = mirrored too. Dark openings and lamps become real recesses, what lies inside sinks with them"""
+        poly = curve(poly, sm * 2, True) if sm else np.array(poly, float); poly = self.up(axis, poly); holes = [self.up(axis, h) for h in holes]
+        return self._on(axis, poly, col, off, holes, step, both, flat)
+    def _on(self, axis, poly, col, off=.012, holes=(), step=.06, both=True, flat=False):
+        dp = 0 if flat else self.depth(axis, poly)
+        if not flat and not dp and col in self.HOLE and off <= .0125 and axis != 'top' and not len(holes) and self.pocket(axis, poly, col, both): return self
+        if dp and col in ('lamp', 'chrome', 'white', 'red') or axis == 'rear' and col in ('carbon', 'silver', 'trim'): step = .03; off = max(off, .014)
+        if col in self.HOLE and not dp and axis != 'top': step = min(step, .028); off = max(off, .012)
+        P, F = cdt(poly, step * 1.45, holes); g = self.paint if col == 'paint' else self.trim; c = 'white' if col == 'paint' else col; V = []; e = edge(P, poly) if dp and col in ('lamp', 'white', 'red') else P[:, 0] * 0
+        for (a, b), q in zip(P, e): p, n = self.at(axis, a, b); V.append(p + n * (off - dp + min(q, .035) * .55))
+        self.patch(axis, V, F, c, g, both); return self
+    def patch(self, axis, V, F, c, g, both):
         T = Geo(); T.add(V, F, c); d = {'side': (1, 0, 0), 'top': (0, 1, 0), 'front': (0, 0, -1), 'rear': (0, 0, 1)}[axis]; W_ = np.array(V)
         for i, f in enumerate(T.F):
             p = W_[f[:3]]
             if np.cross(p[1] - p[0], p[2] - p[0]) @ d < 0: T.F[i] = f[::-1]; T.U[i] = T.U[i][::-1]
         g.join(T)
         if both: g.join(T.mirror_only())
-        return self
+    def depth(self, axis, P):
+        """how deep the recess is that this shape lies in (0 = on the skin; a rim along the edge stays up)"""
+        P = np.asarray(P, float); best = 0
+        for ax, poly, dp in self.pk:
+            if ax == axis and inside(P, poly).mean() > .85 and edge(P, poly).mean() > .006: best = max(best, dp)
+        return best
+    def clip(self, axis, p, r):
+        """bars end at the wall of their recess"""
+        q = resample(p, .008); best = q[:0]
+        for ax, poly, dp in self.pk:
+            if ax != axis: continue
+            ok = inside(q, poly) & (edge(q, poly) > r * .4); i = 0
+            while i < len(q):
+                j = i
+                while j < len(q) and ok[j]: j += 1
+                if j - i > len(best): best = q[i:j]
+                i = j + 1
+        if len(best) < 3: return p
+        k = max(1, len(best) // max(1, round(len(best) / (14 if len(p) < 3 else 5)))); return np.concatenate([best[:-1:k][:-1] if len(best) % k and len(best) > k + 2 else best[:-1:k], best[-1:]])
+    def pocket(self, axis, poly, col, both):
+        t = 2 * abs(area(poly)) / np.linalg.norm(poly - np.roll(poly, 1, 0), axis=1).sum()
+        if t < .012: return False
+        dp = min(self.HOLE[col], 1.3 * t); P, F = cdt(poly, .05); H = [self.at(axis, a, b) for a, b in P]; d = np.array({'side': (1, 0, 0), 'front': (0, 0, -1), 'rear': (0, 0, 1)}[axis]); A = np.array([p for p, n in H]); N = np.array([n for p, n in H])
+        if axis != 'side': d = np.array([(a, 0, d[2] * 1.1) / np.hypot(a, 1.1) for a, b in P])
+        if (N * d).sum(1).min() < (.10 if axis != 'side' else .22): print('flat', self.name, axis, col, poly[0].round(2), A[(N * d).sum(1).argmin()].round(2), N[(N * d).sum(1).argmin()].round(2), (N * d).sum(1).round(1)[:12]); return False
+        I, J_ = np.array([(a, b) for f in F for a, b in zip(f, (*f[1:], f[0]))]).T
+        for _ in range(10): M = N.copy(); np.add.at(M, I, N[J_]); np.add.at(M, J_, N[I]); N = M / np.linalg.norm(M, axis=1, keepdims=True)          # calm walls and floor
+        k = len(P); E = {}
+        for f in F:
+            for a, b in zip(f, (*f[1:], f[0])): E[(a, b)] = 1
+        rim = [(a, b) for a, b in E if (b, a) not in E]; Q = A - N * dp; fix = np.zeros(k, bool); fix[[a for e in rim for a in e]] = True
+        for _ in range(12): M = np.zeros_like(Q); w = np.zeros(k); np.add.at(M, I, Q[J_]); np.add.at(M, J_, Q[I]); np.add.at(w, I, 1); np.add.at(w, J_, 1); Q = np.where(fix[:, None], Q, M / np.maximum(w, 1)[:, None])          # the floor is one calm sheet, whatever crease runs above it
+        C_ = Geo(); C_.add(np.concatenate([A + N * .07, Q]), [tuple(f) for f in F] + [tuple(k + i for i in f[::-1]) for f in F] + [(b, a, k + a, k + b) for a, b in rim], 'dark')
+        self.holes.append(C_)
+        if both: self.holes.append(C_.mirror_only())
+        self.floors.append((Q, F)); self.patch(axis, Q + N * .004, F, col, self.trim, both); self.pk.append((axis, poly, dp)); return True
     def line(self, axis, path, col='ink', w=.013, off=.009, both=True, sm=0, closed=False):
-        p = curve(path, sm, closed) if sm else np.array(path, float)
-        if closed: a, b = ribbon(p, w, True); return self.on(axis, a, col, off, (b,), .1, both) if abs(area(a)) > abs(area(b)) else self.on(axis, b, col, off, (a,), .1, both)
-        return self.on(axis, ribbon(p, w), col, off, (), .07, both)
+        p = self.up(axis, curve(path, sm, closed) if sm else np.array(path, float)); dp = self.depth(axis, resample(p, .05)) if axis != 'top' else 0
+        if (dp or closed and w >= .016) and col != 'paint':                                                # bars, rims and light tubes are round
+            r = max(w * .5, .0045)
+            if dp and not closed: p = self.clip(axis, p, r)
+            q = p if closed or dp else resample(p, .09); V = [self.at(axis, a, b) for a, b in q]; X = np.array([v + n * (off * .6 - dp * (.62 if col not in ('drl', 'lamp', 'red') else .45)) for v, n in V]); U = np.array([n for v, n in V])
+            self.add(lambda g: g.tube(X, r, col, 6 if w > .013 else 4, up=U, close=closed), both=both and not closed or both and p[:, 0].min() > 0 or both and axis == 'side'); return self
+        if closed:
+            a, b = ribbon(p, w, True); a, b = (a, b) if abs(area(a)) > abs(area(b)) else (b, a); return self._on(axis, a, col, off, (b,), .1, both, True)
+        return self._on(axis, ribbon(p, w), col, off, (), .07, both, True)
     def at(self, axis, a, b):
         if axis in ('side', 'top'): return self.s.hit(*{'side': ((4, b, a), (-1, 0, 0)), 'top': ((a, 4, b), (0, -1, 0))}[axis])
         s = -1 if axis == 'front' else 1; d = np.array((a, 0, s * 1.1)); return self.s.hit((0, b, s * (self.L / 2 - 1.1)), d / np.linalg.norm(d))           # from the inside outwards, so lamps wrap round the corners
@@ -159,7 +239,10 @@ class Car:
     def basics(self, plate='rear', handles=(), mirror=None, doors=(), hood=None, trunk=None, arch=None, seats=2, exhaust=(), fuel=True, wipers=True):
         """what every car has"""
         for z in (self.za, self.zb):
-            a = self.R + self.o.get('gap', .055); t = np.linspace(-.25, math.pi + .25, 30); col, w = arch or ('paint', .03); cy = self.R + .01; q = np.stack([z + np.cos(t) * (a + .002), cy + np.sin(t) * (a + .002)], 1); q2 = np.stack([z + np.cos(t) * (a + w), cy + np.sin(t) * (a + w)], 1); self.on('side', np.concatenate([q, q2[::-1]]), col, .022 if arch else .012, (), .08)
+            a = self.R + self.o.get('gap', .055); col, w = arch or ('paint', .028); cy = self.R + .01; lo = float(pchip(self.b['bot'], z)) + .03; t0 = math.asin(np.clip((lo - cy) / a, -.9, .9)); t = np.linspace(t0, math.pi - t0, 26); up = .024 if arch else .010; G = []
+            for q in t:                                                # a rolled lip round the wheel opening
+                H = [self.at('side', z + C(q) * rr, max(cy + S(q) * rr, lo)) for rr in (a + .004, a + w * .5, a + w)]; X = [h[0][0] - (.10 if self.opened(*h) else 0) for h in H]; G.append([(X[0] - .05, cy + S(q) * (a - .004), z + C(q) * (a - .004)), (X[0] + up, cy + S(q) * (a - .004), z + C(q) * (a - .004)), (X[1] + up, cy + S(q) * (a + w * .55), z + C(q) * (a + w * .55)), (X[2] + up * .4, cy + S(q) * (a + w), z + C(q) * (a + w)), (X[2] - .012, cy + S(q) * (a + w * 1.05), z + C(q) * (a + w * 1.05))])
+            self.add(lambda g: (g.grid(np.array(G), 'white' if col == 'paint' else col), self.face(g, lambda p: (p[:, 0].mean() - .3, p[:, 1].mean(), p[:, 2].mean()))), 'paint' if col == 'paint' else 'trim', True)
             self.add(lambda g: g.rbox((self.W - self.tw * .55, self.R + .12, z + self.R * .42), (.07, .2, .1), .02, self.o.get('caliper', 'grey')), both=True)
         for p in doors: self.line('side', p, sm=5)
         if hood: self.line('top', hood, sm=5)
@@ -169,8 +252,8 @@ class Car:
         if mirror:
             z, y = mirror; w = float(self.at('side', z, y - .08)[0][0]); X = self.W + self.o.get('mx', .0)
             self.add(lambda g: (g.tube([(w - .03, y - .05, z + .02), ((w + X) / 2 + .02, y - .02, z), (X + .04, y + .04, z)], .026, 'black', 6),), both=True); self.add(lambda g: g.rbox((X + .045, y + .07, z), (.2, .13, .12), .055, 'white', 4, rot(0, -12, 0), lambda v: v * np.stack([1 - .0 * v[:, 0], 1 - 1.2 * (v[:, 0]), np.ones(len(v))], 1)), 'paint', True); self.add(lambda g: g.rbox((X + .042, y + .07, z + .056), (.165, .1, .012), .005, 'silver', 2, rot(0, -12, 0)), both=True)
-        for x, y in exhaust: p, n = self.at('rear', x, y); self.add(lambda g: (g.lathe([(.05, -.12), (.05, .03), (.04, .035), (.036, .0), (.036, -.08), (0, -.08)], 'z', (p[0], y, p[2] + .01), 16, uvs=['chrome', 'chrome', 'chrome', 'ink', 'ink']),), both=x > 0)
-        if fuel: self.line('side', [(self.zb - .05 + .075 * C(t), self.R + .42 + .06 * S(t)) for t in np.linspace(0, TAU, 14, endpoint=False)], w=.009, both=False, closed=True)
+        for x, y in exhaust: p, n = self.at('rear', x, y); self.add(lambda g: (g.lathe([(.05, -.12), (.05, .045), (.045, .052), (.037, .045), (.036, .018), (0, .018)], 'z', (p[0], y, p[2] + .012), 16, uvs=['chrome', 'chrome', 'chrome', 'ink', 'ink']),), both=x > 0)
+        if fuel: self.line('side', [(self.zb + .02 + .062 * C(t), 2 * self.R + .185 + .055 * S(t)) for t in np.linspace(0, TAU, 14, endpoint=False)], w=.009, both=False, closed=True)
         if wipers:
             zc = self.h['zc']
             for x in (-.42, .12): self.add(lambda g: g.tube([self.wind(x, .04), self.wind(x + .3, .16), self.wind(x + .52, .2)], .009, 'black', 4))
@@ -202,6 +285,13 @@ class Car:
         return N
 
 
+def edge(P, poly):
+    """distance of points to the outline"""
+    P = np.asarray(P, float); a = np.asarray(poly, float); b = np.roll(a, -1, 0); d = b - a; t = np.clip(((P[:, None] - a) * d).sum(-1) / np.maximum((d * d).sum(-1), 1e-12), 0, 1); return np.linalg.norm(P[:, None] - a - d * t[..., None], axis=-1).min(1)
+def resample(p, step):
+    out = [p[0]]
+    for a, b in zip(p, p[1:]): m = max(1, int(np.ceil(np.linalg.norm(b - a) / step))); out += [a + (b - a) * i / m for i in range(1, m + 1)]
+    return np.array(out)
 def area(p): p = np.asarray(p); return .5 * (p[:, 0] @ np.roll(p[:, 1], -1) - p[:, 1] @ np.roll(p[:, 0], -1))
 def _mo(self): g = Geo(); g.join(self, np.diag((-1., 1, 1))); return g
 Geo.mirror_only = _mo
