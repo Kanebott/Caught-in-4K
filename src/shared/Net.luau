@@ -10,6 +10,7 @@ local remotes = {
 	Notice = "RemoteEvent", -- server: kind, payload
 	Query = "RemoteFunction", -- client: page -> { title, rows }
 	Action = "RemoteEvent", -- client: action, argument
+	MapImage = "RemoteFunction", -- client asks once; server: the painted map (run-length colours)
 }
 
 local Net = {}

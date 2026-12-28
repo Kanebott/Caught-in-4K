@@ -53,6 +53,10 @@ local function keepOnlyActors()
 		for name in moment.actors do
 			actors[name] = true
 			actors[id .. "_" .. name] = true
+			local look = moment.looks and moment.looks[name]
+			if look and look.model then
+				actors[look.model] = true
+			end
 		end
 	end
 	local models = ReplicatedStorage.Assets.Models

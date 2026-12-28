@@ -65,3 +65,9 @@ Vehicle speed is not yet policed on the server, so an exploiter could drive fast
 
 ## Not built
 Engine damage and repair (there is no damage system), separate suspension and tyre tweaks beyond the Tires upgrade, custom liveries beyond the black-and-gold Press Edition, and photo images on billboards and frames (they show the title and score).
+
+## Wild moments and the map screen
+- 29 moments in `Config/WildMoments` (23 announced "wild" ones, plus quieter ones for the coast, snow and desert). Only `wild` moments are announced; up to 3 at once. Their actors are block stand-ins from `ActorModels` until models named `<MomentId>_<ActorName>` exist.
+- A moment may carry `effects = {{t, "VFX_Name", x, y, z, scale}}` and `shake = {{t, strength, seconds}}` (also inside an ending), `view` (draw distance), pitch and roll as sixth and seventh path values; an actor below y = -40 is hidden.
+- `assets/InsaneMoments.luau` (optional, same format) is merged in when it exists.
+- Map screen: zoom, drag, tap for a waypoint. Picture: `assets/MapArt.luau` `{ Tiles = { nw, ne, sw, se }, World = { x0, x1, z0, z1 }, Cards = { MomentId = { sheet, x, y, w, h } } }` if its ids are set, otherwise the server paints the city from its parts (`Services/MapRaster`), otherwise a drawn map. Painting in a published game needs "Allow Mesh & Image APIs" in Game Settings > Security.

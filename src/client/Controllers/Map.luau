@@ -6,6 +6,7 @@ feeds the banner under the counters.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
 
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Layout = require(ReplicatedStorage.Shared.Config.World)
@@ -19,18 +20,28 @@ local sound = require(script.Parent.Sound)
 
 local Map = {}
 Map.onOpen = nil :: (() -> ())?
+Map.refresh = nil :: (() -> ())?
 
 local player = Players.LocalPlayer
 local make = Kit.make
 
--- world square the map shows: whatever holds every district
-local MIN_X, MIN_Z, MAX_X, MAX_Z = math.huge, math.huge, -math.huge, -math.huge
-for _, district in Layout.Districts do
-	MIN_X, MAX_X = math.min(MIN_X, district.x - district.w / 2), math.max(MAX_X, district.x + district.w / 2)
-	MIN_Z, MAX_Z = math.min(MIN_Z, district.z - district.d / 2), math.max(MAX_Z, district.z + district.d / 2)
+-- pictures the art drew from above, once Kane has uploaded them (assets/MapArt.luau)
+local art: any = nil
+do
+	local assets = ReplicatedStorage:FindFirstChild("Assets")
+	local module = assets and assets:FindFirstChild("MapArt")
+	if module and module:IsA("ModuleScript") then
+		art = require(module)
+	end
 end
-local SPAN = math.max(MAX_X - MIN_X, MAX_Z - MIN_Z) + 100
-MIN_X, MIN_Z = (MIN_X + MAX_X - SPAN) / 2, (MIN_Z + MAX_Z - SPAN) / 2
+
+-- the world rectangle the map shows
+local bounds = (art and art.World) or (Layout.info and Layout.info.Bounds)
+local MIN_X, MAX_X, MIN_Z, MAX_Z = -1050, 1050, -900, 1200
+if bounds then
+	MIN_X, MAX_X, MIN_Z, MAX_Z = bounds.x0, bounds.x1, bounds.z0, bounds.z1
+end
+local SPAN_X, SPAN_Z = MAX_X - MIN_X, MAX_Z - MIN_Z
 local roads = Layout.info and Layout.info.Roads
 
 -- moments the radar scanner heard about before the rest of the server
@@ -100,7 +111,7 @@ local function clock(seconds: number): string
 end
 
 local function toMap(position: Vector3): UDim2
-	return UDim2.fromScale(math.clamp((position.X - MIN_X) / SPAN, 0, 1), math.clamp((position.Z - MIN_Z) / SPAN, 0, 1))
+	return UDim2.fromScale(math.clamp((position.X - MIN_X) / SPAN_X, 0, 1), math.clamp((position.Z - MIN_Z) / SPAN_Z, 0, 1))
 end
 
 local function pin(canvas: Instance, position: Vector3, icon: string, size: number): TextLabel
@@ -153,21 +164,222 @@ local function node(entry: any): Vector3
 	return Vector3.new(entry[1] or entry.x, 0, entry[2] or entry.z)
 end
 
-local function districts(canvas: Frame)
+-- with a picture underneath, districts are just their names; without one they are drawn
+local function districts(layer: Instance, drawn: boolean)
+	local leaderstats = player:FindFirstChild("leaderstats") :: any
 	for name, district in Layout.Districts do
 		local colour = Color3.fromRGB(district.color[1], district.color[2], district.color[3])
 		local rect = make("Frame", {
 			Position = toMap(Vector3.new(district.x - district.w / 2, 0, district.z - district.d / 2)),
-			Size = UDim2.fromScale(district.w / SPAN, district.d / SPAN), BackgroundColor3 = colour, ZIndex = 2,
-		}, canvas)
-		Kit.round(rect, 6)
-		Kit.outline(rect, 2)
-		local leaderstats = player:FindFirstChild("leaderstats") :: any
+			Size = UDim2.fromScale(district.w / SPAN_X, district.d / SPAN_Z), BackgroundColor3 = colour,
+			BackgroundTransparency = if drawn then 0.15 else 1, ZIndex = 2, BorderSizePixel = 0,
+		}, layer)
+		if drawn then
+			Kit.round(rect, 6)
+		end
 		local locked = district.followers > (leaderstats and leaderstats.Clout.Value or 0)
 		local title = string.gsub(name, "(%l)(%u)", "%1 %2")
-		Kit.label(rect, if locked then `🔒 {title}\n{district.followers}` else title, { TextSize = 12, ZIndex = 3 })
+		Kit.label(rect, if locked then `🔒 {title}\n{district.followers}` else title, { TextSize = 13, ZIndex = 5 })
 	end
 end
+
+local raster: any -- the server's painted picture, asked for once
+local rasterImage: any
+local rasterAsked = false
+
+local function picture(layer: Instance, z: number): ImageLabel
+	return make("ImageLabel", { Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, ZIndex = z }, layer)
+end
+
+-- the best background there is; returns false if it has to be drawn from districts and roads
+local function background(layer: Instance): boolean
+	local tiles = art and art.Tiles
+	if tiles and tiles[1] and tiles[1] ~= 0 then
+		for i, id in tiles do -- north-west, north-east, south-west, south-east
+			local tile = picture(layer, 1)
+			tile.Size = UDim2.fromScale(0.5, 0.5)
+			tile.Position = UDim2.fromScale((i - 1) % 2 * 0.5, math.floor((i - 1) / 2) * 0.5)
+			tile.Image = "rbxassetid://" .. id
+		end
+		return true
+	end
+	if rasterImage then
+		local label = picture(layer, 1);
+		(label :: any).ImageContent = (Content :: any).fromObject(rasterImage)
+		return true
+	end
+	return false
+end
+
+local function askForRaster()
+	if rasterAsked or (art and art.Tiles and art.Tiles[1] ~= 0) then
+		return
+	end
+	rasterAsked = true
+	task.spawn(function()
+		raster = Net.get("MapImage"):InvokeServer()
+		if not raster then
+			return
+		end
+		-- not every client may make images; the drawn map stays then
+		local pixels = buffer.create(raster.w * raster.h * 4)
+		local at = 0
+		for i = 0, buffer.len(raster.runs) - 5, 5 do
+			local r, g, b = buffer.readu8(raster.runs, i + 2), buffer.readu8(raster.runs, i + 3), buffer.readu8(raster.runs, i + 4)
+			for _ = 1, buffer.readu16(raster.runs, i) do
+				buffer.writeu8(pixels, at, r)
+				buffer.writeu8(pixels, at + 1, g)
+				buffer.writeu8(pixels, at + 2, b)
+				buffer.writeu8(pixels, at + 3, 255)
+				at += 4
+			end
+		end
+		local ok, image = pcall(function()
+			local AssetService = game:GetService("AssetService") :: any
+			local editable = AssetService:CreateEditableImage({ Size = Vector2.new(raster.w, raster.h) })
+			editable:WritePixelsBuffer(Vector2.zero, Vector2.new(raster.w, raster.h), pixels)
+			return editable
+		end)
+		if ok and image then
+			rasterImage = image
+			MIN_X, MAX_X, MIN_Z, MAX_Z = raster.x0, raster.x1, raster.z0, raster.z1
+			SPAN_X, SPAN_Z = MAX_X - MIN_X, MAX_Z - MIN_Z
+			if Map.refresh then
+				Map.refresh()
+			end
+		end
+	end)
+end
+
+-- a moment's picture card from the art's sheets, or a large symbol
+local function thumbnail(parent: Instance, momentId: string, live: boolean)
+	local cell = art and art.Cards and art.Cards[momentId]
+	local box = make("Frame", { Size = UDim2.fromOffset(66, 66), Position = UDim2.fromOffset(6, 6), BackgroundColor3 = Kit.Dark }, parent)
+	Kit.round(box, 10)
+	if cell and cell.sheet ~= 0 then
+		local image = make("ImageLabel", {
+			Size = UDim2.fromScale(1, 1), BackgroundTransparency = 1, Image = "rbxassetid://" .. cell.sheet,
+			ImageRectOffset = Vector2.new(cell.x, cell.y), ImageRectSize = Vector2.new(cell.w, cell.h),
+		}, box)
+		Kit.round(image, 10)
+	else
+		Kit.label(box, if live then "🔴" else "🎬", { TextSize = 34 })
+	end
+end
+
+local ZOOM_MIN, ZOOM_MAX = 1, 8
+local zoom, centre = 2.4, nil :: Vector2? -- centre is in map scale, 0..1
+local gestures: { RBXScriptConnection } = {}
+
+-- the zoomable, draggable window onto the map; returns (viewport, layer)
+local function viewport(body: Instance): (TextButton, Frame)
+	local view = make("TextButton", {
+		Size = UDim2.fromOffset(412, 356), Position = UDim2.fromOffset(2, 1), BackgroundColor3 = Color3.fromRGB(22, 52, 60),
+		ClipsDescendants = true, Text = "", AutoButtonColor = false,
+	}, body)
+	Kit.round(view, 10)
+	Kit.outline(view, 2, Kit.Edge)
+	local layer = make("Frame", { BackgroundTransparency = 1, AnchorPoint = Vector2.zero }, view)
+
+	local function place()
+		-- at zoom 1 the whole world fits the window
+		local fit = math.min(412 / SPAN_X, 356 / SPAN_Z)
+		local width, height = SPAN_X * fit * zoom, SPAN_Z * fit * zoom
+		local at = centre :: Vector2
+		local halfX, halfY = math.min(206 / width, 0.5), math.min(178 / height, 0.5)
+		at = Vector2.new(math.clamp(at.X, halfX, 1 - halfX), math.clamp(at.Y, halfY, 1 - halfY))
+		centre = at
+		layer.Size = UDim2.fromOffset(width, height)
+		layer.Position = UDim2.fromOffset(206 - at.X * width, 178 - at.Y * height)
+	end
+	local here = rootPosition()
+	if not centre then
+		local start = here and toMap(here)
+		centre = if start then Vector2.new(start.X.Scale, start.Y.Scale) else Vector2.new(0.5, 0.5)
+	end
+	place()
+
+	local function scaleBy(factor: number)
+		zoom = math.clamp(zoom * factor, ZOOM_MIN, ZOOM_MAX)
+		place()
+	end
+	-- press, drag to pan; a press that does not move sets a waypoint
+	local from: Vector2?, last: Vector2?, dragged = nil, nil, false
+	view.InputBegan:Connect(function(input)
+		if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+			from = Vector2.new(input.Position.X, input.Position.Y)
+			last, dragged = from, false
+		end
+	end)
+	table.insert(gestures, UserInputService.InputChanged:Connect(function(input)
+		if not view.Parent or not Window.isOpen() then
+			return
+		end
+		local position = Vector2.new(input.Position.X, input.Position.Y)
+		if input.UserInputType == Enum.UserInputType.MouseWheel then
+			local inside = position - view.AbsolutePosition
+			if inside.X >= 0 and inside.Y >= 0 and inside.X <= view.AbsoluteSize.X and inside.Y <= view.AbsoluteSize.Y then
+				scaleBy(if input.Position.Z > 0 then 1.25 else 0.8)
+			end
+		elseif from and last and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+			dragged = dragged or (position - from).Magnitude > 8
+			if dragged then
+				local delta = (position - last) * (412 / view.AbsoluteSize.X)
+				centre = (centre :: Vector2) - Vector2.new(delta.X / layer.Size.X.Offset, delta.Y / layer.Size.Y.Offset)
+				place()
+			end
+			last = position
+		end
+	end))
+	table.insert(gestures, UserInputService.InputEnded:Connect(function(input)
+		if input.UserInputType ~= Enum.UserInputType.MouseButton1 and input.UserInputType ~= Enum.UserInputType.Touch then
+			return
+		end
+		if from and not dragged and view.Parent then
+			local x = (input.Position.X - layer.AbsolutePosition.X) / layer.AbsoluteSize.X
+			local z = (input.Position.Y - layer.AbsolutePosition.Y) / layer.AbsoluteSize.Y
+			if x >= 0 and x <= 1 and z >= 0 and z <= 1 then
+				State.target = Vector3.new(MIN_X + x * SPAN_X, 0, MIN_Z + z * SPAN_Z)
+				sound("Click")
+				Hud.toast("Waypoint set. Follow the beam.")
+			end
+		end
+		from = nil
+	end))
+	local pinched = 1
+	table.insert(gestures, UserInputService.TouchPinch:Connect(function(_, scale, _, state)
+		if state == Enum.UserInputState.Begin then
+			pinched = 1
+		end
+		if view.Parent then
+			from = nil
+			scaleBy(scale / pinched)
+			pinched = scale
+		end
+	end))
+
+	for i, button in {
+		{ "+", function() scaleBy(1.5) end },
+		{ "−", function() scaleBy(1 / 1.5) end },
+		{ "◎", function()
+			local at = rootPosition()
+			if at then
+				local spot = toMap(at)
+				centre = Vector2.new(spot.X.Scale, spot.Y.Scale)
+				place()
+			end
+		end },
+	} :: { any } do
+		local _, root = Kit.button(view, {
+			text = button[1], color = "navy", textSize = 22, size = UDim2.fromOffset(38, 36),
+			position = UDim2.new(1, -44, 0, 8 + (i - 1) * 42), onClick = button[2],
+		})
+		root.ZIndex = 10
+	end
+	return view, layer
+end
+
+local mapView: TextButton?
 
 function Map.open()
 	if Map.onOpen then
@@ -176,34 +388,40 @@ function Map.open()
 	Window.open("City Map", "🗺️", "purple")
 	local body = Window.clear()
 
-	local canvas = make("TextButton", {
-		Size = UDim2.fromOffset(356, 356), Position = UDim2.fromOffset(2, 1), BackgroundColor3 = Color3.fromRGB(22, 52, 60),
-		ClipsDescendants = true, Text = "", AutoButtonColor = false,
-	}, body)
-	canvas.Activated:Connect(function(input)
-		if not input then
-			return
+	for _, gesture in gestures do
+		gesture:Disconnect()
+	end
+	table.clear(gestures)
+	askForRaster()
+	Map.refresh = function()
+		if Window.isOpen() and mapView and mapView.Parent then
+			Map.open()
 		end
-		local x = (input.Position.X - canvas.AbsolutePosition.X) / canvas.AbsoluteSize.X
-		local z = (input.Position.Y - canvas.AbsolutePosition.Y) / canvas.AbsoluteSize.Y
-		State.target = Vector3.new(MIN_X + x * SPAN, 0, MIN_Z + z * SPAN)
-		sound("Click")
-		Hud.toast("Waypoint set. Follow the beam.")
-	end)
-	Kit.round(canvas, 10)
-	Kit.outline(canvas, 4)
-	districts(canvas)
-	for _, link in roads and roads.links or {} do
-		segment(canvas, node(roads.nodes[link[1]]), node(roads.nodes[link[2]]), 3, Color3.fromRGB(200, 210, 225), 3)
+	end
+	local view, canvas = viewport(body)
+	mapView = view
+	local drawn = not background(canvas)
+	districts(canvas, drawn)
+	if drawn then
+		-- the sea south of the harbour, then the streets with their centre lines
+		make("Frame", {
+			Position = toMap(Vector3.new(MIN_X, 0, 1010)), Size = UDim2.fromScale(1, 1), BorderSizePixel = 0,
+			BackgroundColor3 = Color3.fromRGB(46, 120, 170), ZIndex = 1,
+		}, canvas)
+		for _, link in roads and roads.links or {} do
+			local a, b = node(roads.nodes[link[1]]), node(roads.nodes[link[2]])
+			segment(canvas, a, b, 7, Color3.fromRGB(70, 74, 88), 3)
+			segment(canvas, a, b, 1, Color3.fromRGB(250, 215, 90), 4)
+		end
 	end
 	for _, spot in Map.places() do
-		pin(canvas, spot.at, spot.icon, 20)
+		pin(canvas, spot.at, spot.icon, 22).ZIndex = 6
 	end
 	local routeLines: { Frame } = {}
 	local routeAt = 0
 
 	local listFrame = make("ScrollingFrame", {
-		Position = UDim2.fromOffset(368, 0), Size = UDim2.new(1, -368, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
+		Position = UDim2.fromOffset(422, 0), Size = UDim2.new(1, -422, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
 		ScrollBarThickness = 6, CanvasSize = UDim2.new(), AutomaticCanvasSize = Enum.AutomaticSize.Y,
 	}, body)
 	make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, listFrame)
@@ -226,14 +444,15 @@ function Map.open()
 		for order, occasion in occasions do
 			local moment = Moments[occasion.momentId]
 			local colors = Kit.Buttons[if occasion.live then "red" elseif moment.rarity == "Legendary" then "gold" else "blue"]
-			local frame = make("Frame", { Size = UDim2.new(1, 0, 0, 116), LayoutOrder = order, BackgroundColor3 = Color3.new(1, 1, 1) }, listFrame)
+			local frame = make("Frame", { Size = UDim2.new(1, 0, 0, 120), LayoutOrder = order, BackgroundColor3 = Color3.new(1, 1, 1) }, listFrame)
 			Kit.round(frame, 12)
 			Kit.outline(frame, 3.5)
 			Kit.gradient(frame, colors[1], colors[2])
-			Kit.label(frame, "⭐ " .. moment.title, { Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 4), TextSize = 18 })
-			local info = Kit.label(frame, "", { Size = UDim2.new(1, -8, 0, 38), Position = UDim2.fromOffset(4, 30), TextSize = 16 })
+			thumbnail(frame, occasion.momentId, occasion.live)
+			Kit.label(frame, moment.title, { Size = UDim2.new(1, -80, 0, 36), Position = UDim2.fromOffset(76, 4), TextSize = 14 })
+			local info = Kit.label(frame, "", { Size = UDim2.new(1, -80, 0, 34), Position = UDim2.fromOffset(76, 40), TextSize = 12 })
 			Kit.button(frame, {
-				text = "Show me", color = "green", size = UDim2.new(1, -16, 0, 40), position = UDim2.fromOffset(8, 70),
+				text = "Show me", color = "green", size = UDim2.new(1, -16, 0, 40), position = UDim2.fromOffset(8, 76),
 				onClick = function()
 					guide(occasion)
 				end,
@@ -269,9 +488,8 @@ function Map.open()
 		end
 		for _, occasion in occasions do
 			local card = cards[occasion.momentId]
-			local moment = Moments[occasion.momentId]
 			local status = if occasion.live then "LIVE NOW" else "starts in " .. clock(occasion.seconds)
-			card.info.Text = `{status}\n{moment.district} · {occasion.distance} studs`
+			card.info.Text = `{status}\n{occasion.distance} studs`
 			card.timer.Text = if occasion.live then "LIVE" else clock(occasion.seconds)
 		end
 		local here = rootPosition()
