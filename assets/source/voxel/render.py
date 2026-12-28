@@ -16,10 +16,14 @@ def srgb(h): return tuple(int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)) + (1,)  
 
 
 def material(kind, tile, tr=0):
-    n = 'C4K_%s_%g_%g' % (kind, tile, tr); m = bpy.data.materials.get(n)
+    n = 'C4K_%s_%g_%g' % (kind, tile if kind in 'PSNG' else 0, tr); m = bpy.data.materials.get(n)
     if m: return m
     m = bpy.data.materials.new(n); m.use_nodes = True; nt = m.node_tree; P = nt.nodes['Principled BSDF']; P.inputs['Roughness'].default_value = .5 if kind == 'P' else .3
     vc = nt.nodes.new('ShaderNodeVertexColor'); vc.layer_name = 'Col'; out = vc.outputs['Color']
+    if kind.startswith('T:'):                                     # picture over the part colour, like SurfaceAppearance in overlay mode
+        tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(HERE, '..', 'mesh', 'out', 'tex', kind[2:] + '.png'), check_existing=True); tx.interpolation = 'Closest' if kind == 'T:Palette' else 'Linear'
+        mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; nt.links.new(tx.outputs['Alpha'], mx.inputs['Factor']); nt.links.new(out, mx.inputs[6]); nt.links.new(tx.outputs['Color'], mx.inputs[7]); out = mx.outputs[2]; P.inputs['Roughness'].default_value = .55
+    if kind == 'C': P.inputs['Coat Weight'].default_value = .8; P.inputs['Coat Roughness'].default_value = .05
     if kind == 'P':
         tx = nt.nodes.new('ShaderNodeTexImage'); tx.image = bpy.data.images.load(os.path.join(HERE, '..', 'textures', 'stud_diffuse.png'), check_existing=True)
         mx = nt.nodes.new('ShaderNodeMix'); mx.data_type = 'RGBA'; mx.blend_type = 'MULTIPLY'; mx.inputs['Factor'].default_value = 1
@@ -30,6 +34,7 @@ def material(kind, tile, tr=0):
     return m
 
 
+BV = [(.5 * math.sin(a) * math.cos(b), .5 * math.cos(a), .5 * math.sin(a) * math.sin(b)) for a in [math.pi * i / 8 for i in range(9)] for b in [math.tau * j / 14 for j in range(14)]]; BF = [(i * 14 + j, i * 14 + (j + 1) % 14, (i + 1) * 14 + (j + 1) % 14, (i + 1) * 14 + j) for i in range(8) for j in range(14)]
 GLYPH = {}
 def words(bm, p, cl, uv, mats):
     """sign lettering as real letter meshes"""
@@ -50,23 +55,39 @@ def words(bm, p, cl, uv, mats):
         for l in fc.loops: l[cl] = col
 
 
+BIG = {}
+def big():
+    if not BIG:
+        import pickle
+        for w in ('people', 'cars'): BIG.update(pickle.load(open(os.path.join(HERE, '..', 'mesh', 'out', w + '.pkl'), 'rb'))['mesh'])
+    return BIG
 CACHE = {}
 def mesh(rec, key=None):
     key = key or rec['name']
     if key in CACHE: return CACHE[key]
-    bm = bmesh.new(); cl = bm.loops.layers.color.new('Col'); uv = bm.loops.layers.uv.new('UVMap'); mats = []; tile = 8. if rec['stud'] == 'big' else 4.
+    bm = bmesh.new(); cl = bm.loops.layers.color.new('Col'); uv = bm.loops.layers.uv.new('UVMap'); mats = []; NR = []; tile = 8. if rec['stud'] == 'big' else 4.
     seg = 16; CV = [(sx, .5 * math.cos(math.tau * i / seg), .5 * math.sin(math.tau * i / seg)) for sx in (-.5, .5) for i in range(seg)]
     CF = [(i, (i + 1) % seg, seg + (i + 1) % seg, seg + i) for i in range(seg)] + [tuple(reversed(range(seg))), tuple(range(seg, 2 * seg))]
-    for p in rec['parts']:
+    for p in sorted(rec['parts'], key=lambda p: 'mesh' in p):
         if 'text' in p: words(bm, p, cl, uv, mats); continue
+        if 'mesh' in p:
+            q = big()[p['mesh']]; g = np.array(p['s']) / np.maximum(q['s'], 1e-6); T = np.array(B) @ np.array(p['R']); X = (q['pos'] * g) @ T.T + np.array(B) @ np.array(p['c']); Q = q['nrm'] / np.maximum(g, 1e-6) @ T.T; Q /= np.maximum(np.linalg.norm(Q, axis=1, keepdims=True), 1e-9)
+            k = ('T:' + p['tex'] if p.get('tex') else 'C' if p.get('shine') else p['mat'], p['tr']); col = srgb(p['col']); vs = [bm.verts.new(v) for v in X.tolist()]
+            if k not in mats: mats.append(k)
+            m = mats.index(k)
+            for t in q['idx'].tolist():
+                fc = bm.faces.new([vs[i] for i in t]); fc.material_index = m; fc.smooth = True
+                for l, i in zip(fc.loops, t): l[cl] = col; l[uv].uv = q['uv'][i]; NR.append(Q[i])
+            continue
         R = B @ Matrix(p['R']); c = B @ Vector(p['c']); s = p['s']; V, F = (CV, CF) if p['shape'] == 'cyl' else (CUBE, FACES)
-        vs = [bm.verts.new(R @ Vector([v[i] * s[i] for i in range(3)]) + c) for v in V]; k = (p['mat'], p['tr']); col = srgb(p['col'])
+        vs = [bm.verts.new(R @ Vector([v[i] * s[i] for i in range(3)]) + c) for v in (V if p['shape'] != 'ball' else BV)]; F = BF if p['shape'] == 'ball' else F; V = BV if p['shape'] == 'ball' else V; k = (p['mat'], p['tr']); col = srgb(p['col'])
         if k not in mats: mats.append(k)
         for f in F:
             fc = bm.faces.new([vs[i] for i in f]); fc.material_index = mats.index(k)
             pts = [V[i] for i in f]; ax = min(range(3), key=lambda a: max(q[a] for q in pts) - min(q[a] for q in pts)); a, b = [i for i in range(3) if i != ax]
             for l, q in zip(fc.loops, pts): l[cl] = col; l[uv].uv = (q[a] * s[a] / tile + (.5 / tile) * (round(s[a]) % 2), q[b] * s[b] / tile + (.5 / tile) * (round(s[b]) % 2))
     me = bpy.data.meshes.new(key); bm.to_mesh(me); bm.free()
+    if NR: N = np.zeros((len(me.loops), 3), 'f4'); me.corner_normals.foreach_get('vector', N.ravel()); N[len(N) - len(NR):] = NR; me.normals_split_custom_set(N.tolist())
     for k in mats: me.materials.append(material(k[0], tile, k[1]))
     CACHE[key] = me; return me
 
