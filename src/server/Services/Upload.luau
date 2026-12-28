@@ -22,6 +22,7 @@ local Rivals = require(script.Parent.Rivals)
 local RateLimit = require(script.Parent.RateLimit)
 local Inventory = require(script.Parent.Inventory)
 local Homes = require(script.Parent.Homes)
+local Collection = require(script.Parent.Collection)
 
 local Upload = {}
 
@@ -154,8 +155,13 @@ local function finish(player: Player, clipId: number, caption: string, where: st
 	clip.quality = EconomyMath.quality(where)
 
 	local friends = Stats.friendBonus(player, Config.Social.FriendCashBonus, Config.Social.MaxFriendBonus)
-	local cash = math.floor(payout * Config.Score.CashPerClick * (1 + friends))
-	local followers = math.floor(payout * Config.Score.FollowersPerClick)
+	-- pets, rebirths, the index and passes
+	local boost = Collection.clickMultiplier(player)
+	if boost > 1.001 then
+		table.insert(parts, { label = "Pets & rebirth", multiplier = boost })
+	end
+	local cash = math.floor(payout * Config.Score.CashPerClick * (1 + friends) * boost)
+	local followers = math.floor(payout * Config.Score.FollowersPerClick * (if player:GetAttribute("Pass_DoubleClout") then 2 else 1))
 	local likes = math.floor(payout * Config.Score.LikesPerClick)
 	Stats.add(player, "likes", likes, "upload")
 	Stats.add(player, "cash", cash, "upload")
@@ -202,6 +208,9 @@ local function onUpload(player: Player, clipId: any, caption: any)
 	local seconds = EconomyMath.uploadSeconds(byId(Career.Uplinks, data.uplink).seconds, where, waiting)
 	if where == "home" and Homes.hasDish(player) then
 		seconds *= Career.DishSpeed
+	end
+	if player:GetAttribute("Pass_FastUpload") then
+		seconds *= 0.5
 	end
 	seconds = if instant then 0 else seconds
 

@@ -14,6 +14,8 @@ UploadPanel.start()
 Guide.start()
 require(Controllers.NpcRenderer).start()
 require(Controllers.Menu).start()
+require(Controllers.PetRenderer).start()
+require(Controllers.PetData).start() -- after its listeners
 require(Controllers.VehicleController).start()
 require(Controllers.Ambience).start()
 require(Controllers.CityLife).start()

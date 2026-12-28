@@ -16,18 +16,22 @@ local Shop = {}
 local gifts: { [Player]: Player } = {}
 
 local function productByKey(key: any)
-	for _, product in Store.Products do
-		if product.key == key and product.id ~= 0 then
-			return product
+	for _, list in { Store.Products, Store.Vouchers } do
+		for _, product in list do
+			if product.key == key and product.id ~= 0 then
+				return product
+			end
 		end
 	end
 	return nil
 end
 
 local function productById(id: number)
-	for _, product in Store.Products do
-		if product.id == id then
-			return product
+	for _, list in { Store.Products, Store.Vouchers } do
+		for _, product in list do
+			if product.id == id then
+				return product
+			end
 		end
 	end
 	return nil
@@ -47,7 +51,7 @@ local function processReceipt(info): Enum.ProductPurchaseDecision
 		local target = friendData or data -- the friend left: the buyer keeps it
 		for _, id in product.items do
 			-- anything bought with Robux is bound to whoever receives it
-			Inventory.grant(target, id, product.title, { bound = true })
+			Inventory.grant(target, id, product.title, { bound = not product.tradable })
 		end
 		if friendData then
 			if not Data.save(friend) then
@@ -108,6 +112,54 @@ end
 function Shop.start()
 	MarketplaceService.ProcessReceipt = processReceipt
 	Pages.page("shop", page)
+	Pages.page("passes", function(player: Player)
+		local data = Data.get(player)
+		local rows = {}
+		for _, pass in Store.Passes do
+			local owned = player:GetAttribute("Pass_" .. pass.key)
+			table.insert(rows, {
+				text = pass.title, buttons = { {
+					label = if owned then "Owned" elseif pass.id == 0 then "Soon" else "Buy",
+					color = if owned or pass.id == 0 then "grey" else "green",
+					action = if owned then nil else "pass", arg = pass.key,
+				} },
+			})
+		end
+		for _, voucher in Store.Vouchers do
+			local held = 0
+			local first
+			for uid, item in data and data.items or {} do
+				if item.id == voucher.key then
+					held += 1
+					first = first or uid
+				end
+			end
+			local buttons = { {
+				label = if voucher.id == 0 then "Soon" else "Buy", color = if voucher.id == 0 then "grey" else "gold",
+				action = "robux", arg = voucher.key,
+			} }
+			if held > 0 then
+				table.insert(buttons, { label = "Redeem", color = "green", action = "redeem", arg = first })
+			end
+			table.insert(rows, { text = voucher.title, sub = if held > 0 then `You hold {held}. Trade it or redeem it.` else "Tradable until redeemed", buttons = buttons })
+		end
+		return "Gamepasses", rows
+	end)
+	Pages.action("redeem", function(player, uid)
+		local data = Data.get(player)
+		local item = data and type(uid) == "string" and data.items[uid]
+		local key = item and string.match(item.id, "^Voucher_(%a+)$")
+		if not data or not key then
+			return nil
+		end
+		if player:GetAttribute("Pass_" .. key) then
+			return "You already have that perk. Trade the voucher instead."
+		end
+		data.items[uid] = nil
+		data.passes[key] = true
+		player:SetAttribute("Pass_" .. key, true)
+		return "🎟️ Perk unlocked for good!", "passes"
+	end)
 	Pages.action("robux", function(player, key)
 		local product = productByKey(key)
 		gifts[player] = nil
@@ -142,7 +194,10 @@ function Shop.start()
 			checkPasses(player)
 		end
 	end)
-	Data.loaded:Connect(function(player)
+	Data.loaded:Connect(function(player, data)
+		for key in data.passes do
+			player:SetAttribute("Pass_" .. key, true)
+		end
 		checkPasses(player)
 	end)
 end

@@ -8,9 +8,9 @@ World.Districts = {
 	Harbor = { x = 0, z = 650, w = 700, d = 400, followers = 0, universe = "Street", color = { 150, 160, 170 } },
 	MarketDock = { x = 500, z = 600, w = 250, d = 250, followers = 0, universe = "Street", color = { 160, 120, 90 } },
 	-- the country outside the city (CityInfo has the last word on where these lie)
-	SunsetDesert = { x = 1820, z = 0, w = 936, d = 1690, followers = 9800, universe = "Street", color = { 235, 180, 100 } },
-	SnowPeaks = { x = -1820, z = 0, w = 936, d = 1690, followers = 3600, universe = "Street", color = { 225, 240, 250 } },
-	Coast = { x = -1404, z = 949, w = 780, d = 117, followers = 1200, universe = "Street", color = { 120, 200, 220 } },
+	SunsetDesert = { x = 1820, z = 0, w = 936, d = 1690, followers = 9800, rebirths = 1, universe = "Street", color = { 235, 180, 100 } },
+	SnowPeaks = { x = -1820, z = 0, w = 936, d = 1690, followers = 3600, rebirths = 2, universe = "Street", color = { 225, 240, 250 } },
+	Coast = { x = -1404, z = 949, w = 780, d = 117, followers = 1200, rebirths = 1, universe = "Street", color = { 120, 200, 220 } },
 	Homes = { x = -600, z = 600, w = 350, d = 350, followers = 0, universe = "Street", color = { 140, 180, 120 } },
 	CapeCity = { x = 650, z = 0, w = 500, d = 500, followers = 250, universe = "CapeCity", color = { 120, 140, 200 } },
 	ToonTown = { x = -650, z = 0, w = 500, d = 500, followers = 250, universe = "ToonTown", color = { 250, 200, 110 } },

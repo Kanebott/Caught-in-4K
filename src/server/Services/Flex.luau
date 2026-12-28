@@ -59,7 +59,8 @@ local function gate(player: Player, root: BasePart)
 	local p = root.Position
 	for name, district in Layout.Districts do
 		local dx, dz = p.X - district.x, p.Z - district.z
-		if data.followers < district.followers and math.abs(dx) < district.w / 2 and math.abs(dz) < district.d / 2 then
+		local rebirthOpens = district.rebirths ~= nil and data.rebirths >= district.rebirths
+		if not rebirthOpens and data.followers < district.followers and math.abs(dx) < district.w / 2 and math.abs(dz) < district.d / 2 then
 			-- back to the side of the district that faces the town square
 			local centre = Vector3.new(district.x, 0, district.z)
 			local edge = centre - centre.Unit * (math.max(district.w, district.d) * 0.75)

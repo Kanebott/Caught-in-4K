@@ -46,6 +46,9 @@ function Stats.add(player: Player, currency: string, amount: number, reason: str
 		return false
 	end
 	data[currency] += amount
+	if currency == "cash" and amount > 0 then
+		data.earned += amount
+	end
 	Stats.refresh(player)
 	if currency == "cash" and amount ~= 0 then
 		pcall(function()

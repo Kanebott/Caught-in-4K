@@ -1,28 +1,32 @@
 --[[
-The UI kit: dark camera-glass panels, thin bright edges, soft gradients and
-rounded tactile buttons. Code only; the one image is the light rays.
+The UI kit: the bright simulator look. White sheets and buttons, thick black outlines,
+white text with a black edge and saturated colours. Images come from Assets.UiIcons
+when the art has delivered them; emoji stand in until then.
 ]]
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local TweenService = game:GetService("TweenService")
 
 local Kit = {}
 
 Kit.RAYS = "rbxassetid://101267161684975"
-Kit.INK = Color3.fromRGB(8, 9, 14)
-Kit.Edge = Color3.fromRGB(150, 170, 205)
-Kit.Gold = Color3.fromRGB(255, 214, 90)
-Kit.Green = Color3.fromRGB(120, 255, 60)
-Kit.Dim = Color3.fromRGB(214, 222, 236)
-Kit.Dark = Color3.fromRGB(16, 18, 26)
+Kit.INK = Color3.fromRGB(14, 12, 20)
+Kit.Edge = Color3.fromRGB(14, 12, 20)
+Kit.Gold = Color3.fromRGB(255, 214, 40)
+Kit.Green = Color3.fromRGB(110, 245, 40)
+Kit.Dim = Color3.fromRGB(240, 242, 250)
+Kit.Dark = Color3.fromRGB(70, 60, 110)
+Kit.Magenta = Color3.fromRGB(240, 45, 160)
 
 -- top, bottom, lip
 local function tone(r: number, g: number, b: number): { Color3 }
 	local base = Color3.fromRGB(r, g, b)
-	return { base:Lerp(Color3.new(1, 1, 1), 0.16), base:Lerp(Color3.new(), 0.22), base:Lerp(Color3.new(), 0.6) }
+	return { base:Lerp(Color3.new(1, 1, 1), 0.12), base:Lerp(Color3.new(), 0.1), base:Lerp(Color3.new(), 0.45) }
 end
 Kit.Buttons = {
-	navy = tone(48, 54, 76), gold = tone(230, 170, 30), orange = tone(235, 115, 35), green = tone(35, 180, 100),
-	red = tone(225, 50, 75), pink = tone(215, 55, 140), blue = tone(40, 130, 235), purple = tone(130, 80, 225),
-	teal = tone(20, 165, 170), grey = tone(105, 112, 132),
+	navy = tone(88, 96, 150), gold = tone(255, 195, 20), orange = tone(255, 130, 30), green = tone(70, 215, 45),
+	red = tone(240, 40, 60), pink = tone(245, 50, 160), blue = tone(30, 150, 255), purple = tone(150, 70, 240),
+	teal = tone(0, 200, 205), grey = tone(150, 155, 172),
+	white = { Color3.new(1, 1, 1), Color3.fromRGB(234, 236, 244), Color3.fromRGB(170, 174, 190) },
 }
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
@@ -70,7 +74,7 @@ function Kit.label(parent: Instance, text: string, props: { [string]: any }?): T
 	local label = make("TextLabel", {
 		BackgroundTransparency = 1,
 		Size = UDim2.fromScale(1, 1),
-		Font = Enum.Font.GothamBold,
+		Font = Enum.Font.FredokaOne,
 		Text = text,
 		TextColor3 = Color3.new(1, 1, 1),
 		TextSize = 18,
@@ -80,24 +84,65 @@ function Kit.label(parent: Instance, text: string, props: { [string]: any }?): T
 		(label :: any)[key] = value
 	end
 	make("UIStroke", {
-		Thickness = if label.TextSize >= 26 then 1.6 else 1, Color = Kit.INK, Transparency = 0.35,
+		Thickness = if label.TextSize >= 26 then 3 elseif label.TextSize >= 17 then 2.2 else 1.6, Color = Kit.INK,
 		ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, LineJoinMode = Enum.LineJoinMode.Bevel,
 	}, label)
 	return label
 end
 
--- a dark HUD plate; returns (body, root). Position/size the root, put content in the body.
+local icons: any
+local function iconId(key: string): any
+	if icons == nil then
+		local assets = ReplicatedStorage:FindFirstChild("Assets")
+		local module = assets and assets:FindFirstChild("UiIcons")
+		icons = false
+		if module then
+			local ok, result = pcall(require, module)
+			icons = if ok then result else false
+		end
+	end
+	local id = icons and icons[key]
+	if type(id) == "number" then
+		return if id > 0 then "rbxassetid://" .. id else nil
+	end
+	return if type(id) == "string" and id ~= "" then id else nil
+end
+
+-- the art's picture for `key`, or the emoji until it exists
+function Kit.icon(parent: Instance, key: string, emoji: string, props: { [string]: any }?): GuiObject
+	local image = iconId(key)
+	local object = if image
+		then make("ImageLabel", { BackgroundTransparency = 1, Image = image, ScaleType = Enum.ScaleType.Fit }, parent)
+		else make("TextLabel", { BackgroundTransparency = 1, Text = emoji, TextScaled = true }, parent)
+	for name, value in props or {} do
+		(object :: any)[name] = value
+	end
+	return object
+end
+
+-- a white sheet with a thick outline; the art's stud pattern shows faintly if it exists
+function Kit.sheet(parent: Instance, radius: number)
+	local image = iconId("Studs")
+	if image then
+		local studs = make("ImageLabel", {
+			Name = "Studs", BackgroundTransparency = 1, Image = image, Size = UDim2.fromScale(1, 1), ImageTransparency = 0.85,
+			ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(48, 48), ZIndex = 0,
+		}, parent)
+		Kit.round(studs, radius)
+	end
+end
+
+-- a white HUD plate; returns (body, root). Position/size the root, put content in the body.
 function Kit.panel(parent: Instance, props: { [string]: any }): (Frame, Frame)
 	local root = make("Frame", { BackgroundTransparency = 1 }, nil)
 	for key, value in props do
 		root[key] = value
 	end
 	local back = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1) }, root)
-	back.BackgroundTransparency = 0.18
-	Kit.round(back, 16)
-	Kit.outline(back, 1.5, Kit.Edge).Transparency = 0.55
-	Kit.gradient(back, Color3.fromRGB(38, 44, 64), Color3.fromRGB(12, 14, 22))
-	Kit.sheen(back, 16)
+	Kit.round(back, 14)
+	Kit.outline(back, 3)
+	Kit.gradient(back, Color3.new(1, 1, 1), Color3.fromRGB(226, 228, 240))
+	Kit.sheet(back, 14)
 	local body = make("Frame", {
 		Size = UDim2.new(1, -20, 1, -12), Position = UDim2.fromOffset(10, 6), BackgroundTransparency = 1,
 	}, root)
@@ -121,12 +166,12 @@ function Kit.button(parent: Instance, props: ButtonProps): (TextButton, Frame, T
 	local scale = make("UIScale", {}, root)
 	local lip = make("Frame", { Name = "Lip", Size = UDim2.fromScale(1, 1), BackgroundColor3 = colors[3] }, root)
 	Kit.round(lip, 10)
-	Kit.outline(lip, 1.5)
+	Kit.outline(lip, 3)
 	local face = make("TextButton", {
 		Name = "Face", Size = UDim2.new(1, 0, 1, -3), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = false,
 	}, root)
 	Kit.round(face, 10)
-	Kit.outline(face, 1.5, colors[1]:Lerp(Color3.new(1, 1, 1), 0.3))
+	Kit.outline(face, 2.5)
 	Kit.gradient(face, colors[1], colors[2])
 	local text = Kit.label(face, props.text, { TextSize = props.textSize or 20, ZIndex = 2 })
 	local function tween(object: Instance, goal: { [string]: any })

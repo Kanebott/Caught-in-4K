@@ -784,6 +784,21 @@ local function startProperties()
 end
 
 function Homes.start()
+	-- the Ad Manager pass collects for you
+	task.spawn(function()
+		while task.wait(60) do
+			for _, player in Players:GetPlayers() do
+				local data = player:GetAttribute("Pass_AutoAds") and Data.get(player)
+				if data then
+					local due = EconomyMath.adRevenue(data.frames, frameSlots(data), data.adSince, os.time())
+					if due > 0 then
+						data.adSince = os.time()
+						Stats.add(player, "cash", due, "ad_revenue")
+					end
+				end
+			end
+		end
+	end)
 	startProperties()
 	Pages.page("home", homePage)
 	Pages.page("furniture", furniturePage)

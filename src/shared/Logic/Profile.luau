@@ -14,6 +14,14 @@ function Profile.new(now: number)
 		properties = {}, -- id -> true
 		frames = {}, -- framed photos: { at, title, clicks, rarity }
 		adSince = now, -- Ad Revenue counted from here
+		equipped = {}, -- uids of the pets that follow (pets are items: { pet, variant, level })
+		discovered = {}, -- "petId:variant" -> true
+		zones = {}, -- districts ever visited
+		indexClaimed = {}, -- index milestone number -> true
+		passes = {}, -- perks redeemed from vouchers
+		rebirths = 0,
+		earned = 0, -- Clicks earned over all time (leaderboard)
+		playSeconds = 0,
 		totals = { frontPage = 0, home = 0, wifi = 0, posts = 0 },
 		owned = { Phone = true, Stock = true, Skateboard = true },
 		items = {}, -- uid -> { id, title, serial?, at, holdUntil, history = {} }

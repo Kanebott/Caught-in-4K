@@ -10,6 +10,8 @@ local remotes = {
 	Notice = "RemoteEvent", -- server: kind, payload
 	Query = "RemoteFunction", -- client: page -> { title, rows }
 	Action = "RemoteEvent", -- client: action, argument
+	Collection = "RemoteEvent", -- server: pets, index and rebirth of this player
+	Trade = "RemoteEvent", -- server: the open trade, or nil when it is over
 	MapImage = "RemoteFunction", -- client asks once; server: the painted map (run-length colours)
 }
 

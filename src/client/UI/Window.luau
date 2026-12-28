@@ -1,10 +1,10 @@
 --[[
-The one big window every menu uses: tinted full-screen backdrop with turning
-rays, a glass header with a tilted icon hanging over
-the corner and a red X, and tabs stacked down the outside of the right edge.
+The one big window every menu uses: white sheet, magenta title bar with sparkles, a big
+red X tilted over the top-right corner and tabs down the outside of the right edge.
+The game behind it is blurred.
 ]]
+local Lighting = game:GetService("Lighting")
 local Players = game:GetService("Players")
-local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
 local Kit = require(script.Parent.Kit)
@@ -15,19 +15,19 @@ Window.onClose = nil :: (() -> ())?
 Window.body = nil :: Frame?
 
 local WIDTH, HEIGHT, HEADER = 660, 450, 68
+Window.token = 0 -- goes up on every open, so content can tell it was replaced
 
 local gui: ScreenGui
 local backdrop: TextButton
-local rays: ImageLabel
+local blur: BlurEffect
 local holder: Frame
 local popScale: UIScale
 local fitScale: UIScale
 local header: Frame
-local headerGradient: UIGradient
 local titleLabel: TextLabel
 local iconLabel: TextLabel
 local tabColumn: Frame
-local spin: RBXScriptConnection?
+local width, height = WIDTH, HEIGHT
 
 local function fit()
 	local size = workspace.CurrentCamera.ViewportSize
@@ -35,7 +35,7 @@ local function fit()
 		return
 	end
 	-- room for the tabs on the right and the icon over the top-left corner
-	fitScale.Scale = math.min((size.X - 40) / (WIDTH + 190), (size.Y - 40) / (HEIGHT + 60), 1.5)
+	fitScale.Scale = math.min((size.X - 40) / (width + 190), (size.Y - 40) / (height + 80), 1.5)
 end
 
 local function build()
@@ -45,16 +45,11 @@ local function build()
 	}, Players.LocalPlayer:WaitForChild("PlayerGui"))
 
 	backdrop = make("TextButton", {
-		Size = UDim2.fromScale(1, 1), Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.new(1, 1, 1),
+		Size = UDim2.fromScale(1, 1), Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.fromRGB(20, 16, 40),
 		Modal = true, -- frees the mouse while the viewfinder has it locked
-		BackgroundTransparency = 0.35, ClipsDescendants = true,
+		BackgroundTransparency = 0.75,
 	}, gui)
-	make("UIGradient", { Name = "Tint", Rotation = 90 }, backdrop)
-	rays = make("ImageLabel", {
-		BackgroundTransparency = 1, Image = Kit.RAYS, AnchorPoint = Vector2.new(0.5, 0.5),
-		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.8, 1.8), SizeConstraint = Enum.SizeConstraint.RelativeXX,
-		ImageTransparency = 0.6,
-	}, backdrop)
+	blur = make("BlurEffect", { Name = "CaughtWindowBlur", Size = 14, Enabled = false }, Lighting)
 	holder = make("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, -40, 0.5, 14),
 		Size = UDim2.fromOffset(WIDTH, HEIGHT), BackgroundTransparency = 1,
@@ -69,32 +64,36 @@ local function build()
 	popScale = make("UIScale", {}, pop)
 
 	local frame = make("TextButton", { -- swallows clicks so they do not reach the backdrop
-		Size = UDim2.fromScale(1, 1), BackgroundColor3 = Kit.Dark, Text = "", AutoButtonColor = false,
+		Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = false,
 	}, pop)
 	Kit.round(frame, 16)
-	frame.BackgroundTransparency = 0.08
-	Kit.outline(frame, 1.5, Kit.Edge).Transparency = 0.4
+	Kit.outline(frame, 5)
+	Kit.sheet(frame, 16)
 
 	header = make("Frame", { Size = UDim2.new(1, 0, 0, HEADER), BackgroundColor3 = Color3.new(1, 1, 1) }, frame)
 	Kit.round(header, 16)
-	Kit.outline(header, 1.5, Kit.Edge).Transparency = 0.6
-	Kit.sheen(header, 16)
-	headerGradient = make("UIGradient", { Rotation = 90 }, header)
-	titleLabel = Kit.label(header, "", {
-		Position = UDim2.fromOffset(98, 0), Size = UDim2.new(1, -180, 1, 0), TextSize = 40,
-		TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2,
-	})
+	Kit.outline(header, 4)
+	Kit.gradient(header, Color3.fromRGB(255, 90, 190), Color3.fromRGB(215, 25, 135))
+	titleLabel = Kit.label(header, "", { Size = UDim2.new(1, -40, 1, 0), Position = UDim2.fromOffset(20, 0), TextSize = 42, ZIndex = 2 })
+	for i, spot in { { 0.14, 0.3, 26 }, { 0.2, 0.7, 16 }, { 0.8, 0.68, 24 }, { 0.85, 0.28, 15 } } do
+		make("TextLabel", {
+			Name = "Sparkle" .. i, BackgroundTransparency = 1, Text = "✦", TextColor3 = Color3.new(1, 1, 1), TextScaled = true,
+			AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(spot[1], spot[2]), Size = UDim2.fromOffset(spot[3], spot[3]), ZIndex = 2,
+		}, header)
+	end
 	iconLabel = make("TextLabel", {
-		BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(42, 22),
-		Size = UDim2.fromOffset(92, 92), TextScaled = true, Rotation = -14, ZIndex = 3,
+		BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(28, 14),
+		Size = UDim2.fromOffset(80, 80), TextScaled = true, Rotation = -14, ZIndex = 3,
 	}, pop)
-	Kit.button(header, {
-		text = "X", color = "red", textSize = 30, size = UDim2.fromOffset(54, 52),
-		anchorPoint = Vector2.new(1, 0.5), position = UDim2.new(1, -10, 0.5, 2),
+	local _, cross = Kit.button(pop, {
+		text = "X", color = "red", textSize = 46, size = UDim2.fromOffset(76, 72),
+		anchorPoint = Vector2.new(0.5, 0.5), position = UDim2.new(1, -10, 0, 8),
 		onClick = function()
 			Window.close()
 		end,
 	})
+	cross.Rotation = 10
+	cross.ZIndex = 5
 
 	Window.body = make("Frame", {
 		Position = UDim2.fromOffset(12, HEADER + 10), Size = UDim2.new(1, -24, 1, -HEADER - 22),
@@ -111,10 +110,6 @@ local function build()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
 end
 
-local function animate(delta: number)
-	rays.Rotation = (rays.Rotation + delta * 7) % 360
-end
-
 function Window.isOpen(): boolean
 	return gui ~= nil and gui.Enabled
 end
@@ -124,25 +119,21 @@ function Window.close()
 		return
 	end
 	gui.Enabled = false
-	if spin then
-		spin:Disconnect()
-		spin = nil
-	end
+	blur.Enabled = false
 	if Window.onClose then
 		Window.onClose()
 	end
 end
 
 -- tabs: { { label, color, run } }, `selected` is the index of the lit one
-function Window.open(title: string, icon: string, color: string, tabs: { any }?, selected: number?)
+function Window.open(title: string, icon: string, _color: string, tabs: { any }?, selected: number?, size: Vector2?): number
 	if not gui then
 		build()
 	end
-	local colors = Kit.Buttons[color]
-	headerGradient.Color = ColorSequence.new(colors[1], colors[2])
-	local tint = backdrop:FindFirstChild("Tint") :: UIGradient
-	tint.Color = ColorSequence.new(colors[1], colors[2]:Lerp(Color3.new(), 0.25))
-	rays.ImageColor3 = colors[1]:Lerp(Color3.new(1, 1, 1), 0.5)
+	Window.token += 1
+	width, height = if size then size.X else WIDTH, if size then size.Y else HEIGHT
+	holder.Size = UDim2.fromOffset(width, height)
+	fit()
 	titleLabel.Text = title
 	iconLabel.Text = icon
 
@@ -164,8 +155,9 @@ function Window.open(title: string, icon: string, color: string, tabs: { any }?,
 		fit()
 		popScale.Scale = 0.7
 		TweenService:Create(popScale, TweenInfo.new(0.25, Enum.EasingStyle.Back), { Scale = 1 }):Play()
-		spin = RunService.RenderStepped:Connect(animate)
+		blur.Enabled = true
 	end
+	return Window.token
 end
 
 -- empties the body, ready for new content

@@ -25,6 +25,8 @@ local Spotter = require(Services.Spotter)
 local DayNight = require(Services.DayNight)
 local Feed = require(Services.Feed)
 local MapRaster = require(Services.MapRaster)
+local Collection = require(Services.Collection)
+local Boards = require(Services.Boards)
 local StripStuds = require(ReplicatedStorage.Shared.StripStuds)
 local Career = require(ReplicatedStorage.Shared.Config.Career)
 
@@ -43,6 +45,7 @@ Data.loaded:Connect(function(player)
 	Stats.setup(player)
 	Clips.send(player)
 end)
+Collection.start() -- before Shop, so redeemed perks reach it
 Shop.start()
 Trading.start()
 Director.start()
@@ -55,15 +58,17 @@ Spotter.start()
 DayNight.start()
 Feed.start()
 MapRaster.start()
+Boards.start()
 -- scanners hear about big moments first
 Director.radarLead = function(player)
 	local data = Data.get(player)
+	local pro = if player:GetAttribute("Pass_RadarPro") then 10 else 0
 	for _, radar in Career.Radars do
 		if data and radar.id == data.radar then
-			return radar.lead
+			return radar.lead + pro
 		end
 	end
-	return 0
+	return pro
 end
 Economy.start()
 Homes.start()
@@ -73,6 +78,8 @@ Data.start()
 
 Players.PlayerRemoving:Connect(function(player)
 	Trading.remove(player)
+	Collection.remove(player)
+	Boards.remove(player)
 	Clips.remove(player)
 	Upload.remove(player)
 	Rivals.remove(player)

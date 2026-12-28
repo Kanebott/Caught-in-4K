@@ -7,6 +7,8 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.Game)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Kit = require(script.Parent.Parent.UI.Kit)
+local Window = require(script.Parent.Parent.UI.Window)
+local Phone = require(script.Parent.Phone)
 local State = require(script.Parent.State)
 local Hud = require(script.Parent.Hud)
 local Vfx = require(script.Parent.Vfx)
@@ -121,16 +123,24 @@ end
 
 CameraController.setViewfinder = setViewfinder
 
+function CameraController.toggle()
+	if not State.viewfinder then
+		Window.close()
+		Phone.close()
+	end
+	setViewfinder(not State.viewfinder)
+end
+
 function CameraController.start()
 	buildUi()
-	-- Q only leaves the camera; it is opened from the phone
-	ContextActionService:BindAction("CloseCamera", function(_, inputState)
-		if inputState == Enum.UserInputState.Begin and State.viewfinder then
-			setViewfinder(false)
+	-- Q whips the camera out and puts it away again
+	ContextActionService:BindAction("ToggleCamera", function(_, inputState)
+		if inputState == Enum.UserInputState.Begin then
+			CameraController.toggle()
 			return Enum.ContextActionResult.Sink
 		end
 		return Enum.ContextActionResult.Pass
-	end, false, Enum.KeyCode.Q)
+	end, false, Enum.KeyCode.Q, Enum.KeyCode.DPadUp)
 	ContextActionService:BindAction("ToggleRecord", function(_, inputState)
 		if inputState == Enum.UserInputState.Begin then
 			toggleRecord()

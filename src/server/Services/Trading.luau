@@ -9,6 +9,7 @@ local HttpService = game:GetService("HttpService")
 local Players = game:GetService("Players")
 local PolicyService = game:GetService("PolicyService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Game).Trading
 local Rules = require(ReplicatedStorage.Shared.Logic.Trade)
@@ -16,7 +17,11 @@ local Profile = require(ReplicatedStorage.Shared.Logic.Profile)
 
 local Data = require(script.Parent.Data)
 local Pages = require(script.Parent.Pages)
-local World = require(script.Parent.World)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Collection = require(script.Parent.Collection)
+
+-- Studio can always trade, so it can be tested before it goes live
+local enabled = Config.Enabled or RunService:IsStudio()
 
 local Trading = {}
 
@@ -32,11 +37,6 @@ local function eligible(player: Player): boolean
 	return ok and info.IsPaidItemTradingAllowed == true
 end
 
-local function atDock(player: Player): boolean
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	return root ~= nil and (root.Position - World.tradeDock.Position).Magnitude < 60
-end
-
 local function other(session: any, player: Player): Player
 	return if session.a == player then session.b else session.a
 end
@@ -46,13 +46,52 @@ local function changed(session: any)
 	session.lockedUntil = os.clock() + Config.LockSeconds
 end
 
+-- what one player sees of an open trade
+local function view(session: any, player: Player)
+	local partner = other(session, player)
+	local function describe(owner: Player)
+		local data = Data.get(owner)
+		local list = {}
+		for _, uid in session.offers[owner] do
+			local item = data and data.items[uid]
+			if item then
+				table.insert(list, { uid = uid, id = item.id, title = item.title, pet = item.pet, variant = item.variant, level = item.level, serial = item.serial, owners = #item.history })
+			end
+		end
+		return list
+	end
+	local data = Data.get(player)
+	local mine = {}
+	for uid, item in data and data.items or {} do
+		if not item.bound and not table.find(data.equipped, uid) then
+			table.insert(mine, {
+				uid = uid, id = item.id, title = item.title, pet = item.pet, variant = item.variant, level = item.level,
+				serial = item.serial, held = item.holdUntil > os.time(),
+			})
+		end
+	end
+	return {
+		partner = partner.DisplayName, inventory = mine, give = describe(player), receive = describe(partner),
+		stage = session.stage[player], theirStage = session.stage[partner],
+	}
+end
+
+local function push(session: any)
+	for _, player in { session.a, session.b } do
+		if player.Parent then
+			Net.get("Trade"):FireClient(player, view(session, player))
+		end
+	end
+end
+
 local function close(session: any, message: string)
 	for _, player in { session.a, session.b } do
 		if sessions[player] == session then
 			sessions[player] = nil
 			if player.Parent then
+				Net.get("Trade"):FireClient(player, nil)
 				Pages.toast(player, message)
-				Pages.open(player, "trade")
+				Collection.push(player)
 			end
 		end
 	end
@@ -137,60 +176,26 @@ local function execute(session: any)
 	close(session, "✅ Trade complete! New items are held for 3 days.")
 end
 
+-- the trade window's lobby; the open trade itself is drawn from the Trade remote
 local function page(player: Player)
 	local rows = {}
 	local data = Data.get(player)
-	if not Config.Enabled then
-		return "Trade dock", { { text = "Trading opens soon.", sub = "It launches after saving has passed the duplication tests." } }
+	if not enabled then
+		return "Trading", { { text = "Trading opens soon.", sub = "It launches after saving has passed the duplication tests." } }
 	end
 	if not data then
-		return "Trade dock", rows
+		return "Trading", rows
 	end
-	local session = sessions[player]
-	if session then
-		local partner = other(session, player)
-		local partnerData = Data.get(partner)
-		table.insert(rows, {
-			text = "Trading with " .. partner.DisplayName,
-			sub = `You confirmed {session.stage[player]}/2, they confirmed {session.stage[partner]}/2`,
-			buttons = {
-				{ label = "Confirm", color = "green", action = "tradeConfirm" },
-				{ label = "Cancel", color = "red", action = "tradeCancel" },
-			},
-		})
-		local function line(owner, ownerData, uid)
-			local item = ownerData and ownerData.items[uid]
-			if not item then
-				return "?"
-			end
-			return item.title .. (if item.serial then " #" .. item.serial else "") .. ` · {#item.history} owners before`
-		end
-		for _, uid in session.offers[partner] do
-			table.insert(rows, { text = "They give: " .. line(partner, partnerData, uid) })
-		end
-		for uid, item in data.items do
-			if not item.bound then
-				local offered = table.find(session.offers[player], uid) ~= nil
-				table.insert(rows, {
-					text = (if offered then "➡️ " else "") .. line(player, data, uid),
-					sub = if item.holdUntil > os.time() then "On 3-day hold" else nil,
-					buttons = { { label = if offered then "Remove" else "Offer", color = if offered then "red" else "blue", action = "tradeOffer", arg = uid } },
-				})
-			end
-		end
-		table.insert(rows, { text = "Refresh", buttons = { { label = "↻", color = "grey", action = "tradeRefresh" } } })
-	else
-		table.insert(rows, { text = `Trader rank: {Profile.countKeys(data.tradePartners)} different partners` })
-		if requests[player] then
-			table.insert(rows, { text = requests[player].DisplayName .. " wants to trade", buttons = { { label = "Accept", color = "green", action = "tradeAccept" } } })
-		end
-		for _, candidate in Players:GetPlayers() do
-			if candidate ~= player then
-				table.insert(rows, { text = candidate.DisplayName, buttons = { { label = "Ask", color = "blue", action = "tradeAsk", arg = candidate.UserId } } })
-			end
+	table.insert(rows, { text = `Trader rank: {Profile.countKeys(data.tradePartners)} different partners`, sub = "Both sides confirm twice. New items are held for 3 days." })
+	if requests[player] then
+		table.insert(rows, { text = requests[player].DisplayName .. " wants to trade", buttons = { { label = "Accept", color = "green", action = "tradeAccept" } } })
+	end
+	for _, candidate in Players:GetPlayers() do
+		if candidate ~= player then
+			table.insert(rows, { text = candidate.DisplayName, buttons = { { label = "Ask", color = "blue", action = "tradeAsk", arg = candidate.UserId } } })
 		end
 	end
-	return "Trade dock", rows
+	return "Trading", rows
 end
 
 function Trading.start()
@@ -200,7 +205,7 @@ function Trading.start()
 			Pages.open(player, "trade")
 		end
 	end)
-	if not Config.Enabled then
+	if not enabled then
 		return
 	end
 	Data.loaded:Connect(function(player, data)
@@ -213,9 +218,6 @@ function Trading.start()
 		if not target or target == player or sessions[player] or sessions[target] then
 			return "Not available."
 		end
-		if not atDock(player) then
-			return "Go to the Trade Dock first."
-		end
 		if not eligible(player) or not eligible(target) then
 			return "Trading is not available for one of you."
 		end
@@ -226,14 +228,14 @@ function Trading.start()
 	Pages.action("tradeAccept", function(player)
 		local inviter = requests[player]
 		requests[player] = nil
-		if not inviter or not inviter.Parent or sessions[inviter] or sessions[player] or not atDock(player) then
-			return "Meet at the Trade Dock."
+		if not inviter or not inviter.Parent or sessions[inviter] or sessions[player] then
+			return "That request is gone."
 		end
 		local session = { a = inviter, b = player, offers = { [inviter] = {}, [player] = {} } }
 		changed(session)
 		sessions[inviter], sessions[player] = session, session
-		Pages.open(inviter, "trade")
-		return nil, "trade"
+		push(session)
+		return nil
 	end)
 	Pages.action("tradeOffer", function(player, uid)
 		local session = sessions[player]
@@ -254,8 +256,8 @@ function Trading.start()
 			end
 		end
 		changed(session)
-		Pages.open(other(session, player), "trade")
-		return nil, "trade"
+		push(session)
+		return nil
 	end)
 	Pages.action("tradeConfirm", function(player)
 		local session = sessions[player]
@@ -277,8 +279,8 @@ function Trading.start()
 			execute(session)
 			return nil
 		end
-		Pages.open(partner, "trade")
-		return nil, "trade"
+		push(session)
+		return nil
 	end)
 	Pages.action("tradeCancel", function(player)
 		local session = sessions[player]
@@ -286,9 +288,6 @@ function Trading.start()
 			close(session, "Trade cancelled.")
 		end
 		return nil
-	end)
-	Pages.action("tradeRefresh", function()
-		return nil, "trade"
 	end)
 end
 

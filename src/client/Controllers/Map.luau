@@ -181,7 +181,9 @@ local function districts(layer: Instance, drawn: boolean)
 		if drawn then
 			Kit.round(rect, 6)
 		end
+		local rebirths = game:GetService("Players").LocalPlayer:GetAttribute("Rebirths") or 0
 		local locked = district.followers > (leaderstats and leaderstats.Clout.Value or 0)
+			and not (district.rebirths and rebirths >= district.rebirths)
 		local title = string.gsub(name, "(%l)(%u)", "%1 %2")
 		Kit.label(rect, if locked then `🔒 {title}\n{district.followers}` else title, { TextSize = 13, ZIndex = 5 })
 	end

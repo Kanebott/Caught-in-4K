@@ -13,6 +13,8 @@ local World = {}
 World.folder = nil :: Folder?
 World.markers = {} :: { [string]: CFrame }
 World.newsroom = CFrame.identity
+-- where the art wants egg stands ("Egg_<Id>"), the fusion machine and the boards ("Board_<Id>")
+World.stands = {} :: { [string]: CFrame }
 World.wifi = {} :: { CFrame }
 World.mechanic = CFrame.identity
 World.properties = {} :: { [string]: CFrame }
@@ -132,6 +134,8 @@ local function readMarkers(city: Instance)
 			World.markers[moment] = cf
 		elseif string.match(marker.Name, "^Wifi_") or string.match(marker.Name, "^Upload_") then
 			table.insert(wifi, cf)
+		elseif string.match(marker.Name, "^Egg_") or string.match(marker.Name, "^Board_") or marker.Name == "Fusion" then
+			World.stands[marker.Name] = cf
 		elseif marker.Name == "Newsroom" then
 			World.newsroom = cf
 		elseif marker.Name == "Mechanic" then

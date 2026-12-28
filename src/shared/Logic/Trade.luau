@@ -15,6 +15,9 @@ function Trade.check(profile: any, uids: { string }, now: number, maxItems: numb
 		if item.bound then
 			return item.title .. " cannot be traded"
 		end
+		if profile.equipped and table.find(profile.equipped, uid) then
+			return "Unequip " .. item.title .. " first"
+		end
 		if (item.holdUntil or 0) > now then
 			return item.title .. " is still on its 3-day hold"
 		end

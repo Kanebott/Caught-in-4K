@@ -8,6 +8,7 @@ local State = require(script.Parent.State)
 local sound = require(script.Parent.Sound)
 
 local Hud = {}
+Hud.onAdd = nil :: (() -> ())?
 local player = Players.LocalPlayer
 local toastLabel: TextLabel
 local toastRoot: Frame
@@ -64,51 +65,73 @@ function Hud.toast(text: string, seconds: number?)
 	end)
 end
 
-local function counter(parent: Instance, order: number, icon: string, color: string): TextLabel
-	local colors = Kit.Buttons[color]
-	local plate = Kit.make("Frame", { Size = UDim2.fromOffset(136, 46), LayoutOrder = order, BackgroundColor3 = Color3.new(1, 1, 1) }, parent)
-	Kit.round(plate, 12)
-	Kit.outline(plate, 3.5)
-	Kit.gradient(plate, colors[1], colors[2])
-	Kit.make("TextLabel", {
-		BackgroundTransparency = 1, Text = icon, TextScaled = true, Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(-10, -2), Rotation = -10,
-	}, plate)
-	return Kit.label(plate, "0", { Size = UDim2.new(1, -40, 1, 0), Position = UDim2.fromOffset(36, 0), TextSize = 24 })
+local function short(n: number): string
+	if n >= 1e9 then
+		return string.format("%.1fB", n / 1e9)
+	elseif n >= 1e6 then
+		return string.format("%.1fM", n / 1e6)
+	end
+	-- 1,000,000 with separators
+	local text = tostring(n)
+	while true do
+		local changed
+		text, changed = string.gsub(text, "^(%d+)(%d%d%d)", "%1,%2")
+		if changed == 0 then
+			return text
+		end
+	end
 end
 
-local function short(n: number): string
-	if n >= 1e6 then
-		return string.format("%.1fM", n / 1e6)
-	elseif n >= 1e4 then
-		return string.format("%.1fK", n / 1e3)
+-- icon, number and (for the big one) a red plus box, like the top right of the reference
+local function counter(parent: Instance, order: number, key: string, icon: string, size: number, add: (() -> ())?): TextLabel
+	local row = Kit.make("Frame", { Size = UDim2.fromOffset(300, size), LayoutOrder = order, BackgroundTransparency = 1 }, parent)
+	local right = 0
+	if add then
+		right = size + 8
+		Kit.button(row, { text = "+", color = "red", textSize = 34, size = UDim2.fromOffset(size, size), position = UDim2.new(1, -size, 0, 0), onClick = add })
 	end
-	return tostring(n)
+	local label = Kit.label(row, "0", {
+		Size = UDim2.new(1, -right, 1, 0), TextSize = math.floor(size * 0.72), TextXAlignment = Enum.TextXAlignment.Right, TextWrapped = false,
+	})
+	local picture = Kit.icon(row, key, icon, { Size = UDim2.fromOffset(size + 4, size + 4), AnchorPoint = Vector2.new(1, 0.5) })
+	local function place()
+		picture.Position = UDim2.new(1, -right - label.TextBounds.X - 8, 0.5, 0)
+	end
+	label:GetPropertyChangedSignal("TextBounds"):Connect(place)
+	place()
+	return label
 end
 
 function Hud.start()
 	local gui = Hud.gui()
 	local top = screen("CaughtToast", 20)
+	pcall(function()
+		local StarterGui = game:GetService("StarterGui")
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false) -- the currencies live there
+		StarterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
+	end)
 
 	local bar = Kit.make("Frame", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 10), Size = UDim2.fromOffset(440, 46),
+		AnchorPoint = Vector2.new(1, 0), Position = UDim2.new(1, -12, 0, 8), Size = UDim2.fromOffset(300, 130),
 		BackgroundTransparency = 1,
 	}, gui)
-	Kit.make("UIListLayout", {
-		FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 16), SortOrder = Enum.SortOrder.LayoutOrder,
-		HorizontalAlignment = Enum.HorizontalAlignment.Center,
-	}, bar)
+	Kit.make("UIListLayout", { Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder, HorizontalAlignment = Enum.HorizontalAlignment.Right }, bar)
 	Hud.scale(bar)
-	local followers = counter(bar, 1, "👥", "blue")
-	local likes = counter(bar, 2, "❤️", "red")
-	local cash = counter(bar, 3, "🖱️", "green")
+	local cash = counter(bar, 1, "Clicks", "🖱️", 46, function()
+		if Hud.onAdd then
+			Hud.onAdd()
+		end
+	end)
+	local followers = counter(bar, 2, "Clout", "👥", 30)
+	local likes = counter(bar, 3, "Likes", "❤️", 30)
 
 	local trendLabel = Kit.label(gui, "", {
-		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -152), Size = UDim2.fromOffset(260, 26),
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -190), Size = UDim2.fromOffset(260, 26),
 		TextSize = 18, TextColor3 = Kit.Gold,
 	})
 
 	local hintBody, hintRoot = Kit.panel(gui, {
-		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -96),
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -130),
 		Size = UDim2.fromOffset(440, 52),
 	})
 	Hud.scale(hintRoot)
@@ -122,7 +145,7 @@ function Hud.start()
 	toastRoot = root
 	toastLabel = Kit.label(toastBody, "", { TextSize = 20 })
 	newsLabel = Kit.label(top, "", {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 150), Size = UDim2.new(0.8, 0, 0, 32),
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 120), Size = UDim2.new(0.6, 0, 0, 32),
 		TextSize = 22, TextColor3 = Kit.Gold,
 	})
 

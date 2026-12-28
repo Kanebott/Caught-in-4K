@@ -1,5 +1,5 @@
 --[[
-The HUD buttons (phone, daily, shop) and the windows. Pages come from the server
+The HUD (Home, the left buttons, friend luck, progress bar, hotbar) and the windows. Pages come from the server
 as rows; this draws them as cards, offer banners, day tiles or a list.
 ]]
 local ExperienceNotificationService = game:GetService("ExperienceNotificationService")
@@ -18,6 +18,8 @@ local Replay = require(script.Parent.Replay)
 local Phone = require(script.Parent.Phone)
 local Radar = require(script.Parent.Radar)
 local CameraController = require(script.Parent.CameraController)
+local PetData = require(script.Parent.PetData)
+local PetsWindow = require(script.Parent.PetsWindow)
 local sound = require(script.Parent.Sound)
 
 local Menu = {}
@@ -25,17 +27,18 @@ local player = Players.LocalPlayer
 local make = Kit.make
 
 local windows = {
-	daily = { title = "Daily Rewards", icon = "🎁", color = "blue", tabs = {
+	daily = { title = "Quests", icon = "📜", color = "blue", tabs = {
 		{ "Rewards", "daily", "gold", "days" }, { "Contracts", "contracts", "green", "list" }, { "Event", "event", "purple", "banner" },
 	} },
-	shop = { title = "Shop", icon = "🛒", color = "pink", tabs = {
-		{ "Cameras", "gear", "blue", "grid" }, { "Kit", "kit", "teal", "grid" }, { "Rides", "vehicles", "orange", "grid" }, { "Robux", "shop", "green", "banner" },
-		{ "Tools", "tools", "purple", "grid" }, { "Trade", "trade", "teal", "list" },
+	shop = { title = "Shop", icon = "🧺", color = "pink", tabs = {
+		{ "Gamepasses", "passes", "pink", "list" }, { "Cameras", "gear", "blue", "grid" }, { "Kit", "kit", "teal", "grid" },
+		{ "Rides", "vehicles", "orange", "grid" }, { "Style", "shop", "green", "banner" }, { "Tools", "tools", "purple", "grid" },
 	} },
-	index = { title = "Index", icon = "📘", color = "blue", tabs = {
+	bag = { title = "Inventory", icon = "🎒", color = "orange", tabs = {
+		{ "Vouchers", "passes", "gold", "list" }, { "My clips", "clips", "purple", "list" }, { "Moods", "album", "pink", "grid" },
 		{ "Common", "index_Common", "grey", "grid" }, { "Uncommon", "index_Uncommon", "green", "grid" },
 		{ "Rare", "index_Rare", "blue", "grid" }, { "Legendary", "index_Legendary", "gold", "grid" },
-		{ "Moods", "album", "pink", "grid" }, { "My clips", "clips", "purple", "list" }, { "Ranking", "leaderboard", "red", "list" },
+		{ "Ranking", "leaderboard", "red", "list" },
 	} },
 	home = { title = "My Home", icon = "🏠", color = "orange", tabs = {
 		{ "Home", "home", "orange", "banner" }, { "Furniture", "furniture", "purple", "grid" }, { "Property", "property", "blue", "list" },
@@ -143,7 +146,7 @@ local function tile(parent: Instance, order: number, color: string?): Frame
 	Kit.round(card, 12)
 	Kit.outline(card, 4)
 	local colors = color and Kit.Buttons[color]
-	Kit.gradient(card, if colors then colors[1] else Color3.fromRGB(74, 78, 92), if colors then colors[2] else Color3.fromRGB(44, 46, 58))
+	Kit.gradient(card, if colors then colors[1] else Color3.fromRGB(150, 130, 230), if colors then colors[2] else Color3.fromRGB(105, 85, 190))
 	return card
 end
 
@@ -163,10 +166,10 @@ end
 
 local function grid(body: Frame, rows: { any }, default: string)
 	local scroll = scroller(body)
-	make("UIGridLayout", { CellSize = UDim2.fromOffset(144, 164), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
+	make("UIGridLayout", { CellSize = UDim2.fromOffset(145, 164), CellPadding = UDim2.fromOffset(10, 10), SortOrder = Enum.SortOrder.LayoutOrder }, scroll)
 	for order, row in rows do
 		local text, icon = split(row)
-		local card = tile(scroll, order, nil)
+		local card = tile(scroll, order, BANNERS[(order - 1) % #BANNERS + 1])
 		card.ClipsDescendants = true
 		burst(card, UDim2.new(0.5, 0, 0, 56), 150, 0.82)
 		local hasButtons = row.buttons and #row.buttons > 0
@@ -333,31 +336,115 @@ local function apps()
 	Phone.register({ title = "Garage", icon = "🚗", color = "orange", tabs = { { "Rides", "vehicles" }, { "Tuning", "tuning" } } })
 	Phone.register({ title = "Property", icon = "🏠", color = "teal", tabs = { { "Property", "property" }, { "Home", "home" }, { "Decor", "furniture" } } })
 	Phone.register({ title = "Index", icon = "📘", color = "blue", run = function()
-		Menu.show("index", 1)
+		Phone.close()
+		PetsWindow.open("Index")
 	end })
 end
 
-local function tileButton(parent: Instance, icon: string, caption: string, color: string, size: UDim2, position: UDim2, run: () -> ()): Frame
-	local _, root = Kit.button(parent, {
-		text = "", color = color, size = size, position = position,
+-- a white slanted label with its icon hanging over the right end, like the reference
+local function sideButton(parent: Instance, order: number, key: string, emoji: string, caption: string, run: () -> ()): Frame
+	local holder = make("Frame", { BackgroundTransparency = 1, Size = UDim2.fromOffset(190, 62), LayoutOrder = order }, parent)
+	local _, root, text = Kit.button(holder, {
+		text = caption, color = "white", textSize = 25, size = UDim2.fromOffset(158, 52), position = UDim2.fromOffset(0, 5),
 		onClick = function()
 			sound("Click")
 			run()
 		end,
 	})
-	local face = root:FindFirstChild("Face") :: Instance
-	local wide = size.X.Offset > 120
-	make("TextLabel", {
-		BackgroundTransparency = 1, Text = icon, TextScaled = true, ZIndex = 2,
-		Size = if wide then UDim2.fromOffset(52, 52) else UDim2.new(1, 0, 0.66, 0),
-		Position = if wide then UDim2.fromOffset(8, 4) else UDim2.fromOffset(0, 2),
-	}, face)
-	Kit.label(face, caption, {
-		Size = if wide then UDim2.new(1, -66, 1, 0) else UDim2.new(1, 0, 0.36, 0),
-		Position = if wide then UDim2.fromOffset(62, 0) else UDim2.fromScale(0, 0.64),
-		TextSize = if wide then 22 else 19, ZIndex = 3,
-	})
-	return root
+	root.Rotation = -3
+	text.Position, text.Size = UDim2.fromOffset(6, 0), UDim2.new(1, -40, 1, 0)
+	Kit.icon(holder, key, emoji, { Size = UDim2.fromOffset(60, 60), Position = UDim2.fromOffset(122, -2), Rotation = 6, ZIndex = 5 })
+	return holder
+end
+
+local function openCamera()
+	Window.close()
+	CameraController.toggle()
+end
+
+local function hotbar(gui: ScreenGui)
+	local slots = {
+		{ "Banana", "🍌", function() press(TOOLS[1].buttons[1]) end }, { "Seed", "🐦", function() press(TOOLS[2].buttons[1]) end },
+		{ "Horn", "📢", function() press(TOOLS[3].buttons[1]) end }, { "Camera", "📷", openCamera },
+		{ "Phone", "📱", function()
+			Window.close()
+			Phone.toggle()
+		end }, { "Map", "🗺️", function() Menu.openMap() end },
+		{ "Eggs", "🥚", function()
+			Phone.close()
+			PetsWindow.open("Eggs")
+		end },
+		{ "Trade", "🤝", function()
+			Phone.close()
+			PetsWindow.open("Trade")
+		end },
+	}
+	local bar = make("Frame", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -8), Size = UDim2.fromOffset(526, 60), BackgroundTransparency = 1 }, gui)
+	Hud.scale(bar)
+	make("UIListLayout", { FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 6), SortOrder = Enum.SortOrder.LayoutOrder }, bar)
+	for i, slot in slots do
+		local button = make("TextButton", { LayoutOrder = i, Size = UDim2.fromOffset(60, 60), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = true }, bar)
+		Kit.round(button, 10)
+		Kit.outline(button, 3.5)
+		Kit.icon(button, slot[1], slot[2], { Size = UDim2.fromOffset(38, 38), Position = UDim2.fromOffset(11, 14) })
+		Kit.label(button, i .. ".", { Size = UDim2.fromOffset(22, 18), Position = UDim2.fromOffset(3, 1), TextSize = 16, TextXAlignment = Enum.TextXAlignment.Left })
+		button.Activated:Connect(function()
+			sound("Click")
+			slot[3]()
+		end)
+	end
+	local KEYS = { Enum.KeyCode.One, Enum.KeyCode.Two, Enum.KeyCode.Three, Enum.KeyCode.Four, Enum.KeyCode.Five, Enum.KeyCode.Six, Enum.KeyCode.Seven, Enum.KeyCode.Eight }
+	UserInputService.InputBegan:Connect(function(input, handled)
+		local index = not handled and table.find(KEYS, input.KeyCode)
+		if index then
+			slots[index][3]()
+		end
+	end)
+end
+
+-- "AURA 80%": how close the next rebirth is
+local function aura(gui: ScreenGui)
+	local track = make("TextButton", { AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -80), Size = UDim2.fromOffset(420, 32), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = false }, gui)
+	Kit.round(track, 16)
+	Kit.outline(track, 3.5)
+	Hud.scale(track)
+	local fill = make("Frame", { Size = UDim2.fromScale(0, 1), BackgroundColor3 = Color3.new(1, 1, 1) }, track)
+	Kit.round(fill, 16)
+	Kit.gradient(fill, Color3.fromRGB(225, 255, 60), Color3.fromRGB(110, 215, 30))
+	local label = Kit.label(track, "AURA 0%", { TextSize = 21, ZIndex = 3 })
+	local function refresh()
+		local leaderstats = player:FindFirstChild("leaderstats") :: any
+		local data = PetData.data
+		if not leaderstats or not data then
+			return
+		end
+		local share = math.clamp(leaderstats.Clicks.Value / data.rebirthCost, 0, 1)
+		fill.Visible = share > 0.03
+		fill.Size = UDim2.fromScale(share, 1)
+		label.Text = if share >= 1 then "AURA 100% · REBIRTH!" else `AURA {math.floor(share * 100)}%`
+	end
+	PetData.changed:Connect(refresh)
+	task.spawn(function()
+		player:WaitForChild("leaderstats"):WaitForChild("Clicks").Changed:Connect(refresh)
+		refresh()
+	end)
+	track.Activated:Connect(function()
+		sound("Click")
+		Phone.close()
+		PetsWindow.open("Rebirth")
+	end)
+end
+
+local function friendLuck(gui: ScreenGui)
+	local holder = make("Frame", { AnchorPoint = Vector2.new(0, 1), Position = UDim2.new(0, 12, 1, -10), Size = UDim2.fromOffset(250, 46), BackgroundTransparency = 1 }, gui)
+	Hud.scale(holder)
+	Kit.icon(holder, "Luck", "🍀", { Size = UDim2.fromOffset(44, 44) })
+	local label = Kit.label(holder, "", { Size = UDim2.new(1, -50, 1, 0), Position = UDim2.fromOffset(50, 0), TextSize = 22, TextXAlignment = Enum.TextXAlignment.Left })
+	local function refresh()
+		label.Text = `+{player:GetAttribute("FriendLuck") or 0}% Friend Luck`
+	end
+	player:GetAttributeChangedSignal("FriendLuck"):Connect(refresh)
+	refresh()
 end
 
 function Menu.start()
@@ -365,27 +452,52 @@ function Menu.start()
 
 	apps()
 	local column = make("Frame", {
-		AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.46, 0), Size = UDim2.fromOffset(180, 248),
+		AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.46, 0), Size = UDim2.fromOffset(190, 280),
 		BackgroundTransparency = 1,
 	}, gui)
 	Hud.scale(column)
-	tileButton(column, "📱", "Phone", "purple", UDim2.fromOffset(180, 82), UDim2.new(), function()
-		Window.close()
-		Phone.toggle()
-	end)
-	local daily = tileButton(column, "🎁", "Daily", "green", UDim2.fromOffset(86, 82), UDim2.fromOffset(0, 92), function()
+	make("UIListLayout", { Padding = UDim.new(0, 10), SortOrder = Enum.SortOrder.LayoutOrder }, column)
+	local function window(name: string)
 		Phone.close()
-		Menu.show("daily", 1)
+		Menu.show(name, 1)
+	end
+	sideButton(column, 1, "Inventory", "🎒", "Inventory", function()
+		window("bag")
+	end)
+	sideButton(column, 2, "Shop", "🧺", "Shop", function()
+		window("shop")
+	end)
+	local daily = sideButton(column, 3, "Quest", "📜", "Quest", function()
+		window("daily")
+		player:SetAttribute("SawDaily", true)
+	end)
+	sideButton(column, 4, "Pets", "🐶", "Pets", function()
+		Phone.close()
+		PetsWindow.open("Pets")
 	end)
 	local dot = make("Frame", {
-		Size = UDim2.fromOffset(22, 22), Position = UDim2.new(1, -14, 0, -8), BackgroundColor3 = Color3.fromRGB(255, 40, 60), ZIndex = 4,
+		Size = UDim2.fromOffset(22, 22), Position = UDim2.fromOffset(0, -4), BackgroundColor3 = Color3.fromRGB(255, 40, 60), ZIndex = 6,
 	}, daily)
 	Kit.round(dot, 11)
 	Kit.outline(dot, 2)
-	tileButton(column, "🛒", "Shop", "red", UDim2.fromOffset(86, 82), UDim2.fromOffset(94, 92), function()
-		Phone.close()
-		Menu.show("shop", 1)
-	end)
+
+	local top = Hud.holder(UDim2.fromOffset(170, 52), UDim2.new(0.5, 0, 0, 10), Vector2.new(0.5, 0))
+	Kit.button(top, { text = "🏠 Home", color = "green", textSize = 30, size = UDim2.fromScale(1, 1), onClick = function()
+		sound("Click")
+		Window.close()
+		Net.get("Action"):FireServer("goHome")
+	end })
+	hotbar(gui)
+	aura(gui)
+	friendLuck(gui)
+	Hud.onAdd = function()
+		window("shop")
+	end
+	PetsWindow.onShow = function()
+		current = nil
+		Hud.setVisible(false)
+	end
+	PetsWindow.start()
 
 	Window.onClose = function()
 		current = nil
@@ -393,9 +505,6 @@ function Menu.start()
 		-- the dot goes once today's reward has been looked at
 		dot.Visible = dot.Visible and not player:GetAttribute("SawDaily")
 	end
-	daily:FindFirstChild("Face").Activated:Connect(function()
-		player:SetAttribute("SawDaily", true)
-	end)
 	Map.onOpen = function()
 		current = nil
 	end
@@ -412,11 +521,7 @@ function Menu.start()
 		if handled then
 			return
 		end
-		local tool = if input.KeyCode == Enum.KeyCode.One then TOOLS[1] elseif input.KeyCode == Enum.KeyCode.Two then TOOLS[2]
-			elseif input.KeyCode == Enum.KeyCode.Three then TOOLS[3] else nil
-		if tool then
-			press(tool.buttons[1])
-		elseif input.KeyCode == Enum.KeyCode.M then
+		if input.KeyCode == Enum.KeyCode.M then
 			if Window.isOpen() then
 				Window.close()
 			else
