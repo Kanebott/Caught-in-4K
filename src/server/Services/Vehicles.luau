@@ -3,6 +3,10 @@ A vehicle is a hover chassis with a VehicleSeat. The driver's client owns its
 physics and drives it (VehicleController). Speed depends only on the vehicle type;
 cosmetics never change it. The drone is a flying camera, flagged on the player.
 ]]
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+local EconomyMath = require(ReplicatedStorage.Shared.Logic.Economy)
+
 local Data = require(script.Parent.Data)
 local Props = require(script.Parent.Props)
 local Inventory = require(script.Parent.Inventory)
@@ -22,6 +26,18 @@ function Vehicles.remove(player: Player)
 	local model = live[player]
 	live[player] = nil
 	if model then
+		-- stand everyone up first, or the seat weld can leave a character walking oddly
+		for _, seat in model:GetDescendants() do
+			if (seat:IsA("Seat") or seat:IsA("VehicleSeat")) and seat.Occupant then
+				local humanoid = seat.Occupant
+				humanoid.Sit = false
+				local weld = seat:FindFirstChild("SeatWeld")
+				if weld then
+					weld:Destroy()
+				end
+				humanoid:ChangeState(Enum.HumanoidStateType.GettingUp)
+			end
+		end
 		model:Destroy()
 	end
 	player:SetAttribute("Drone", nil)
@@ -69,16 +85,22 @@ function Vehicles.spawn(player: Player, entry: any): string
 		return "Not right now."
 	end
 	Vehicles.remove(player)
-	if entry.id == "Drone" then
+	if entry.range then
 		player:SetAttribute("Drone", entry.range)
-		local drone = Props.weld("Vehicle_Drone", root, CFrame.new(2, 3, 1), character :: Model)
+		local drone = Props.weld("Gear_" .. entry.id, root, CFrame.new(2, 3, 1), character :: Model)
+			or Props.weld("Vehicle_Drone", root, CFrame.new(2, 3, 1), character :: Model)
 		if drone then
 			drone.Name = "DroneModel"
 		end
 		return "🛸 Drone up! Open your camera and fly with WASD."
 	end
 
-	local look = looks[entry.id]
+	-- anything without its own stand-in is a car
+	local look = looks[entry.id] or { size = Vector3.new(6.5, 2, 12.8), color = Color3.fromHSV((#entry.title % 10) / 10, 0.7, 0.85), seatY = 1.4 }
+	local data = Data.get(player)
+	local levels = data and data.tuning[entry.id] or {}
+	local prestige = data and data.prestige[entry.id] or 0
+	local stats = EconomyMath.vehicle(entry.speed, levels, prestige)
 	local model = Instance.new("Model")
 	model.Name = "Vehicle_" .. player.Name
 	local body = Instance.new("Part")
@@ -90,7 +112,13 @@ function Vehicles.spawn(player: Player, entry: any): string
 	body.Parent = model
 	model.PrimaryPart = body
 
-	local art = Props.weld("Vehicle_" .. entry.id, body, CFrame.new(0, -look.size.Y / 2 - 0.6, 0), model)
+	local under = CFrame.new(0, -look.size.Y / 2 - 0.6, 0)
+	local art = prestige > 0 and Props.weld("Vehicle_" .. entry.id .. "_Press", body, under, model)
+		or Props.weld("Vehicle_" .. entry.id, body, under, model)
+	if prestige > 0 and not art then
+		body.Color = Color3.fromRGB(20, 20, 24) -- Press Edition: black and gold
+		block(model, body, Vector3.new(1.2, 0.2, look.size.Z), Vector3.new(0, look.size.Y / 2 + 0.1, 0), Color3.fromRGB(255, 200, 60), Enum.Material.Metal)
+	end
 	if art then
 		body.Transparency = 1
 	else
@@ -103,7 +131,7 @@ function Vehicles.spawn(player: Player, entry: any): string
 		if entry.id == "Scooter" then
 			block(model, body, Vector3.new(0.4, 3, 0.4), Vector3.new(0, 2, -2), ink)
 			block(model, body, Vector3.new(2.4, 0.4, 0.4), Vector3.new(0, 3.5, -2), ink)
-		elseif entry.id == "Car" then
+		elseif entry.id ~= "NewsVan" and entry.id ~= "Skateboard" then
 			block(model, body, Vector3.new(6, 0.4, 5), Vector3.new(0, 4.6, 1), look.color)
 			block(model, body, Vector3.new(6, 2, 0.3), Vector3.new(0, 2, -1.6), Color3.fromRGB(180, 225, 250)).Transparency = 0.6
 		elseif entry.id == "NewsVan" then
@@ -141,7 +169,6 @@ function Vehicles.spawn(player: Player, entry: any): string
 		block(model, body, Vector3.new(3, 1, 0.2), Vector3.new(0, 0, look.size.Z / 2 + 0.1), Color3.fromRGB(255, 205, 80), Enum.Material.Metal)
 	end
 	-- numbered limited items show on the plate
-	local data = Data.get(player)
 	local serials = {}
 	for _, item in data and data.items or {} do
 		if item.serial then
@@ -161,7 +188,11 @@ function Vehicles.spawn(player: Player, entry: any): string
 		label.Parent = billboard
 		billboard.Parent = body
 	end
-	model:SetAttribute("Speed", entry.speed)
+	model:SetAttribute("Speed", stats.speed)
+	model:SetAttribute("Accel", stats.accel)
+	model:SetAttribute("Turn", stats.turn)
+	model:SetAttribute("Brake", stats.brake)
+	model:SetAttribute("Nitro", stats.nitro)
 	model:SetAttribute("Driver", player.UserId)
 	model.Parent = workspace
 	live[player] = model

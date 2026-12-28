@@ -139,10 +139,10 @@ check(#contracts.list == 3, "refresh is idempotent")
 Daily.refresh(contracts, 110)
 check(#contracts.list == 9, "stack is capped at 3 days: " .. #contracts.list)
 local daily = { lastClaimDay = 0, streak = 0 }
-check(Daily.claim(daily, 10, Config.DailyRewards) == 100, "day 1")
+check(Daily.claim(daily, 10, Config.DailyRewards) == 1000, "day 1")
 check(Daily.claim(daily, 10, Config.DailyRewards) == nil, "once a day")
-check(Daily.claim(daily, 12, Config.DailyRewards) == 150, "one missed day forgiven")
-check(Daily.claim(daily, 20, Config.DailyRewards) == 100, "long gap restarts")
+check(Daily.claim(daily, 12, Config.DailyRewards) == 1500, "one missed day forgiven")
+check(Daily.claim(daily, 20, Config.DailyRewards) == 1000, "long gap restarts")
 
 local a, b = Profile.new(0), Profile.new(0)
 a.userId, b.userId = 1, 2
@@ -160,9 +160,10 @@ check(a.items.x == nil and b.items.x ~= nil, "item moved exactly once")
 check(Trade.check(b, { "x" }, 50, 6) ~= nil, "3 day hold")
 check(Trade.check(b, { "x" }, 200, 6) == nil, "hold expires")
 
-local old = { version = 1, cash = 5, owned = { Phone = true, Car = true } }
+local old = { version = 1, cash = 5, lens = "Wide", owned = { Phone = true, Car = true, Wide = true } }
 Profile.migrate(old, 0)
-check(old.cash == 5 and old.owned.Car and old.album and old.home.tier == "Room", "migration keeps and fills")
+check(old.lens == "LensWide" and old.owned.LensWide and old.card == "SDCard1", "old lenses carry over")
+check(old.cash == 50 and old.owned.Car and old.album and old.home.tier == "Room", "migration keeps and fills")
 
 -- any scene is judged: wilder scenes rate higher, and crowds do not stack without limit
 local SceneJudge = load("src/shared/SceneJudge")
@@ -202,6 +203,33 @@ for _, moment in Moments do
 end
 check(big >= 2, "a new player needs big moments in Downtown: " .. big)
 
+-- money, tuning and the clock
+local Career = load("src/shared/Config/Career")
+local Gear = load("src/shared/Config/Gear")
+local Economy = load("src/shared/Logic/Economy")
+local Route = load("src/shared/Route")
+check(Economy.tier(0) == 1 and Economy.tier(Economy.cloutForTier(8)) == 8 and Economy.tier(1e9) == 20, "career tiers")
+check(Economy.tuneCost("Engine", 1) > Economy.tuneCost("Engine", 0), "tuning gets dearer")
+local stock, full = Economy.vehicle(60, {}, 0), Economy.vehicle(60, { Engine = 10, Turbo = 10, Tires = 10, Brakes = 10, Nitro = 10 }, 1)
+check(full.speed > stock.speed and full.accel > stock.accel and full.turn > stock.turn and stock.nitro == 0, "tuning helps")
+check(Economy.payout(100, "newsroom", 0.5) == 125 and Economy.payout(100, "home", 0.5) == 150, "upload payouts")
+check(Economy.uploadSeconds(8, "home", 3) < Economy.uploadSeconds(8, "newsroom", 0), "home is faster")
+local frames = { { clicks = 1000, rarity = "Legendary" } }
+check(Economy.adRevenue(frames, 1, 0, 3600) == 100 and Economy.adRevenue(frames, 1, 0, 1e7) == 800 and Economy.adRevenue(frames, 0, 0, 3600) == 0, "ad revenue is capped")
+check(Economy.night(900) == 0 and Economy.night(2700) == 1, "half an hour each of day and night")
+for _, property in Career.Properties do
+	check(Career.Desks[property.desk] ~= nil, "property desk " .. property.id)
+end
+for _, part in Career.Tuning.Order do
+	check(Career.Tuning.Parts[part] ~= nil, "tuning part " .. part)
+end
+for _, vehicle in Gear.Vehicles do
+	check(vehicle.speed or vehicle.range, "vehicle needs a speed: " .. vehicle.id)
+end
+local roads = { nodes = { { 0, 0 }, { 100, 0 }, { 100, 100 } }, links = { { 1, 2 }, { 2, 3 } } }
+local path = Route.find(roads, Vector3.new(0, 0, 5), Vector3.new(100, 0, 110))
+check(#path == 4 and path[2] == Vector3.new(100, 0, 0), "route follows the roads: " .. #path)
+
 -- the client's page names must all exist on the server
 local menu = fs.readFile("src/client/Controllers/Menu.luau")
 local server = ""
@@ -212,6 +240,10 @@ for page in string.gmatch(menu, '{ "[%a ]+", "([%a_]+)", "%a+", "%a+" }') do
 	local family = page:match("^(index)_")
 	local found = if family then server:find('"index_" .. rarity', 1, true) else server:find(`Pages.page("{page}"`, 1, true)
 	check(page == "tools" or found ~= nil, "menu tab has no server page: " .. page)
+end
+
+for page in string.gmatch(menu, '{ "[%a ]+", "([%a_]+)" }') do
+	check(server:find(`Pages.page("{page}"`, 1, true), "phone app has no server page: " .. page)
 end
 
 -- expensive cars are rarer, and everyone in the cast gets to walk

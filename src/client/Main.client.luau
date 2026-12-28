@@ -27,3 +27,6 @@ if detail and detail:IsA("ModuleScript") then
 		(require(detail) :: any).start()
 	end)
 end
+
+require(Controllers.SkyMarkers).start()
+require(game:GetService("ReplicatedStorage").Shared.StripStuds).watch(workspace)

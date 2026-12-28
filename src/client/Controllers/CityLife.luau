@@ -10,7 +10,7 @@ local RunService = game:GetService("RunService")
 local LoopPath = require(ReplicatedStorage.Shared.LoopPath)
 local Crowd = require(ReplicatedStorage.Shared.Crowd)
 local Animations = require(script.Parent.Animations)
-local Studs = require(script.Parent.Parent.UI.Studs)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local sound = require(script.Parent.Sound)
 
 local CityLife = {}
@@ -72,8 +72,8 @@ local function bubble(mover: any, text: string)
 	end
 	local gui = root:FindFirstChild("Bubble")
 	if not gui then
-		gui = Studs.make("BillboardGui", { Name = "Bubble", Size = UDim2.fromOffset(60, 28), StudsOffsetWorldSpace = Vector3.new(0, 7, 0), MaxDistance = 90 }, root)
-		Studs.label(gui, "", { Name = "Text" })
+		gui = Kit.make("BillboardGui", { Name = "Bubble", Size = UDim2.fromOffset(60, 28), StudsOffsetWorldSpace = Vector3.new(0, 7, 0), MaxDistance = 90 }, root)
+		Kit.label(gui, "", { Name = "Text" })
 	end
 	(gui :: any).Text.Text = text
 end

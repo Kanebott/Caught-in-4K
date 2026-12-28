@@ -40,7 +40,7 @@ World props (optional, replace the placeholder square; positions come from `src/
 `Building` (scaled per lot), `Fountain` 12 x 6 x 12, `Bench` 6 x 3 x 2, `WifiSpot` 6 x 10 x 6, `FoodCart` 6 x 7 x 4, `Tree` 6 x 12 x 6.
 
 ## VFX names
-`VFX_MomentAlert` (warning sign), `VFX_Payoff` (the big beat), `VFX_CameraFlash` (record start), `VFX_UploadSuccess` (at the Wi-Fi spot).
+`VFX_MomentAlert` (warning sign), `VFX_Payoff` (the big beat), `VFX_CameraFlash` (record start), `VFX_UploadSuccess` (at the Newsroom).
 The code calls `ParticleEmitter:Emit(n)` on each emitter, reading `n` from the attribute `EmitCount` (default 15).
 
 ## UI

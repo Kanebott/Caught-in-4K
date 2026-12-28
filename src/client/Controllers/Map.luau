@@ -10,7 +10,9 @@ local RunService = game:GetService("RunService")
 local Config = require(ReplicatedStorage.Shared.Config.Game)
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Layout = require(ReplicatedStorage.Shared.Config.World)
-local Studs = require(script.Parent.Parent.UI.Studs)
+local Net = require(ReplicatedStorage.Shared.Net)
+local Route = require(ReplicatedStorage.Shared.Route)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local Window = require(script.Parent.Parent.UI.Window)
 local State = require(script.Parent.State)
 local Hud = require(script.Parent.Hud)
@@ -20,10 +22,20 @@ local Map = {}
 Map.onOpen = nil :: (() -> ())?
 
 local player = Players.LocalPlayer
-local make = Studs.make
+local make = Kit.make
 
--- world square the map shows
-local MIN_X, MIN_Z, SPAN = -1050, -900, 2100
+-- world square the map shows: whatever holds every district
+local MIN_X, MIN_Z, MAX_X, MAX_Z = math.huge, math.huge, -math.huge, -math.huge
+for _, district in Layout.Districts do
+	MIN_X, MAX_X = math.min(MIN_X, district.x - district.w / 2), math.max(MAX_X, district.x + district.w / 2)
+	MIN_Z, MAX_Z = math.min(MIN_Z, district.z - district.d / 2), math.max(MAX_Z, district.z + district.d / 2)
+end
+local SPAN = math.max(MAX_X - MIN_X, MAX_Z - MIN_Z) + 100
+MIN_X, MIN_Z = (MIN_X + MAX_X - SPAN) / 2, (MIN_Z + MAX_Z - SPAN) / 2
+local roads = Layout.info and Layout.info.Roads
+
+-- moments the radar scanner heard about before the rest of the server
+local early: { [string]: { origin: CFrame, startsAt: number } } = {}
 
 export type Occasion = { momentId: string, origin: CFrame, live: boolean, seconds: number, distance: number }
 
@@ -43,6 +55,16 @@ function Map.occasions(): { Occasion }
 	local now = workspace:GetServerTimeNow()
 	local here = rootPosition()
 	local upcoming = ReplicatedStorage:FindFirstChild("UpcomingMoments")
+	for id, heard in early do
+		if heard.startsAt <= now or (upcoming and upcoming:FindFirstChild(id)) then
+			early[id] = nil
+		else
+			table.insert(found, {
+				momentId = id, origin = heard.origin, live = false, seconds = math.ceil(heard.startsAt - now),
+				distance = if here then flat(here, heard.origin.Position) else 0,
+			})
+		end
+	end
 	for _, node in upcoming and upcoming:GetChildren() or {} do
 		local origin = node:GetAttribute("Origin")
 		if Moments[node.Name] and origin then
@@ -98,6 +120,40 @@ end
 
 local connection: RBXScriptConnection?
 
+-- fixed places worth a pin: the newsroom, the mechanic, your house and your properties
+function Map.places(): { { at: Vector3, icon: string } }
+	local found = {}
+	for attribute, icon in { Newsroom = "📰", Mechanic = "🔧", HomeDoorPosition = "🏠" } do
+		local at = ReplicatedStorage:GetAttribute(attribute)
+		if at then
+			table.insert(found, { at = at, icon = icon })
+		end
+	end
+	local spots = ReplicatedStorage:FindFirstChild("PropertySpots")
+	for _, spot in spots and spots:GetChildren() or {} do
+		if player:GetAttribute("Owns_" .. spot.Name) then
+			table.insert(found, { at = (spot :: Vector3Value).Value, icon = "🔑" })
+		end
+	end
+	return found
+end
+
+-- a straight piece of road or route on the map
+local function segment(canvas: Instance, a: Vector3, b: Vector3, thickness: number, colour: Color3, z: number): Frame
+	local from, to = toMap(a), toMap(b)
+	local dx, dz = to.X.Scale - from.X.Scale, to.Y.Scale - from.Y.Scale
+	return make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0.5), BorderSizePixel = 0, BackgroundColor3 = colour, ZIndex = z,
+		Position = UDim2.fromScale(from.X.Scale + dx / 2, from.Y.Scale + dz / 2),
+		Size = UDim2.new(math.sqrt(dx * dx + dz * dz), thickness, 0, thickness),
+		Rotation = math.deg(math.atan2(dz, dx)),
+	}, canvas)
+end
+
+local function node(entry: any): Vector3
+	return Vector3.new(entry[1] or entry.x, 0, entry[2] or entry.z)
+end
+
 local function districts(canvas: Frame)
 	for name, district in Layout.Districts do
 		local colour = Color3.fromRGB(district.color[1], district.color[2], district.color[3])
@@ -105,13 +161,12 @@ local function districts(canvas: Frame)
 			Position = toMap(Vector3.new(district.x - district.w / 2, 0, district.z - district.d / 2)),
 			Size = UDim2.fromScale(district.w / SPAN, district.d / SPAN), BackgroundColor3 = colour, ZIndex = 2,
 		}, canvas)
-		Studs.round(rect, 6)
-		Studs.outline(rect, 2)
-		Studs.studs(rect, 0.8, 6)
+		Kit.round(rect, 6)
+		Kit.outline(rect, 2)
 		local leaderstats = player:FindFirstChild("leaderstats") :: any
-		local locked = district.followers > (leaderstats and leaderstats.Followers.Value or 0)
+		local locked = district.followers > (leaderstats and leaderstats.Clout.Value or 0)
 		local title = string.gsub(name, "(%l)(%u)", "%1 %2")
-		Studs.label(rect, if locked then `🔒 {title}\n{district.followers}` else title, { TextSize = 12, ZIndex = 3 })
+		Kit.label(rect, if locked then `🔒 {title}\n{district.followers}` else title, { TextSize = 12, ZIndex = 3 })
 	end
 end
 
@@ -122,23 +177,31 @@ function Map.open()
 	Window.open("City Map", "🗺️", "purple")
 	local body = Window.clear()
 
-	local canvas = make("Frame", {
-		Size = UDim2.fromOffset(356, 356), Position = UDim2.fromOffset(2, 1), BackgroundColor3 = Color3.fromRGB(70, 190, 90),
-		ClipsDescendants = true,
+	local canvas = make("TextButton", {
+		Size = UDim2.fromOffset(356, 356), Position = UDim2.fromOffset(2, 1), BackgroundColor3 = Color3.fromRGB(22, 52, 60),
+		ClipsDescendants = true, Text = "", AutoButtonColor = false,
 	}, body)
-	Studs.round(canvas, 10)
-	Studs.outline(canvas, 4)
-	-- the sea south of the harbour
-	make("Frame", { Position = toMap(Vector3.new(MIN_X, 0, 760)), Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.fromRGB(50, 160, 230) }, canvas)
+	canvas.Activated:Connect(function(input)
+		if not input then
+			return
+		end
+		local x = (input.Position.X - canvas.AbsolutePosition.X) / canvas.AbsoluteSize.X
+		local z = (input.Position.Y - canvas.AbsolutePosition.Y) / canvas.AbsoluteSize.Y
+		State.target = Vector3.new(MIN_X + x * SPAN, 0, MIN_Z + z * SPAN)
+		sound("Click")
+		Hud.toast("Waypoint set. Follow the beam.")
+	end)
+	Kit.round(canvas, 10)
+	Kit.outline(canvas, 4)
 	districts(canvas)
-
-	for _, spot in (ReplicatedStorage:FindFirstChild("UploadSpots") :: Instance):GetChildren() do
-		pin(canvas, (spot :: Vector3Value).Value, "📶", 18)
+	for _, link in roads and roads.links or {} do
+		segment(canvas, node(roads.nodes[link[1]]), node(roads.nodes[link[2]]), 3, Color3.fromRGB(200, 210, 225), 3)
 	end
-	local home = ReplicatedStorage:GetAttribute("HomeDoorPosition")
-	if home then
-		pin(canvas, home, "🏠", 20)
+	for _, spot in Map.places() do
+		pin(canvas, spot.at, spot.icon, 20)
 	end
+	local routeLines: { Frame } = {}
+	local routeAt = 0
 
 	local listFrame = make("ScrollingFrame", {
 		Position = UDim2.fromOffset(368, 0), Size = UDim2.new(1, -368, 1, 0), BackgroundTransparency = 1, BorderSizePixel = 0,
@@ -148,7 +211,7 @@ function Map.open()
 	make("UIPadding", { PaddingTop = UDim.new(0, 4), PaddingLeft = UDim.new(0, 4), PaddingRight = UDim.new(0, 10) }, listFrame)
 
 	local cards: { [string]: any } = {}
-	local empty = Studs.label(listFrame, "No big moment right now.\nThe next one is announced soon!", {
+	local empty = Kit.label(listFrame, "No big moment right now.\nThe next one is announced soon!", {
 		Size = UDim2.new(1, 0, 0, 80), TextSize = 18,
 	})
 	local me = pin(canvas, Vector3.zero, "🔺", 20)
@@ -163,21 +226,21 @@ function Map.open()
 		table.clear(cards)
 		for order, occasion in occasions do
 			local moment = Moments[occasion.momentId]
-			local colors = Studs.Buttons[if occasion.live then "red" elseif moment.rarity == "Legendary" then "gold" else "blue"]
+			local colors = Kit.Buttons[if occasion.live then "red" elseif moment.rarity == "Legendary" then "gold" else "blue"]
 			local frame = make("Frame", { Size = UDim2.new(1, 0, 0, 116), LayoutOrder = order, BackgroundColor3 = Color3.new(1, 1, 1) }, listFrame)
-			Studs.round(frame, 12)
-			Studs.outline(frame, 3.5)
-			Studs.gradient(frame, colors[1], colors[2])
-			Studs.label(frame, "⭐ " .. moment.title, { Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 4), TextSize = 18 })
-			local info = Studs.label(frame, "", { Size = UDim2.new(1, -8, 0, 38), Position = UDim2.fromOffset(4, 30), TextSize = 16 })
-			Studs.button(frame, {
+			Kit.round(frame, 12)
+			Kit.outline(frame, 3.5)
+			Kit.gradient(frame, colors[1], colors[2])
+			Kit.label(frame, "⭐ " .. moment.title, { Size = UDim2.new(1, -8, 0, 26), Position = UDim2.fromOffset(4, 4), TextSize = 18 })
+			local info = Kit.label(frame, "", { Size = UDim2.new(1, -8, 0, 38), Position = UDim2.fromOffset(4, 30), TextSize = 16 })
+			Kit.button(frame, {
 				text = "Show me", color = "green", size = UDim2.new(1, -16, 0, 40), position = UDim2.fromOffset(8, 70),
 				onClick = function()
 					guide(occasion)
 				end,
 			})
 			local star = pin(canvas, occasion.origin.Position, "⭐", 34)
-			local timer = Studs.label(star, "", {
+			local timer = Kit.label(star, "", {
 				Size = UDim2.fromOffset(70, 20), AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.fromScale(0.5, 0.9),
 				TextSize = 15, ZIndex = 5,
 			})
@@ -216,6 +279,20 @@ function Map.open()
 		if here then
 			me.Position = toMap(here)
 		end
+		if os.clock() - routeAt > 0.5 then
+			routeAt = os.clock()
+			for _, line in routeLines do
+				line:Destroy()
+			end
+			table.clear(routeLines)
+			if State.target and here then
+				local last = here
+				for _, point in Route.find(roads, here, State.target) do
+					table.insert(routeLines, segment(canvas, last, point, 4, Color3.fromRGB(190, 110, 255), 4))
+					last = point
+				end
+			end
+		end
 		for _, other in Players:GetPlayers() do
 			local root = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 			local dot = others[other]
@@ -224,8 +301,8 @@ function Map.open()
 					dot = make("Frame", {
 						AnchorPoint = Vector2.new(0.5, 0.5), Size = UDim2.fromOffset(9, 9), BackgroundColor3 = Color3.new(1, 1, 1), ZIndex = 4,
 					}, canvas) :: Frame
-					Studs.round(dot, 5)
-					Studs.outline(dot, 2)
+					Kit.round(dot, 5)
+					Kit.outline(dot, 2)
 					others[other] = dot
 				end
 				dot.Position = toMap(root.Position)
@@ -236,11 +313,21 @@ end
 
 -- the next big moment, always on screen; tap it for the map
 function Map.start(open: () -> ())
-	local holder = Hud.holder(UDim2.fromOffset(460, 48), UDim2.new(0.5, 0, 0, 68), Vector2.new(0.5, 0))
-	local face, root, label = Studs.button(holder, {
+	local holder = Hud.holder(UDim2.fromOffset(460, 48), UDim2.new(0.5, 0, 0, 92), Vector2.new(0.5, 0))
+	local face, root, label = Kit.button(holder, {
 		text = "", color = "purple", textSize = 19, size = UDim2.fromScale(1, 1), onClick = open,
 	})
 	root.Visible = false
+
+	Net.get("Notice").OnClientEvent:Connect(function(kind, payload)
+		if kind == "radar" then
+			early[payload.momentId] = { origin = payload.origin, startsAt = payload.startsAt }
+			Hud.toast(`📡 Scanner: {Moments[payload.momentId].title} is coming. You heard it first!`, 5)
+		elseif kind == "waypoint" then
+			State.target = payload
+			Hud.toast("Waypoint set. Follow the beam.")
+		end
+	end)
 
 	-- world markers so the spot can be seen from far off, before anything starts
 	local markers: { [string]: { part: BasePart, label: TextLabel } } = {}
@@ -257,7 +344,7 @@ function Map.start(open: () -> ())
 		if first then
 			local status = if first.live then "LIVE" else clock(first.seconds)
 			label.Text = `⭐ {status} · {Moments[first.momentId].title} · {first.distance} studs`
-			Studs.recolor(face, if first.live then "red" else "purple")
+			Kit.recolor(face, if first.live then "red" else "purple")
 		end
 		local wanted = {}
 		for _, occasion in occasions do
@@ -269,11 +356,11 @@ function Map.start(open: () -> ())
 			if not marker then
 				local part = make("Part", {
 					Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 0.6,
-					Material = Enum.Material.Neon, Color = Studs.Gold, Shape = Enum.PartType.Cylinder,
+					Material = Enum.Material.Neon, Color = Kit.Gold, Shape = Enum.PartType.Cylinder,
 					Size = Vector3.new(120, 3, 3), CFrame = CFrame.new(occasion.origin.Position + Vector3.new(0, 70, 0)) * CFrame.Angles(0, 0, math.pi / 2),
 				}, workspace)
 				local billboard = make("BillboardGui", { Size = UDim2.fromOffset(240, 60), AlwaysOnTop = true, MaxDistance = 2500, StudsOffsetWorldSpace = Vector3.new(0, -52, 0) }, part)
-				marker = { part = part, label = Studs.label(billboard, "", { TextSize = 20, TextColor3 = Studs.Gold }) }
+				marker = { part = part, label = Kit.label(billboard, "", { TextSize = 20, TextColor3 = Kit.Gold }) }
 				markers[occasion.momentId] = marker
 			end
 			marker.label.Text = `⭐ {Moments[occasion.momentId].title}\n{clock(occasion.seconds)}`

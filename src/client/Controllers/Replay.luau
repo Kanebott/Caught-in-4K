@@ -7,7 +7,7 @@ local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local MomentPath = require(ReplicatedStorage.Shared.MomentPath)
 local ActorModels = require(script.Parent.ActorModels)
 local MomentRenderer = require(script.Parent.MomentRenderer)
-local Studs = require(script.Parent.Parent.UI.Studs)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local Hud = require(script.Parent.Hud)
 
 local Replay = {}
@@ -52,7 +52,7 @@ function Replay.play(clip: any)
 	end
 	stopCurrent = stop
 
-	local _, root = Studs.button(Hud.gui(), {
+	local _, root = Kit.button(Hud.gui(), {
 		text = `⏹ Close replay · {clip.clicks} clicks`, color = "red", size = UDim2.fromOffset(260, 52),
 		anchorPoint = Vector2.new(0.5, 1), position = UDim2.new(0.5, 0, 1, -30), onClick = stop,
 	})

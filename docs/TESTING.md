@@ -7,24 +7,32 @@ Headless checks: `lune run tests/run`.
 
 ## 1. First two minutes (Play)
 1. A "❗" is by the spawn within a few seconds; a beam leads to it (to a big moment if you picked one on the map).
-2. Press Q (or the Camera button). The white frame appears. Press R, keep the gull and the worker inside, press R again after the payoff.
+2. Press the Phone button, then Camera. The white frame appears. Press R, keep the gull and the worker inside, press R again after the payoff.
 3. A rating message shows what you caught, with hook and payoff ticks.
-4. Walk to a gold Wi-Fi pad, press E, pick a caption. Clicks, cash and followers appear; your character celebrates.
+4. Walk to the gold Newsroom pad, press E, pick a caption. Clicks, cash and followers appear; your character celebrates.
 Pass if a new person manages this within 2 minutes without help.
 
 ## 2. The new GUI, the map and free filming
-- Left side has five buttons: Daily Rewards, Shop, Index, Map, Home. Each opens one big window with tabs on its right; X or a click outside closes it. Check desktop and a phone-size screen.
+- Left side has three buttons: Phone, Daily, Shop. Daily and Shop open one big window with tabs on its right; X or a click outside closes it. Check desktop and a phone-size screen.
 - About 25 s after joining, a big moment is announced: banner under the counters, a gold column in the city, a star on the map (M). "Show me" draws a beam. It starts when you get within 45 studs, or when the countdown ends.
 - Film anything (a wall, townspeople, a friend jumping, a slip): you always get a rating, and uploading gives clicks, followers and likes. The same scene twice earns much less.
 - Walking is 28 studs/s (was 16). Vehicles are faster too.
 
 ## 3. Your house and the world
 - A house with your name stands on your own plot in the Homes district. Walk in, or Home > Go. Buy furniture, place and rotate it, watch a screen, move to a bigger tier (the house is rebuilt).
-- Index, Shop and Home tabs: claim the daily reward, buy and equip gear, ride, fly the drone (Q, then WASD, E up, C down, right mouse to look).
+- Index, Shop and Home tabs: claim the daily reward, buy and equip gear, ride, fly the drone (Phone > Camera, then WASD, E up, C down, right mouse to look).
 - Tools (keys 1, 2, 3, or Shop > Tools): banana, pigeons, horn.
 - Walk toward Cape City with few followers: you are sent back with a message.
 - Test tab > Start 2 players: two houses, photobomb, film-off, visit and like, leaderboard and crown, gift list.
 - To get money while testing, temporarily raise `DailyRewards` in `Config/Game` (the leaderboard numbers are display only).
+
+## 3b. The rework (see REWORK.md)
+- No studs anywhere. Every phone app opens; GPS: click the map and follow the route.
+- Buy a tuning level at the Mechanic, ride, feel it; max a car and rebirth it.
+- Film until the card is full. Upload at the Newsroom (+25 %, billboard) and at home on a desk (faster).
+- Buy a property (raise DailyRewards to get money), Go, upload there, frame a clip, collect Ad Revenue later.
+- Post a clip; with two players, watch and like it. Open a press conference and visit.
+- Watch dusk (on the hour's half) and that walking looks normal after leaving a vehicle.
 
 ## Atmosphere and colour
 - Walk between districts: tint and haze shift over a few seconds; drifting specks differ per district.

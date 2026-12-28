@@ -1,10 +1,10 @@
--- Opens at the Wi-Fi spot: pick a preset caption, upload, see the click breakdown.
+-- Opens at the Newsroom or your PC: pick a preset caption, upload, see the click breakdown.
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Studs = require(script.Parent.Parent.UI.Studs)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local State = require(script.Parent.State)
 local Window = require(script.Parent.Parent.UI.Window)
 local Hud = require(script.Parent.Hud)
@@ -32,7 +32,7 @@ local function showCaptions()
 	end
 	local body = open("Upload", "🚀")
 	local moment = clip.momentId and Moments[clip.momentId]
-	Studs.label(body, `{clip.rating}  {clip.title}\nPick the caption:`, { Size = UDim2.new(1, 0, 0, 64), TextSize = 24 })
+	Kit.label(body, `{clip.rating}  {clip.title}\nPick the caption:`, { Size = UDim2.new(1, 0, 0, 64), TextSize = 24 })
 	local random = Random.new()
 	local options
 	if moment then
@@ -51,7 +51,7 @@ local function showCaptions()
 	end
 	random:Shuffle(options)
 	for index, caption in options do
-		Studs.button(body, {
+		Kit.button(body, {
 			text = caption, color = "purple", textSize = 22, size = UDim2.new(1, -20, 0, 70),
 			position = UDim2.new(0, 10, 0, 80 + (index - 1) * 84),
 			onClick = function()
@@ -64,19 +64,19 @@ end
 
 local function showResult(result)
 	local body = open(result.rating, "🚀")
-	Studs.label(body, `{result.clicks} CLICKS`, { Size = UDim2.new(1, 0, 0, 56), TextSize = 46, TextColor3 = Studs.Gold })
-	Studs.label(body, result.title, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 56), TextSize = 20 })
+	Kit.label(body, `{result.clicks} CLICKS`, { Size = UDim2.new(1, 0, 0, 56), TextSize = 46, TextColor3 = Kit.Gold })
+	Kit.label(body, result.title, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 56), TextSize = 20 })
 	local lines = {}
 	for _, part in result.parts do
 		table.insert(lines, string.format("%s  x%.2f", part.label, part.multiplier))
 	end
-	Studs.label(body, table.concat(lines, "\n"), {
-		Size = UDim2.new(1, 0, 1, -218), Position = UDim2.fromOffset(0, 90), TextSize = 18, TextColor3 = Studs.Dim,
+	Kit.label(body, table.concat(lines, "\n"), {
+		Size = UDim2.new(1, 0, 1, -218), Position = UDim2.fromOffset(0, 90), TextSize = 18, TextColor3 = Kit.Dim,
 	})
-	Studs.label(body, `+{result.followers} 👥    +{result.likes} ❤️    +{result.cash} 💵`, {
-		Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 1, -118), TextSize = 30, TextColor3 = Studs.Green,
+	Kit.label(body, `+{result.followers} 👥    +{result.likes} ❤️    +{result.cash} 🖱️`, {
+		Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 1, -118), TextSize = 30, TextColor3 = Kit.Green,
 	})
-	Studs.button(body, {
+	Kit.button(body, {
 		text = "Film more!", color = "green", textSize = 26, size = UDim2.new(0.6, 0, 0, 62),
 		anchorPoint = Vector2.new(0.5, 1), position = UDim2.fromScale(0.5, 1),
 		onClick = Window.close,
@@ -92,10 +92,11 @@ local function victory(pose: string)
 		return
 	end
 	humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+	-- turn only: tipping the body over can leave the character stumbling
 	if pose == "spin" then
 		rootPart.AssemblyAngularVelocity = Vector3.new(0, 25, 0)
 	elseif pose == "backflip" then
-		rootPart.AssemblyAngularVelocity = rootPart.CFrame.RightVector * 12
+		rootPart.AssemblyAngularVelocity = Vector3.new(0, 40, 0)
 	end
 end
 

@@ -6,6 +6,7 @@ local Config = require(ReplicatedStorage.Shared.Config.Game)
 local Gear = require(ReplicatedStorage.Shared.Config.Gear)
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Career = require(ReplicatedStorage.Shared.Config.Career)
 local ClipJudge = require(ReplicatedStorage.Shared.ClipJudge)
 local Framing = require(ReplicatedStorage.Shared.Framing)
 local SceneJudge = require(ReplicatedStorage.Shared.SceneJudge)
@@ -65,7 +66,8 @@ local function maxSeconds(player: Player): number
 end
 
 local function capacity(player: Player): number
-	return Config.Camera.MaxClipsHeld + (if player:GetAttribute("Pass_ExtraClips") then 2 else 0)
+	local data = Data.get(player)
+	return byId(Career.Cards, data and data.card).clips + (if player:GetAttribute("Pass_ExtraClips") then 2 else 0)
 end
 
 local function send(player: Player)
@@ -74,6 +76,7 @@ local function send(player: Player)
 		clips = held[player] or {},
 		fov = Clips.lens(player),
 		maxSeconds = maxSeconds(player),
+		capacity = capacity(player),
 	})
 end
 Clips.send = send
@@ -119,7 +122,7 @@ local function stop(player: Player)
 	local bombers = photobombers(player, recording)
 	for _, bomber in bombers do
 		Stats.add(bomber, "followers", 5, "photobomb")
-		Net.get("Notice"):FireClient(bomber, "toast", "📸 You photobombed " .. player.DisplayName .. "! +5 followers")
+		Net.get("Notice"):FireClient(bomber, "toast", "📸 You photobombed " .. player.DisplayName .. "! +5 Clout")
 	end
 
 	-- compact camera path for replays: seconds after the moment (or clip) started, then the CFrame
@@ -153,10 +156,8 @@ local function stop(player: Player)
 		clip.ending = run.ending
 		clip.origin = run.origin
 	end
+	clip.night = ReplicatedStorage:GetAttribute("Night") == true
 	table.insert(list, clip)
-	while #list > capacity(player) do
-		table.remove(list, 1)
-	end
 	Stats.funnel(player, 3)
 	Net.get("Notice"):FireClient(player, "clip", clip)
 	send(player)
@@ -166,12 +167,20 @@ local function start(player: Player)
 	if recordings[player] or not Data.get(player) then
 		return
 	end
+	if #(held[player] or {}) >= capacity(player) then
+		Net.get("Notice"):FireClient(player, "toast", "💾 SD card full. Upload a clip or buy a bigger card.")
+		send(player)
+		return
+	end
 	local recording = { startedAt = workspace:GetServerTimeNow(), samples = {}, bombs = {}, seen = {}, fov = Clips.lens(player) }
 	recordings[player] = recording
 	local data = Data.get(player) :: any
-	local camera = Props.hold(player.Character, "Camera_" .. data.camera, "HeldCamera")
+	local camera = Props.hold(player.Character, "Gear_" .. data.camera, "HeldCamera")
+		or Props.hold(player.Character, "Camera_" .. data.camera, "HeldCamera")
 	if camera and data.lens ~= "Stock" and camera.PrimaryPart then
-		Props.weld("Lens_" .. data.lens, camera.PrimaryPart, CFrame.new(0, 0, -0.4), camera)
+		if not Props.weld("Gear_" .. data.lens, camera.PrimaryPart, CFrame.new(0, 0, -0.4), camera) then
+			Props.weld("Lens_" .. string.gsub(data.lens, "^Lens", ""), camera.PrimaryPart, CFrame.new(0, 0, -0.4), camera)
+		end
 	end
 	Stats.funnel(player, 2)
 	send(player)

@@ -9,8 +9,8 @@ local Stats = {}
 local funnelSteps = { "Joined", "StartedRecording", "CaughtMoment", "Uploaded", "UploadedAgain" }
 local reached: { [Player]: number } = {}
 
-local mirrored = { "followers", "likes", "cash", "clicks", "reputation" }
-local names = { followers = "Followers", likes = "Likes", clicks = "Clicks", cash = "Cash", reputation = "Reputation" }
+local mirrored = { "followers", "likes", "cash", "reputation" }
+local names = { followers = "Clout", likes = "Likes", cash = "Clicks", reputation = "Reputation" }
 
 function Stats.funnel(player: Player, step: number)
 	if (reached[player] or 0) >= step then
@@ -51,7 +51,7 @@ function Stats.add(player: Player, currency: string, amount: number, reason: str
 		pcall(function()
 			AnalyticsService:LogEconomyEvent(player,
 				if amount > 0 then Enum.AnalyticsEconomyFlowType.Source else Enum.AnalyticsEconomyFlowType.Sink,
-				"Cash", math.abs(amount), data.cash,
+				"Clicks", math.abs(amount), data.cash,
 				if amount > 0 then Enum.AnalyticsEconomyTransactionType.Gameplay.Name else Enum.AnalyticsEconomyTransactionType.Shop.Name,
 				reason)
 		end)

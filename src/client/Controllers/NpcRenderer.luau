@@ -74,7 +74,8 @@ local function update()
 			if direction.Magnitude > 0.1 and alpha < 1 then
 				npc.facing = math.atan2(-direction.X, -direction.Z)
 			end
-			local bob = if alpha < 1 then math.abs(math.sin(now * 9)) * 0.3
+			-- jointed people have a walk cycle of their own; bobbing on top made them hop
+			local bob = if alpha < 1 then (if npc.model:FindFirstChildWhichIsA("Motor6D", true) then 0 else math.abs(math.sin(now * 9)) * 0.3)
 				elseif behaviour == "cheer" or behaviour == "laugh" or behaviour == "busk" then math.abs(math.sin(now * 6)) * 0.8
 				else 0
 			local drop = if behaviour == "sit" and alpha >= 1 then -1.2 else 0

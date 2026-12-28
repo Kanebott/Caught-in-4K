@@ -1,40 +1,44 @@
 --[[
-Five buttons on the left open five windows. Pages come from the server as rows;
-this draws them as cards, offer banners, day tiles or a list.
+The HUD buttons (phone, daily, shop) and the windows. Pages come from the server
+as rows; this draws them as cards, offer banners, day tiles or a list.
 ]]
 local ExperienceNotificationService = game:GetService("ExperienceNotificationService")
+local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local SocialService = game:GetService("SocialService")
 local UserInputService = game:GetService("UserInputService")
 
 local Net = require(ReplicatedStorage.Shared.Net)
-local Studs = require(script.Parent.Parent.UI.Studs)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local Window = require(script.Parent.Parent.UI.Window)
 local Hud = require(script.Parent.Hud)
 local Map = require(script.Parent.Map)
 local Replay = require(script.Parent.Replay)
+local Phone = require(script.Parent.Phone)
+local Radar = require(script.Parent.Radar)
+local CameraController = require(script.Parent.CameraController)
 local sound = require(script.Parent.Sound)
 
 local Menu = {}
 local player = Players.LocalPlayer
-local make = Studs.make
+local make = Kit.make
 
 local windows = {
 	daily = { title = "Daily Rewards", icon = "🎁", color = "blue", tabs = {
 		{ "Rewards", "daily", "gold", "days" }, { "Contracts", "contracts", "green", "list" }, { "Event", "event", "purple", "banner" },
 	} },
 	shop = { title = "Shop", icon = "🛒", color = "pink", tabs = {
-		{ "Cameras", "gear", "blue", "grid" }, { "Rides", "vehicles", "orange", "grid" }, { "Robux", "shop", "green", "banner" },
+		{ "Cameras", "gear", "blue", "grid" }, { "Kit", "kit", "teal", "grid" }, { "Rides", "vehicles", "orange", "grid" }, { "Robux", "shop", "green", "banner" },
 		{ "Tools", "tools", "purple", "grid" }, { "Trade", "trade", "teal", "list" },
 	} },
 	index = { title = "Index", icon = "📘", color = "blue", tabs = {
 		{ "Common", "index_Common", "grey", "grid" }, { "Uncommon", "index_Uncommon", "green", "grid" },
 		{ "Rare", "index_Rare", "blue", "grid" }, { "Legendary", "index_Legendary", "gold", "grid" },
-		{ "Moods", "album", "pink", "grid" }, { "My clips", "clips", "purple", "grid" }, { "Ranking", "leaderboard", "red", "list" },
+		{ "Moods", "album", "pink", "grid" }, { "My clips", "clips", "purple", "list" }, { "Ranking", "leaderboard", "red", "list" },
 	} },
 	home = { title = "My Home", icon = "🏠", color = "orange", tabs = {
-		{ "Home", "home", "orange", "banner" }, { "Furniture", "furniture", "purple", "grid" },
+		{ "Home", "home", "orange", "banner" }, { "Furniture", "furniture", "purple", "grid" }, { "Property", "property", "blue", "list" },
 	} },
 }
 
@@ -113,7 +117,7 @@ local function buttonRow(parent: Instance, buttons: { any }, size: UDim2, positi
 		HorizontalAlignment = Enum.HorizontalAlignment.Right,
 	}, row)
 	for i, button in buttons do
-		Studs.button(row, {
+		Kit.button(row, {
 			text = button.label, color = button.color or "blue", textSize = 18, layoutOrder = i,
 			size = UDim2.new(1 / #buttons, -8 * (#buttons - 1) / #buttons, 1, 0),
 			onClick = function()
@@ -136,16 +140,16 @@ end
 
 local function tile(parent: Instance, order: number, color: string?): Frame
 	local card = make("Frame", { LayoutOrder = order, BackgroundColor3 = Color3.new(1, 1, 1) }, parent)
-	Studs.round(card, 12)
-	Studs.outline(card, 4)
-	local colors = color and Studs.Buttons[color]
-	Studs.gradient(card, if colors then colors[1] else Color3.fromRGB(74, 78, 92), if colors then colors[2] else Color3.fromRGB(44, 46, 58))
+	Kit.round(card, 12)
+	Kit.outline(card, 4)
+	local colors = color and Kit.Buttons[color]
+	Kit.gradient(card, if colors then colors[1] else Color3.fromRGB(74, 78, 92), if colors then colors[2] else Color3.fromRGB(44, 46, 58))
 	return card
 end
 
 local function burst(parent: Instance, position: UDim2, size: number, transparency: number)
 	make("ImageLabel", {
-		BackgroundTransparency = 1, Image = Studs.RAYS, AnchorPoint = Vector2.new(0.5, 0.5), Position = position,
+		BackgroundTransparency = 1, Image = Kit.RAYS, AnchorPoint = Vector2.new(0.5, 0.5), Position = position,
 		Size = UDim2.fromOffset(size, size), ImageTransparency = transparency,
 	}, parent)
 end
@@ -167,11 +171,11 @@ local function grid(body: Frame, rows: { any }, default: string)
 		burst(card, UDim2.new(0.5, 0, 0, 56), 150, 0.82)
 		local hasButtons = row.buttons and #row.buttons > 0
 		picture(card, icon or default, UDim2.new(0.5, 0, 0, 40), 58)
-		Studs.label(card, text, { Size = UDim2.new(1, -8, 0, 36), Position = UDim2.fromOffset(4, 72), TextSize = 16 })
+		Kit.label(card, text, { Size = UDim2.new(1, -8, 0, 36), Position = UDim2.fromOffset(4, 72), TextSize = 16 })
 		if row.sub then
-			Studs.label(card, row.sub, {
+			Kit.label(card, row.sub, {
 				Size = UDim2.new(1, -8, 0, if hasButtons then 18 else 40), Position = UDim2.fromOffset(4, 108),
-				TextSize = 13, TextColor3 = Studs.Dim,
+				TextSize = 13, TextColor3 = Kit.Dim,
 			})
 		end
 		if hasButtons then
@@ -188,17 +192,16 @@ local function banners(body: Frame, rows: { any }, default: string)
 		local card = tile(scroll, order, BANNERS[(order - 1) % #BANNERS + 1])
 		card.Size = UDim2.new(1, 0, 0, 104)
 		card.ClipsDescendants = true
-		Studs.studs(card, 0.75, 12)
 		burst(card, UDim2.fromOffset(56, 52), 170, 0.6)
 		picture(card, icon or default, UDim2.fromOffset(56, 50), 68)
 		local buttons = row.buttons or {}
 		local wide = #buttons * 118
-		Studs.label(card, text, {
+		Kit.label(card, text, {
 			Size = UDim2.new(1, -118 - wide, 0, 44), Position = UDim2.fromOffset(110, 10), TextSize = 24,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
 		if row.sub then
-			Studs.label(card, row.sub, {
+			Kit.label(card, row.sub, {
 				Size = UDim2.new(1, -118 - wide, 0, 40), Position = UDim2.fromOffset(110, 56), TextSize = 16,
 				TextXAlignment = Enum.TextXAlignment.Left,
 			})
@@ -217,7 +220,7 @@ local function list(body: Frame, rows: { any })
 		frame.Size = UDim2.new(1, 0, 0, if row.sub then 68 else 52)
 		local buttons = row.buttons or {}
 		local wide = #buttons * 112
-		Studs.label(frame, row.text .. (if row.sub then "\n" .. row.sub else ""), {
+		Kit.label(frame, row.text .. (if row.sub then "\n" .. row.sub else ""), {
 			Size = UDim2.new(1, -wide - 24, 1, 0), Position = UDim2.fromOffset(12, 0), TextSize = 18,
 			TextXAlignment = Enum.TextXAlignment.Left,
 		})
@@ -236,11 +239,10 @@ local function days(body: Frame, rows: { any })
 		card.Size = if big then UDim2.new(0.27, -6, 1, -8) else UDim2.new(0.243, -10, 0.5, -10)
 		card.Position = if big then UDim2.new(0.73, 2, 0, 4) else UDim2.new(column * 0.243, 4, line * 0.5, 4)
 		card.ClipsDescendants = true
-		Studs.studs(card, 0.75, 12)
 		burst(card, UDim2.fromScale(0.5, 0.45), if big then 340 else 180, 0.65)
-		Studs.label(card, row.text, { Size = UDim2.new(1, 0, 0, 30), TextSize = 21 })
+		Kit.label(card, row.text, { Size = UDim2.new(1, 0, 0, 30), TextSize = 21 })
 		picture(card, row.icon or "🪙", UDim2.fromScale(0.5, 0.42), if big then 100 else 56)
-		Studs.label(card, row.sub or "", { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -66), TextSize = 18 })
+		Kit.label(card, row.sub or "", { Size = UDim2.new(1, 0, 0, 22), Position = UDim2.new(0, 0, 1, -66), TextSize = 18 })
 		if row.buttons then
 			buttonRow(card, row.buttons, UDim2.new(1, -14, 0, 38), UDim2.new(0.5, 0, 1, -4), Vector2.new(0.5, 1))
 		end
@@ -298,8 +300,12 @@ function Menu.show(name: string, index: number, refresh: boolean?)
 	end)
 end
 
--- opens whichever window holds this server page
+-- shows a server page: on the phone if it is up or nothing else has it, else in its window
 function Menu.open(page: string)
+	if Phone.isOpen() and Phone.has(page) then
+		Phone.openPage(page)
+		return
+	end
 	for name, window in windows do
 		for i, tab in window.tabs do
 			if tab[2] == page then
@@ -308,16 +314,31 @@ function Menu.open(page: string)
 			end
 		end
 	end
+	Phone.openPage(page)
 end
 
 function Menu.openMap()
 	current = nil
+	Phone.close()
 	Hud.setVisible(false)
 	Map.open()
 end
 
+local function apps()
+	Phone.register({ title = "Camera", icon = "📷", color = "gold", run = function()
+		CameraController.setViewfinder(true)
+	end })
+	Phone.register({ title = "CloutFeed", icon = "📱", color = "pink", tabs = { { "Feed", "feed" }, { "My clips", "clips" } } })
+	Phone.register({ title = "GPS", icon = "🗺️", color = "purple", run = Menu.openMap })
+	Phone.register({ title = "Garage", icon = "🚗", color = "orange", tabs = { { "Rides", "vehicles" }, { "Tuning", "tuning" } } })
+	Phone.register({ title = "Property", icon = "🏠", color = "teal", tabs = { { "Property", "property" }, { "Home", "home" }, { "Decor", "furniture" } } })
+	Phone.register({ title = "Index", icon = "📘", color = "blue", run = function()
+		Menu.show("index", 1)
+	end })
+end
+
 local function tileButton(parent: Instance, icon: string, caption: string, color: string, size: UDim2, position: UDim2, run: () -> ()): Frame
-	local _, root = Studs.button(parent, {
+	local _, root = Kit.button(parent, {
 		text = "", color = color, size = size, position = position,
 		onClick = function()
 			sound("Click")
@@ -331,7 +352,7 @@ local function tileButton(parent: Instance, icon: string, caption: string, color
 		Size = if wide then UDim2.fromOffset(52, 52) else UDim2.new(1, 0, 0.66, 0),
 		Position = if wide then UDim2.fromOffset(8, 4) else UDim2.fromOffset(0, 2),
 	}, face)
-	Studs.label(face, caption, {
+	Kit.label(face, caption, {
 		Size = if wide then UDim2.new(1, -66, 1, 0) else UDim2.new(1, 0, 0.36, 0),
 		Position = if wide then UDim2.fromOffset(62, 0) else UDim2.fromScale(0, 0.64),
 		TextSize = if wide then 22 else 19, ZIndex = 3,
@@ -342,28 +363,28 @@ end
 function Menu.start()
 	local gui = Hud.gui()
 
+	apps()
 	local column = make("Frame", {
 		AnchorPoint = Vector2.new(0, 0.5), Position = UDim2.new(0, 14, 0.46, 0), Size = UDim2.fromOffset(180, 248),
 		BackgroundTransparency = 1,
 	}, gui)
 	Hud.scale(column)
-	local daily = tileButton(column, "🎁", "Daily Rewards", "green", UDim2.fromOffset(180, 66), UDim2.new(), function()
+	tileButton(column, "📱", "Phone", "purple", UDim2.fromOffset(180, 82), UDim2.new(), function()
+		Window.close()
+		Phone.toggle()
+	end)
+	local daily = tileButton(column, "🎁", "Daily", "green", UDim2.fromOffset(86, 82), UDim2.fromOffset(0, 92), function()
+		Phone.close()
 		Menu.show("daily", 1)
 	end)
 	local dot = make("Frame", {
 		Size = UDim2.fromOffset(22, 22), Position = UDim2.new(1, -14, 0, -8), BackgroundColor3 = Color3.fromRGB(255, 40, 60), ZIndex = 4,
 	}, daily)
-	Studs.round(dot, 11)
-	Studs.outline(dot, 3)
-	tileButton(column, "🛒", "Shop", "red", UDim2.fromOffset(86, 82), UDim2.fromOffset(0, 76), function()
+	Kit.round(dot, 11)
+	Kit.outline(dot, 2)
+	tileButton(column, "🛒", "Shop", "red", UDim2.fromOffset(86, 82), UDim2.fromOffset(94, 92), function()
+		Phone.close()
 		Menu.show("shop", 1)
-	end)
-	tileButton(column, "📘", "Index", "blue", UDim2.fromOffset(86, 82), UDim2.fromOffset(94, 76), function()
-		Menu.show("index", 1)
-	end)
-	tileButton(column, "🗺️", "Map", "purple", UDim2.fromOffset(86, 82), UDim2.fromOffset(0, 166), Menu.openMap)
-	tileButton(column, "🏠", "Home", "orange", UDim2.fromOffset(86, 82), UDim2.fromOffset(94, 166), function()
-		Menu.show("home", 1)
 	end)
 
 	Window.onClose = function()
@@ -379,6 +400,13 @@ function Menu.start()
 		current = nil
 	end
 	Map.start(Menu.openMap)
+	Radar.start(Menu.openMap)
+	ContextActionService:BindAction("TogglePhone", function(_, inputState)
+		if inputState == Enum.UserInputState.Begin then
+			Window.close()
+			Phone.toggle()
+		end
+	end, false, Enum.KeyCode.ButtonY)
 
 	UserInputService.InputBegan:Connect(function(input, handled)
 		if handled then
@@ -403,6 +431,7 @@ function Menu.start()
 			Menu.open(payload)
 		elseif kind == "replay" then
 			Window.close()
+			Phone.close()
 			Replay.play(payload)
 		elseif kind == "uploaded" and not askedToNotify then
 			-- after a success, never before

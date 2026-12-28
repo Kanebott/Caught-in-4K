@@ -21,6 +21,6 @@
       "Stud": { "$path": "assets/materials/Stud.rbxmx" },
       "StudFine": { "$path": "assets/materials/StudFine.rbxmx" }
     },
-    "Lighting": { "$properties": { "ClockTime": 14, "Brightness": 2 } }
+    "Lighting": { "$properties": { "ClockTime": 14, "Brightness": 2, "Technology": "Future" } }
   }
 }

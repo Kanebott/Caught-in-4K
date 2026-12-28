@@ -18,7 +18,7 @@ return {
 		{
 			title = "Season 1: The Crash", universe = "CapeCity",
 			rewards = {
-				{ points = 5, cash = 150 }, { points = 15, cash = 400 },
+				{ points = 5, cash = 1500 }, { points = 15, cash = 4000 },
 				{ points = 30, item = { id = "S1Title", title = "Title: First Witness" } },
 				{ points = 60, item = { id = "S1Van", title = "Crash Wrap (van skin)" } },
 			},
@@ -26,7 +26,7 @@ return {
 		{
 			title = "Season 2: Neon Nights", universe = "NeonFuture",
 			rewards = {
-				{ points = 5, cash = 200 }, { points = 15, cash = 500 },
+				{ points = 5, cash = 2000 }, { points = 15, cash = 5000 },
 				{ points = 30, item = { id = "S2Title", title = "Title: Night Owl" } },
 				{ points = 60, item = { id = "S2Drone", title = "Neon Drone skin" } },
 			},

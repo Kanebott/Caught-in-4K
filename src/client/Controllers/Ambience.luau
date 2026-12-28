@@ -105,7 +105,7 @@ end
 
 local function makeFlocks()
 	local flocks = {}
-	for _, spot in Config.Flocks do
+	for _, spot in (World.info and World.info.Flocks) or Config.Flocks do
 		local flock = { at = Vector3.new(spot.x, 0.4, spot.z), birds = {}, away = false }
 		local assets = ReplicatedStorage:FindFirstChild("Assets")
 		local pigeon = assets and assets:FindFirstChild("Models") and assets.Models:FindFirstChild("Pigeon")

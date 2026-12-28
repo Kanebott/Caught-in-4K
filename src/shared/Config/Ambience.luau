@@ -5,7 +5,7 @@ seconds, so it is felt more than noticed. Sound ids live in assets/SoundIds.luau
 local rgb = Color3.fromRGB
 
 return {
-	-- The one "look here" colour: Wi-Fi spots, moments, subjects and the guide beam.
+	-- The one "look here" colour: the Newsroom, moments, subjects and the guide beam.
 	Accent = rgb(255, 205, 80),
 	BlendSeconds = 4,
 	Districts = {

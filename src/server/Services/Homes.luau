@@ -10,6 +10,9 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Config = require(ReplicatedStorage.Shared.Config.Homes)
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Net = require(ReplicatedStorage.Shared.Net)
+local Career = require(ReplicatedStorage.Shared.Config.Career)
+local Gear = require(ReplicatedStorage.Shared.Config.Gear)
+local EconomyMath = require(ReplicatedStorage.Shared.Logic.Economy)
 
 local Data = require(script.Parent.Data)
 local Stats = require(script.Parent.Stats)
@@ -18,6 +21,10 @@ local World = require(script.Parent.World)
 local Props = require(script.Parent.Props)
 
 local Homes = {}
+
+-- property interiors are built far away from the city, one spot per player
+local AWAY = Vector3.new(9000, 600, 0)
+local interiors: { [Player]: { id: string, model: Model, base: CFrame } } = {}
 
 local rooms: { [Player]: Model } = {}
 local plots: { [number]: Player } = {}
@@ -45,7 +52,6 @@ local function part(parent: Instance, size: Vector3, cframe: CFrame, color: Colo
 	p.CFrame = cframe
 	p.Color = color
 	p.Material = Enum.Material.SmoothPlastic
-	p.TopSurface = Enum.SurfaceType.Studs
 	p.Parent = parent
 	return p
 end
@@ -179,6 +185,71 @@ local function sign(model: Model, door: BasePart, owner: Player)
 	end)
 end
 
+local function uploadPrompt(on: BasePart)
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "UploadPrompt"
+	prompt.ActionText = "Upload from home"
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = on
+end
+
+local function showPhoto(on: BasePart, text: string)
+	local gui = Instance.new("SurfaceGui")
+	gui.Face = Enum.NormalId.Front
+	gui.Parent = on
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundColor3 = Color3.fromRGB(16, 18, 26)
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.Font = Enum.Font.GothamBold
+	label.TextScaled = true
+	label.Text = if text == "" then "Frame a clip\nfrom My clips" else text
+	label.Parent = gui
+end
+
+-- the showroom: your best vehicles on the garage spots, lit from above
+local function parkGarage(player: Player, model: Model, spaces: number)
+	local data = Data.get(player)
+	local shown = 0
+	for i = #Gear.Vehicles, 1, -1 do
+		local entry = Gear.Vehicles[i]
+		if shown >= spaces or not data or entry.range or not (data.owned[entry.id] or entry.cost == 0) then
+			continue
+		end
+		local spot = find(model, "Garage_" .. (shown + 1)) or find(model, "Garage_1")
+		if not spot then
+			return
+		end
+		local ground = spot.CFrame * CFrame.new(0, -spot.Size.Y / 2, 0)
+		if not find(model, "Garage_" .. (shown + 1)) then
+			ground *= CFrame.new(shown * 9, 0, 0) -- more cars than marked spots: line them up
+		end
+		local press = (data.prestige[entry.id] or 0) > 0
+		local parked = press and Props.place("Vehicle_" .. entry.id .. "_Press", ground, model)
+			or Props.place("Vehicle_" .. entry.id, ground, model)
+		if parked then
+			-- display only: hundreds of small parts that nothing should bump into or raycast
+			for _, piece in parked:GetDescendants() do
+				if piece:IsA("BasePart") then
+					piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
+				end
+			end
+		else
+			local colour = if press then Color3.fromRGB(20, 20, 24) else Color3.fromHSV((i % 9) / 9, 0.6, 0.9)
+			part(model, Vector3.new(4, 1.5, 6), ground * CFrame.new(0, 0.75, 0), colour, entry.id)
+		end
+		local lamp = part(model, Vector3.new(1, 0.4, 1), ground * CFrame.new(0, 11, 0), Color3.fromRGB(255, 245, 220), "Spot")
+		lamp.CanCollide = false
+		local light = Instance.new("SpotLight")
+		light.Face = Enum.NormalId.Bottom
+		light.Range = 16
+		light.Angle = 70
+		light.Parent = lamp
+		shown += 1
+	end
+end
+
 local function build(player: Player): Model?
 	local data = Data.get(player)
 	local index = data and claimPlot(player)
@@ -196,6 +267,7 @@ local function build(player: Player): Model?
 	bases[player] = base
 	local w, d = tier.width, tier.depth
 
+	local framed = 0
 	for _, placed in data.home.layout do
 		local item = byId(Config.Furniture, placed.id)
 		if item then
@@ -204,9 +276,28 @@ local function build(player: Player): Model?
 			local x = math.clamp(placed.x, -w / 2 + 2, w / 2 - 2)
 			local z = math.clamp(placed.z, -d / 2 + 2, d / 2 - 2)
 			local cf = base * CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(placed.r), 0)
-			if not Props.place("Furniture_" .. item.id, cf, model) then
+			local art = Props.place("Furniture_" .. item.id, cf, model)
+			local shown: BasePart? = art and (art.PrimaryPart :: BasePart)
+			if not art then
 				local furniture = part(model, size, cf * CFrame.new(0, size.Y / 2, 0), Color3.fromRGB(item.color[1], item.color[2], item.color[3]))
 				furniture.Name = item.id
+				shown = furniture
+			end
+			if Career.Desks[item.id] and shown then
+				uploadPrompt(shown)
+			end
+			local slots = Career.Frames.Slots[item.id]
+			if slots and shown then
+				local picture = art and art:FindFirstChild("Picture", true)
+				local photos = {}
+				for i = framed + 1, framed + slots do
+					local photo = data.frames[i]
+					if photo then
+						table.insert(photos, `📸 {photo.title}`)
+					end
+				end
+				framed += slots
+				showPhoto(if picture and picture:IsA("BasePart") then picture else shown, table.concat(photos, "\n"))
 			end
 		end
 	end
@@ -230,7 +321,7 @@ local function build(player: Player): Model?
 		label.TextScaled = true
 		local clip = best[i]
 		local title = clip and (if clip.momentId then Moments[clip.momentId] and Moments[clip.momentId].title else clip.title)
-		label.Text = if title then `▶ {title}\n{clip.clicks} clicks` else "No clip yet"
+		label.Text = if title then `▶ {title}\n{clip.clicks} Clicks` else "No clip yet"
 		label.Parent = gui
 		if title then
 			local prompt = Instance.new("ProximityPrompt")
@@ -243,25 +334,9 @@ local function build(player: Player): Model?
 		end
 	end
 
-	-- garage: the vehicles you own, parked out front
-	local shown = 0
-	for _, id in { "Skateboard", "Scooter", "Car", "NewsVan", "Drone" } do
-		local spot = data.owned[id] and shown < tier.garage and find(model, "Garage_" .. (shown + 1))
-		if spot then
-			local ground = spot.CFrame * CFrame.new(0, -spot.Size.Y / 2, 0)
-			local parked = Props.place("Vehicle_" .. id, ground, model)
-			if parked then
-				-- display only: hundreds of small parts that nothing should bump into or raycast
-				for _, piece in parked:GetDescendants() do
-					if piece:IsA("BasePart") then
-						piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
-					end
-				end
-			else
-				part(model, Vector3.new(4, 1.5, 6), ground * CFrame.new(0, 0.75, 0), Color3.fromHSV(shown / 6, 0.6, 0.9), id)
-			end
-			shown += 1
-		end
+	parkGarage(player, model, tier.garage)
+	for id in data.properties do
+		player:SetAttribute("Owns_" .. id, true)
 	end
 	-- play buttons on the shelves as the audience grows
 	for i, award in { { 1000, "PlayButtonSilver" }, { 10000, "Furniture_PlayButton" }, { 100000, "PlayButtonDiamond" } } do
@@ -343,14 +418,14 @@ local function homePage(player: Player)
 			local owned = data.home.owned[entry.id]
 			table.insert(rows, {
 				text = entry.title,
-				sub = if owned then "Owned" else `{entry.cost} 💵, needs {entry.followers} followers`,
+				sub = if owned then "Owned" else `{entry.cost} 🖱️, needs {entry.followers} Clout`,
 				buttons = { { label = if owned then "Move in" else "Buy", color = "blue", action = "home", arg = entry.id } },
 			})
 		end
 	end
 	for _, other in Players:GetPlayers() do
 		if other ~= player then
-			table.insert(rows, { text = "Visit " .. other.DisplayName, buttons = { { label = "Visit", color = "blue", action = "visit", arg = other.UserId } } })
+			table.insert(rows, { text = (if other:GetAttribute("Press") then "🎤 " else "🔒 ") .. "Visit " .. other.DisplayName, buttons = { { label = "Visit", color = "blue", action = "visit", arg = other.UserId } } })
 		end
 	end
 	return "Home", rows
@@ -365,13 +440,23 @@ local function furniturePage(player: Player)
 	if not data then
 		return "Furniture", rows
 	end
+	for _, pack in Config.Packs do
+		table.insert(rows, {
+			text = "📦 " .. pack.title,
+			sub = `One of each. {pack.followers} Clout.`,
+			buttons = { { label = tostring(pack.cost), color = if data.cash >= pack.cost and data.followers >= pack.followers then "gold" else "grey", action = "buyPack", arg = pack.id } },
+		})
+	end
 	for _, item in Config.Furniture do
 		local count = data.furniture[item.id] or 0
+		if item.pack and count == 0 then
+			continue -- set pieces come in their pack
+		end
 		table.insert(rows, {
 			text = item.title,
 			sub = `In storage: {count}`,
 			buttons = {
-				{ label = item.cost .. " 💵", color = "green", action = "buyFurniture", arg = item.id },
+				{ label = item.cost .. " 🖱️", color = "green", action = "buyFurniture", arg = item.id },
 				{ label = "Place", color = if count > 0 then "purple" else "grey", action = "placeFurniture", arg = item.id },
 			},
 		})
@@ -411,7 +496,294 @@ local function nearest(data: any, x: number, z: number): number?
 	return best
 end
 
+--[[ Properties: bought at a career tier, each with a built-in PC, frames and garage. ]]
+
+local function propertyBase(player: Player, property: any): (Model, CFrame)
+	local origin = CFrame.new(AWAY + Vector3.new((plotOf[player] or 1) * 220, 0, 0))
+	local model = Props.place("Interior_" .. property.id, origin, workspace)
+	if not model then
+		local stand = placeholder({ width = 40, depth = 32, screens = 2, garage = property.garage }, origin)
+		marker(stand, "Desk_1", Vector3.new(6, 3, 3), origin * CFrame.new(10, 2, 8))
+		local desk = part(stand, Vector3.new(6, 3, 3), origin * CFrame.new(10, 2.1, 8), Color3.fromRGB(70, 90, 140), "DeskTop")
+		desk.CanCollide = true
+		stand.Parent = workspace
+		model = stand
+	end
+	local built = model :: Model
+	built.Name = "Interior_" .. player.UserId
+	built.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	local floor = find(built, "Floor")
+	return built, if floor then floor.CFrame * CFrame.new(0, floor.Size.Y / 2, 0) else origin
+end
+
+local function leaveProperty(player: Player)
+	local current = interiors[player]
+	if current then
+		interiors[player] = nil
+		task.delay(0.5, current.model.Destroy, current.model)
+	end
+end
+
+local function enterProperty(player: Player, property: any)
+	leaveProperty(player)
+	local model, base = propertyBase(player, property)
+	interiors[player] = { id = property.id, model = model, base = base }
+	inside[player] = nil
+	local desk = find(model, "Desk_1")
+	if desk then
+		uploadPrompt(desk)
+	end
+	local data = Data.get(player) :: any
+	for i, photo in data.frames do
+		local frame = find(model, "Frame_" .. i)
+		if frame then
+			showPhoto(frame, "📸 " .. photo.title)
+		end
+	end
+	parkGarage(player, model, property.garage)
+	local spawn = find(model, "HomeSpawn")
+	teleport(player, if spawn then spawn.CFrame + Vector3.new(0, 1, 0) else base * CFrame.new(0, 3, 0))
+end
+
+local function within(player: Player, base: CFrame?, width: number, depth: number): boolean
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if not base or not root then
+		return false
+	end
+	local at = base:PointToObjectSpace(root.Position)
+	return math.abs(at.X) <= width / 2 + 1 and math.abs(at.Z) <= depth / 2 + 1 and at.Y > -2 and at.Y < 20
+end
+
+-- where the player can send clips from right now: desk multiplier and whether it is instant
+function Homes.uploadDesk(player: Player): (number?, boolean)
+	local data = Data.get(player)
+	if not data then
+		return nil, false
+	end
+	local own = EconomyMath.deskBonus(data.home.layout)
+	local current = interiors[player]
+	if current then
+		local property = byId(Career.Properties, current.id)
+		local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+		if root and (root.Position - current.base.Position).Magnitude < 60 then
+			return math.max(own, Career.Desks[property.desk] or 0), property.instant == true
+		end
+	end
+	local tier = byId(Config.Tiers, data.home.tier)
+	if own > 0 and within(player, bases[player], tier.width, tier.depth) then
+		return own, false
+	end
+	return nil, false
+end
+
+local function has(data: any, id: string): boolean
+	for _, placed in data.home.layout do
+		if placed.id == id then
+			return true
+		end
+	end
+	return false
+end
+
+function Homes.hasDish(player: Player): boolean
+	local data = Data.get(player)
+	return data ~= nil and has(data, "SatelliteDish")
+end
+
+function Homes.hasLift(player: Player): boolean
+	local data = Data.get(player)
+	if not data then
+		return false
+	end
+	local tier = byId(Config.Tiers, data.home.tier)
+	return has(data, "TuningLift") and within(player, bases[player], tier.width + 20, tier.depth + 20)
+end
+
+local function frameSlots(data: any): number
+	local slots = EconomyMath.frameSlots(data.home.layout)
+	for _ in data.properties do
+		slots += 2
+	end
+	return math.min(slots, Career.Frames.MaxSlots)
+end
+
+local function propertyPage(player: Player)
+	local data = Data.get(player)
+	local rows = {}
+	if not data then
+		return "Property", rows
+	end
+	local tier = EconomyMath.tier(data.followers)
+	local slots = frameSlots(data)
+	local due = EconomyMath.adRevenue(data.frames, slots, data.adSince, os.time())
+	table.insert(rows, {
+		text = `📰 Career tier {tier}/{Career.MaxTier}`,
+		sub = if tier < Career.MaxTier then `Next tier at {EconomyMath.cloutForTier(tier + 1)} Clout` else "Top of the business",
+	})
+	table.insert(rows, {
+		text = "💸 Ad Revenue",
+		sub = `{due} Clicks waiting. {math.min(#data.frames, slots)}/{slots} frames filled.`,
+		buttons = { { label = "Collect", color = if due > 0 then "green" else "grey", action = "collectAds" } },
+	})
+	table.insert(rows, {
+		text = "🎤 Press conference",
+		sub = if player:GetAttribute("Press") then "Open: rivals can tour and vote" else "Closed to visitors",
+		buttons = { { label = if player:GetAttribute("Press") then "Close" else "Open", color = "purple", action = "press" } },
+	})
+	for _, property in Career.Properties do
+		local owned = data.properties[property.id]
+		table.insert(rows, {
+			text = "🔑 " .. property.title,
+			sub = if owned then `PC +{math.floor(Career.Desks[property.desk] * 100)}% · garage for {property.garage}`
+				else `Tier {property.tier} · {property.cost} Clicks · garage for {property.garage}`,
+			buttons = if owned then {
+				{ label = "Go", color = "green", action = "goProperty", arg = property.id },
+				{ label = "Route", color = "blue", action = "route", arg = property.id },
+			} else {
+				{ label = "Buy", color = if tier >= property.tier and data.cash >= property.cost then "green" else "grey", action = "buyProperty", arg = property.id },
+				{ label = "Route", color = "blue", action = "route", arg = property.id },
+			},
+		})
+	end
+	return "Property", rows
+end
+
+local function startProperties()
+	Pages.page("property", propertyPage)
+	Pages.action("buyProperty", function(player, id)
+		local data = Data.get(player)
+		local property = byId(Career.Properties, id)
+		if not data or not property or data.properties[property.id] then
+			return nil
+		end
+		if EconomyMath.tier(data.followers) < property.tier then
+			return `Unlocks at tier {property.tier}.`
+		end
+		if not Stats.add(player, "cash", -property.cost, "property_" .. property.id) then
+			return "Not enough Clicks."
+		end
+		data.properties[property.id] = true
+		player:SetAttribute("Owns_" .. property.id, true)
+		return `🔑 {property.title} is yours!`, "property"
+	end)
+	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt, player)
+		if prompt.Name == "PropertyPrompt" then
+			Pages.open(player, "property")
+		end
+	end)
+	Pages.action("goProperty", function(player, id)
+		local data = Data.get(player)
+		local property = byId(Career.Properties, id)
+		if not data or not property or not data.properties[property.id] then
+			return nil
+		end
+		enterProperty(player, property)
+		return "Home at the " .. property.title
+	end)
+	Pages.action("route", function(player, id)
+		local cf = type(id) == "string" and World.properties[id]
+		if cf then
+			Net.get("Notice"):FireClient(player, "waypoint", cf.Position)
+		end
+		return nil
+	end)
+	Pages.action("press", function(player)
+		local open = not player:GetAttribute("Press")
+		player:SetAttribute("Press", open or nil)
+		if open then
+			Net.get("Notice"):FireAllClients("news", `🎤 {player.DisplayName} is holding a press conference. Visit and vote!`)
+		end
+		return nil, "property"
+	end)
+	Pages.action("collectAds", function(player)
+		local data = Data.get(player)
+		if not data then
+			return nil
+		end
+		local due = EconomyMath.adRevenue(data.frames, frameSlots(data), data.adSince, os.time())
+		if due <= 0 then
+			return "Nothing yet. Frame some clips and come back."
+		end
+		data.adSince = os.time()
+		Stats.add(player, "cash", due, "ad_revenue")
+		return `💸 +{due} Clicks of Ad Revenue`, "property"
+	end)
+	Pages.action("frame", function(player, index)
+		local data = Data.get(player)
+		local clip = data and type(index) == "number" and data.bestClips[index]
+		if not data or not clip then
+			return nil
+		end
+		local slots = frameSlots(data)
+		if slots == 0 then
+			return "Put a picture frame in your house first."
+		end
+		for _, photo in data.frames do
+			if photo.at == clip.at then
+				return "Already on the wall."
+			end
+		end
+		-- revenue so far is paid out before the wall changes
+		local due = EconomyMath.adRevenue(data.frames, slots, data.adSince, os.time())
+		if due > 0 then
+			Stats.add(player, "cash", due, "ad_revenue")
+		end
+		data.adSince = os.time()
+		local moment = clip.momentId and Moments[clip.momentId]
+		table.insert(data.frames, 1, {
+			at = clip.at, title = if moment then moment.title else clip.title or "Clip",
+			clicks = clip.clicks, rarity = if moment then moment.rarity else "Scene",
+		})
+		while #data.frames > slots do
+			table.remove(data.frames)
+		end
+		Homes.refresh(player)
+		return "📸 Framed!"
+	end)
+	Pages.action("buyPack", function(player, id)
+		local data = Data.get(player)
+		local pack = byId(Config.Packs, id)
+		if not data or not pack then
+			return nil
+		end
+		if data.followers < pack.followers then
+			return `You need {pack.followers} Clout.`
+		end
+		if not Stats.add(player, "cash", -pack.cost, "pack_" .. pack.id) then
+			return "Not enough Clicks."
+		end
+		for _, item in Config.Furniture do
+			if item.pack == pack.id then
+				data.furniture[item.id] = (data.furniture[item.id] or 0) + 1
+			end
+		end
+		return `📦 {pack.title} is in storage.`, "furniture"
+	end)
+	-- the drone pad sends a recon drone over the city now and then
+	task.spawn(function()
+		while true do
+			task.wait(Career.DronePingSeconds)
+			local best
+			local active = ReplicatedStorage:FindFirstChild("ActiveMoments")
+			for _, node in active and active:GetChildren() or {} do
+				local moment = Moments[node:GetAttribute("MomentId")]
+				if moment and (moment.rarity == "Rare" or moment.rarity == "Legendary") then
+					best = { moment = moment, at = node:GetAttribute("Origin") }
+				end
+			end
+			for _, player in Players:GetPlayers() do
+				local data = Data.get(player)
+				if best and data and has(data, "DronePad") then
+					Net.get("Notice"):FireClient(player, "waypoint", best.at.Position)
+					Pages.toast(player, `🛸 Your recon drone spotted {best.moment.title}!`)
+				end
+			end
+		end
+	end)
+end
+
 function Homes.start()
+	startProperties()
 	Pages.page("home", homePage)
 	Pages.page("furniture", furniturePage)
 	Pages.action("openPage", function(_, page)
@@ -422,7 +794,12 @@ function Homes.start()
 		return nil
 	end)
 	Pages.action("leaveHome", function(player)
-		if inside[player] then
+		local current = interiors[player]
+		if current then
+			local door = World.properties[current.id]
+			leaveProperty(player)
+			teleport(player, door * CFrame.new(0, 4, 8))
+		elseif inside[player] then
 			inside[player] = nil
 			teleport(player, World.spawn + Vector3.new(0, 4, 0))
 		end
@@ -432,6 +809,9 @@ function Homes.start()
 		local owner = type(userId) == "number" and Players:GetPlayerByUserId(userId)
 		if not owner then
 			return "They left."
+		end
+		if owner ~= player and not owner:GetAttribute("Press") then
+			return "Their doors are closed. Ask them to hold a press conference."
 		end
 		enter(player, owner)
 		return "Visiting " .. owner.DisplayName, "home"
@@ -448,6 +828,7 @@ function Homes.start()
 		end
 		liked[key] = true
 		data.home.likes += 1
+		Stats.add(owner :: Player, "followers", Career.Feed.CloutPerLike, "press_vote")
 		Pages.toast(owner, `❤️ {player.DisplayName} liked your home.`)
 		return "Liked!"
 	end)
@@ -459,10 +840,10 @@ function Homes.start()
 		end
 		if not data.home.owned[tier.id] then
 			if data.followers < tier.followers then
-				return `You need {tier.followers} followers.`
+				return `You need {tier.followers} Clout.`
 			end
 			if not Stats.add(player, "cash", -tier.cost, "home_" .. tier.id) then
-				return "Not enough cash."
+				return "Not enough Clicks."
 			end
 			data.home.owned[tier.id] = true
 		end
@@ -486,10 +867,10 @@ function Homes.start()
 			return nil
 		end
 		if data.followers < (item.followers or 0) then
-			return `You need {item.followers} followers.`
+			return `You need {item.followers} Clout.`
 		end
 		if not Stats.add(player, "cash", -item.cost, "furniture_" .. item.id) then
-			return "Not enough cash."
+			return "Not enough Clicks."
 		end
 		data.furniture[item.id] = (data.furniture[item.id] or 0) + 1
 		return nil, "furniture"
@@ -556,6 +937,7 @@ function Homes.refresh(player: Player)
 end
 
 function Homes.remove(player: Player)
+	leaveProperty(player)
 	if rooms[player] then
 		rooms[player]:Destroy()
 		rooms[player] = nil

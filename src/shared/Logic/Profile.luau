@@ -1,13 +1,20 @@
 -- The saved data of one player. Bump VERSION and add a step in `migrate` when it changes.
 local Profile = {}
 
-Profile.VERSION = 1
+Profile.VERSION = 2
 
 function Profile.new(now: number)
 	return {
 		version = Profile.VERSION,
 		cash = 0, followers = 0, likes = 0, clicks = 0, reputation = 0, uploads = 0,
 		camera = "Phone", lens = "Stock", vehicle = "Skateboard",
+		card = "SDCard1", radar = "NoRadar", uplink = "Net3G",
+		tuning = {}, -- vehicleId -> { Engine, Turbo, Tires, Brakes, Nitro }
+		prestige = {}, -- vehicleId -> times reborn as a Press Edition
+		properties = {}, -- id -> true
+		frames = {}, -- framed photos: { at, title, clicks, rarity }
+		adSince = now, -- Ad Revenue counted from here
+		totals = { frontPage = 0, home = 0, posts = 0 },
 		owned = { Phone = true, Stock = true, Skateboard = true },
 		items = {}, -- uid -> { id, title, serial?, at, holdUntil, history = {} }
 		album = {}, -- mood -> { momentId, clicks }
@@ -29,6 +36,17 @@ end
 
 -- fills fields added since the profile was saved, without touching what is there
 function Profile.migrate(data: any, now: number): any
+	if (data.version or 1) < 2 then
+		-- Clicks are the currency now and everything costs ten times as much
+		data.cash = (data.cash or 0) * 10
+		local renamed = { Wide = "LensWide", Tele = "LensTele" }
+		data.lens = renamed[data.lens] or data.lens
+		for old, new in renamed do
+			if data.owned and data.owned[old] then
+				data.owned[old], data.owned[new] = nil, true
+			end
+		end
+	end
 	local function fill(target, template)
 		for key, value in template do
 			if target[key] == nil then

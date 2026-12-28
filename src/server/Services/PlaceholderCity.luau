@@ -15,7 +15,6 @@ local function part(parent: Instance, size: Vector3, position: Vector3, color: C
 	p.Position = position
 	p.Color = color
 	p.Material = material or Enum.Material.SmoothPlastic
-	p.TopSurface = Enum.SurfaceType.Studs
 	p.Parent = parent
 	return p
 end
@@ -26,7 +25,7 @@ local function clearOfMoments(x: number, z: number, radius: number): boolean
 			return false
 		end
 	end
-	for _, list in { Layout.UploadSpots, Layout.VehicleSpawns, { Layout.PlayerSpawn, Layout.HomeDoor, Layout.TradeDock } } do
+	for _, list in { Layout.VehicleSpawns, { Layout.Newsroom, Layout.Mechanic, Layout.PlayerSpawn, Layout.HomeDoor, Layout.TradeDock } } do
 		for _, spot in list do
 			if (Vector2.new(x, z) - Vector2.new(spot.x, spot.z)).Magnitude < radius then
 				return false

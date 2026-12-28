@@ -20,7 +20,8 @@ Roads: 30 wide, connecting every district (cars must be able to drive everywhere
 
 ## `Markers` folder (invisible anchored parts, bottom face on the ground, -Z = facing)
 - `PlayerSpawn`
-- `Upload_<anything>`: Wi-Fi spots, at least one per district
+- `Newsroom` (in front of the upload desk), `Mechanic`, `Billboard_1..6` (size = screen, -Z faces the viewer)
+- `Property_<Studio|Beach|Chalet|Bunker|SkyVilla>`: the door of each property; `Interior_<Id>` models hold `Floor`, `HomeSpawn`, `HomeScreen_n`, `Garage_n`, `Desk_1`, `Frame_n`
 - `Moment_<MomentId>`: optional override of a moment's spot; ids and default positions are in `src/shared/Config/World.luau`
 - `Vehicle_<anything>`: vehicle spawn spots, along roads
 - `HomeDoor`: entrance in the Homes district

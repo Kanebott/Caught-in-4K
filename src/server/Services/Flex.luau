@@ -69,7 +69,7 @@ local function gate(player: Player, root: BasePart)
 				humanoid.Sit = false
 			end
 			task.defer(character.PivotTo, character, CFrame.new(edge + Vector3.new(0, 5, 0)))
-			Pages.toast(player, `🔒 {name} unlocks at {district.followers} followers`)
+			Pages.toast(player, `🔒 {name} unlocks at {district.followers} Clout`)
 			return
 		end
 	end
@@ -94,7 +94,7 @@ local function carMeets()
 		if near >= 3 and os.clock() - (lastMeet[driver.player] or -math.huge) > 600 then
 			lastMeet[driver.player] = os.clock()
 			Progress.help(driver.player, 5)
-			Pages.toast(driver.player, "🚗 Car meet! +5 followers")
+			Pages.toast(driver.player, "🚗 Car meet! +5 Clout")
 		end
 	end
 end

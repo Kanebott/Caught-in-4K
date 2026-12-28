@@ -1,6 +1,6 @@
 # Caught in 4K
 
-Film wild moments in a city where universes collide, rush to Wi-Fi, upload, get famous.
+Film wild moments in a city where universes collide, rush to the Newsroom, upload, get famous.
 
 ![City map](docs/city-map.png)
 

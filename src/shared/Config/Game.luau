@@ -7,9 +7,8 @@ return {
 		SampleInterval = 0.2,
 		MaxClipSeconds = 12,
 		MinClipSeconds = 2,
-		MaxClipsHeld = 3,
-		MaxCameraOffset = 10, -- studs between head and camera the server accepts (drone: its range)
-		MaxCameraSpeed = 120, -- studs per second between two samples
+				MaxCameraOffset = 10, -- studs between head and camera the server accepts (drone: its range)
+		MaxCameraSpeed = 240, -- studs per second between two samples
 	},
 	Framing = {
 		FullQualityDistance = 25,
@@ -28,7 +27,7 @@ return {
 		TrendBonus = 1.5,
 		CaptionMatch = 1.2,
 		CaptionMiss = 0.8,
-		CashPerClick = 0.1,
+		CashPerClick = 1,
 		FollowersPerClick = 0.05,
 		LikesPerClick = 0.4,
 	},
@@ -37,8 +36,9 @@ return {
 	-- as soon as anyone gets there.
 	Occasions = {
 		Rarities = { Rare = true, Legendary = true },
-		FirstDelay = 25,
-		Gap = 30, -- quiet seconds after one is over before the next is announced
+		FirstDelay = 20,
+		MaxAtOnce = 2,
+		Gap = 12, -- quiet seconds after one is over before the next is announced
 		ArriveRadius = 45,
 		MinNotice = 5,
 		MinCountdown = 25,
@@ -61,8 +61,8 @@ return {
 	},
 	Director = {
 		FirstDelay = 4,
-		Interval = 14,
-		MaxActive = 2,
+		Interval = 6,
+		MaxActive = 5,
 		TrendSeconds = 120,
 	},
 	Upload = { Radius = 16 },
@@ -75,5 +75,5 @@ return {
 		LockSeconds = 5,
 		MaxItemsPerSide = 6,
 	},
-	DailyRewards = { 100, 150, 200, 250, 300, 400, 750 }, -- cash, streak day 1..7
+	DailyRewards = { 1000, 1500, 2000, 2500, 3000, 4000, 7500 }, -- Clicks, streak day 1..7
 }

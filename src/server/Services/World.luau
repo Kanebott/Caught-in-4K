@@ -5,13 +5,17 @@ local ServerStorage = game:GetService("ServerStorage")
 local Layout = require(ReplicatedStorage.Shared.Config.World)
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
+local Career = require(ReplicatedStorage.Shared.Config.Career)
 
 local Placeholder = require(script.Parent.PlaceholderCity)
 
 local World = {}
 World.folder = nil :: Folder?
 World.markers = {} :: { [string]: CFrame }
-World.uploadSpots = {} :: { CFrame }
+World.newsroom = CFrame.identity
+World.mechanic = CFrame.identity
+World.properties = {} :: { [string]: CFrame }
+World.billboards = {} :: { BasePart }
 World.vehicleSpawns = {} :: { CFrame }
 World.spawn = CFrame.identity
 World.homeDoor = CFrame.identity
@@ -58,6 +62,7 @@ local function keepOnlyActors()
 		local data = (require(life) :: any)
 		actors.CityLife = true
 		actors.CityDetail = true
+		actors.CityInfo = true
 		actors[data.Ferris.cabin] = true
 		actors.Pigeon = true
 		for name in data.Rollers do
@@ -111,7 +116,7 @@ local function readMarkers(city: Instance)
 	if not markers then
 		return
 	end
-	local uploads, vehicles, plots = {}, {}, {}
+	local vehicles, plots = {}, {}
 	for _, marker in markers:GetChildren() do
 		if not marker:IsA("BasePart") then
 			continue
@@ -120,8 +125,14 @@ local function readMarkers(city: Instance)
 		local moment = string.match(marker.Name, "^Moment_(.+)$")
 		if moment then
 			World.markers[moment] = cf
-		elseif string.match(marker.Name, "^Upload") then
-			table.insert(uploads, cf)
+		elseif marker.Name == "Newsroom" then
+			World.newsroom = cf
+		elseif marker.Name == "Mechanic" then
+			World.mechanic = cf
+		elseif string.match(marker.Name, "^Property_") then
+			World.properties[string.sub(marker.Name, 10)] = cf
+		elseif string.match(marker.Name, "^Billboard") then
+			table.insert(World.billboards, marker)
 		elseif string.match(marker.Name, "^Vehicle_") then
 			table.insert(vehicles, cf)
 		elseif marker.Name == "PlayerSpawn" then
@@ -136,9 +147,6 @@ local function readMarkers(city: Instance)
 		marker.Transparency = 1
 		marker.CanCollide = false
 		marker.CanQuery = false
-	end
-	if #uploads > 0 then
-		World.uploadSpots = uploads
 	end
 	if #vehicles > 0 then
 		World.vehicleSpawns = vehicles
@@ -191,8 +199,13 @@ function World.build()
 	for name, moment in Moments do
 		World.markers[name] = ground(moment.spot)
 	end
-	for _, entry in Layout.UploadSpots do
-		table.insert(World.uploadSpots, ground(entry))
+	World.newsroom = ground(Layout.Newsroom)
+	World.mechanic = ground(Layout.Mechanic)
+	for _, property in Career.Properties do
+		local at = property.at
+		local info = Layout.info and Layout.info.Properties and Layout.info.Properties[property.id]
+		World.properties[property.id] = if info then CFrame.new(info.x, info.y or 0, info.z) * CFrame.Angles(0, math.rad(info.yaw or 0), 0)
+			else CFrame.new(at.x, at.y, at.z)
 	end
 	for _, entry in Layout.VehicleSpawns do
 		table.insert(World.vehicleSpawns, ground(entry))
@@ -232,8 +245,11 @@ function World.build()
 	spawnPad.CanQuery = false
 	spawnPad.Parent = folder
 
-	for i, cf in World.uploadSpots do
-		sign(folder, if i == 1 then "WifiPad" else "WifiPad" .. i, cf, "📶 FREE Wi-Fi", Color3.fromRGB(255, 205, 80), "Upload clip", "UploadPrompt")
+	-- where clips are sent, and where cars are tuned
+	sign(folder, "NewsroomPad", World.newsroom, "📰 Newsroom", Color3.fromRGB(255, 205, 80), "Upload clip", "UploadPrompt")
+	sign(folder, "MechanicPad", World.mechanic, "🔧 Mechanic", Color3.fromRGB(120, 200, 255), "Tune my car", "MechanicPrompt")
+	for _, property in Career.Properties do
+		sign(folder, "Property_" .. property.id, World.properties[property.id], "🔑 " .. property.title, Color3.fromRGB(190, 150, 255), "Property", "PropertyPrompt")
 	end
 	sign(folder, "HomeDoor", World.homeDoor, "🏠 My Home", Color3.fromRGB(150, 165, 150), "Go home", "HomePrompt")
 	sign(folder, "TradeDock", World.tradeDock, "🤝 Trade Dock", Color3.fromRGB(170, 150, 130), "Trade", "TradePrompt")
@@ -241,26 +257,19 @@ function World.build()
 	-- the client's map needs to know where home and town are
 	ReplicatedStorage:SetAttribute("HomeDoorPosition", World.homeDoor.Position)
 
+	ReplicatedStorage:SetAttribute("Newsroom", World.newsroom.Position)
+	ReplicatedStorage:SetAttribute("Mechanic", World.mechanic.Position)
 	local spots = Instance.new("Folder")
-	spots.Name = "UploadSpots"
-	for i, cf in World.uploadSpots do
+	spots.Name = "PropertySpots"
+	for id, cf in World.properties do
 		local value = Instance.new("Vector3Value")
-		value.Name = tostring(i)
+		value.Name = id
 		value.Value = cf.Position
 		value.Parent = spots
 	end
 	spots.Parent = ReplicatedStorage
 	folder.Parent = workspace
 	World.folder = folder
-end
-
-function World.nearUpload(position: Vector3, radius: number): boolean
-	for _, cf in World.uploadSpots do
-		if (position - cf.Position).Magnitude <= radius then
-			return true
-		end
-	end
-	return false
 end
 
 -- Line of sight against static world geometry (actors exist only on clients).

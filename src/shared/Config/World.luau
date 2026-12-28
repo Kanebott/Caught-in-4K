@@ -15,10 +15,8 @@ World.Districts = {
 	NeonFuture = { x = 650, z = -650, w = 400, d = 400, followers = 2500, universe = "NeonFuture", color = { 45, 50, 80 } },
 }
 
-World.UploadSpots = {
-	{ x = -52, z = 42 }, { x = 130, z = -110 }, { x = 40, z = 540 }, { x = 560, z = 80 },
-	{ x = -560, z = 80 }, { x = 60, z = -540 }, { x = -580, z = -560 }, { x = 580, z = -560 },
-}
+World.Newsroom = { x = -52, z = 42 } -- stand-in until the city has a Newsroom marker
+World.Mechanic = { x = 70, z = 75 }
 
 World.VehicleSpawns = {
 	{ x = 30, z = 75 }, { x = -90, z = 75 }, { x = 210, z = 20 }, { x = -210, z = -20 }, { x = 20, z = 480 },
@@ -31,6 +29,33 @@ World.TradeDock = { x = 500, z = 520 }
 World.HomePlots = {}
 for i = 0, 11 do
 	table.insert(World.HomePlots, { x = if i % 2 == 0 then -840 else -940, z = 330 + math.floor(i / 2) * 72, yaw = if i % 2 == 0 then 90 else -90 })
+end
+
+-- the art's CityInfo, when it ships, decides where districts lie and how big the city is
+World.info = nil :: any
+if game then
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
+	local models = assets and assets:FindFirstChild("Models")
+	local module = models and models:FindFirstChild("CityInfo")
+	if module and module:IsA("ModuleScript") then
+		World.info = require(module) :: any
+		-- districts the old layout did not have
+		local extra = {
+			SnowPeaks = { followers = 3600, color = { 225, 240, 250 } },
+			SunsetDesert = { followers = 9800, color = { 235, 180, 100 } },
+			Coast = { followers = 1200, color = { 120, 200, 220 } },
+			SkyIsland = { followers = 32500, color = { 200, 180, 250 } },
+		}
+		for name, place in World.info.Districts or {} do
+			local district = World.Districts[name]
+			if not district then
+				local look = extra[name] or { followers = 0, color = { 180, 180, 180 } }
+				district = { x = 0, z = 0, w = 300, d = 300, followers = look.followers, universe = "Street", color = look.color }
+				World.Districts[name] = district
+			end
+			district.x, district.z, district.w, district.d = place.x, place.z, place.w, place.d
+		end
+	end
 end
 
 return World

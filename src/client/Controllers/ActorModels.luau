@@ -113,7 +113,6 @@ local function placeholder(look: { any }): Model
 		part.Color = block[7]
 		part.Material = Enum.Material.SmoothPlastic
 		part.Anchored = true
-		part.TopSurface = Enum.SurfaceType.Studs
 		part.Parent = model
 	end
 	return model

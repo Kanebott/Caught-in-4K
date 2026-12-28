@@ -22,12 +22,17 @@ local Trading = require(Services.Trading)
 local Flex = require(Services.Flex)
 local LiveConfig = require(Services.LiveConfig)
 local Spotter = require(Services.Spotter)
+local DayNight = require(Services.DayNight)
+local Feed = require(Services.Feed)
+local StripStuds = require(ReplicatedStorage.Shared.StripStuds)
+local Career = require(ReplicatedStorage.Shared.Config.Career)
 
 -- the city, the remotes and everything that listens for a loaded profile come first
 -- nobody spawns before there is ground to stand on (the city builds over several frames)
 Players.CharacterAutoLoads = false
 StarterPlayer.CharacterWalkSpeed = Config.Player.WalkSpeed
 World.build()
+StripStuds.watch(workspace)
 Players.CharacterAutoLoads = true
 for _, player in Players:GetPlayers() do
 	task.spawn(player.LoadCharacter, player)
@@ -46,6 +51,18 @@ Progress.start()
 Rivals.start()
 Npcs.start()
 Spotter.start()
+DayNight.start()
+Feed.start()
+-- scanners hear about big moments first
+Director.radarLead = function(player)
+	local data = Data.get(player)
+	for _, radar in Career.Radars do
+		if data and radar.id == data.radar then
+			return radar.lead
+		end
+	end
+	return 0
+end
 Economy.start()
 Homes.start()
 Flex.start()

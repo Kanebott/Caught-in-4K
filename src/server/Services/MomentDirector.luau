@@ -7,10 +7,14 @@ local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Universes = require(ReplicatedStorage.Shared.Config.Universes)
 local Live = require(ReplicatedStorage.Shared.Config.Live)
 local Layout = require(ReplicatedStorage.Shared.Config.World)
+local Career = require(ReplicatedStorage.Shared.Config.Career)
 local Net = require(ReplicatedStorage.Shared.Net)
 local World = require(script.Parent.World)
 
 local Director = {}
+Director.radarLead = function(_: Player): number
+	return 0 -- replaced by the career service
+end
 Director.runs = {} :: { any } -- active and recently finished, for judging clips
 
 local RARITY_WEIGHT = { Common = 10, Uncommon = 6, Rare = 3, Legendary = 1 }
@@ -101,7 +105,7 @@ local function openDistricts(): { [string]: boolean }
 	local best = 0
 	for _, player in Players:GetPlayers() do
 		local leaderstats = player:FindFirstChild("leaderstats") :: any
-		best = math.max(best, leaderstats and leaderstats.Followers.Value or 0)
+		best = math.max(best, leaderstats and leaderstats.Clout.Value or 0)
 	end
 	local open = {}
 	for name, district in Layout.Districts do
@@ -162,7 +166,7 @@ local function countdown(moment: any, spot: Vector3): number
 	for _, player in Players:GetPlayers() do
 		local root = rootOf(player)
 		local leaderstats = player:FindFirstChild("leaderstats") :: any
-		if root and leaderstats and leaderstats.Followers.Value >= needed then
+		if root and leaderstats and leaderstats.Clout.Value >= needed then
 			farthest = math.max(farthest, flat(root.Position, spot))
 		end
 	end
@@ -177,16 +181,43 @@ function Director.announce(momentId: string)
 	if not moment or not origin or announced[momentId] or Director.isActive(momentId) then
 		return
 	end
-	local now = workspace:GetServerTimeNow()
-	local seconds = countdown(moment, origin.Position)
-	announced[momentId] = { origin = origin, at = now, deadline = now + seconds }
+	-- scanners hear first; the rest of the server `head` seconds later
+	local head = 0
+	for _, lead in Career.Radars do
+		head = math.max(head, lead.lead)
+	end
+	local listening = false
+	for _, player in Players:GetPlayers() do
+		listening = listening or Director.radarLead(player) > 0
+	end
+	head = if listening then head else 0
 
-	local node = Instance.new("Configuration")
-	node.Name = momentId
-	node:SetAttribute("Origin", origin)
-	node:SetAttribute("StartsAt", now + seconds)
-	node.Parent = upcoming
-	news(`⭐ BIG MOMENT: {moment.title} in {seconds}s. Check the map!`)
+	local now = workspace:GetServerTimeNow()
+	local seconds = countdown(moment, origin.Position) + head
+	local entry = { origin = origin, at = now + head, deadline = now + seconds }
+	announced[momentId] = entry
+
+	for _, player in Players:GetPlayers() do
+		local lead = math.min(Director.radarLead(player), head)
+		if lead > 0 then
+			task.delay(head - lead, function()
+				if announced[momentId] == entry and player.Parent then
+					Net.get("Notice"):FireClient(player, "radar", { momentId = momentId, origin = origin, startsAt = entry.deadline })
+				end
+			end)
+		end
+	end
+	task.delay(head, function()
+		if announced[momentId] ~= entry then
+			return
+		end
+		local node = Instance.new("Configuration")
+		node.Name = momentId
+		node:SetAttribute("Origin", origin)
+		node:SetAttribute("StartsAt", entry.deadline)
+		node.Parent = upcoming
+		news(`⭐ BIG MOMENT: {moment.title} in {math.ceil(entry.deadline - workspace:GetServerTimeNow())}s. Check the map!`)
+	end)
 end
 
 local function anyoneThere(spot: Vector3): boolean
@@ -215,16 +246,17 @@ local function startDue()
 end
 
 local function bigBusy(): boolean
-	if next(announced) then
-		return true
+	local count = 0
+	for _ in announced do
+		count += 1
 	end
 	for _, node in folder:GetChildren() do
 		local moment = Moments[node:GetAttribute("MomentId")]
 		if moment and isBig(moment) then
-			return true
+			count += 1
 		end
 	end
-	return false
+	return count >= Config.Occasions.MaxAtOnce
 end
 
 local function occasionLoop()
@@ -245,6 +277,7 @@ local function occasionLoop()
 			local id = pick(true)
 			if id then
 				Director.announce(id)
+				quietSince = os.clock()
 			end
 		end
 	end
@@ -320,7 +353,7 @@ function Director.start()
 			local count = #Players:GetPlayers()
 			if count > 0 then
 				-- more players, more going on at once
-				local limit = Config.Director.MaxActive + math.floor(count / 3)
+				local limit = Config.Director.MaxActive + math.floor(count / 2)
 				if scheduledCount() < limit then
 					local id = pick(false)
 					if id then

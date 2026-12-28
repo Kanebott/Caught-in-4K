@@ -8,7 +8,7 @@ local Ambience = require(ReplicatedStorage.Shared.Config.Ambience)
 local MomentPath = require(ReplicatedStorage.Shared.MomentPath)
 local ActorModels = require(script.Parent.ActorModels)
 local Animations = require(script.Parent.Animations)
-local Studs = require(script.Parent.Parent.UI.Studs)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local Vfx = require(script.Parent.Vfx)
 
 local MomentRenderer = {}
@@ -28,7 +28,7 @@ local function marker(origin: CFrame): (BasePart, TextLabel)
 	billboard.AlwaysOnTop = true
 	billboard.MaxDistance = 500
 	billboard.Parent = part
-	local label = Studs.label(billboard, "❗", { TextSize = 16, TextColor3 = Studs.Gold })
+	local label = Kit.label(billboard, "❗", { TextSize = 16, TextColor3 = Kit.Gold })
 	part.Parent = workspace
 	return part, label
 end

@@ -1,14 +1,14 @@
 --[[
 The one big window every menu uses: tinted full-screen backdrop with turning
-rays and drifting confetti, a coloured header with a tilted icon hanging over
+rays, a glass header with a tilted icon hanging over
 the corner and a red X, and tabs stacked down the outside of the right edge.
 ]]
 local Players = game:GetService("Players")
 local RunService = game:GetService("RunService")
 local TweenService = game:GetService("TweenService")
 
-local Studs = require(script.Parent.Studs)
-local make = Studs.make
+local Kit = require(script.Parent.Kit)
+local make = Kit.make
 
 local Window = {}
 Window.onClose = nil :: (() -> ())?
@@ -27,7 +27,6 @@ local headerGradient: UIGradient
 local titleLabel: TextLabel
 local iconLabel: TextLabel
 local tabColumn: Frame
-local confetti: { { object: GuiObject, speed: number, spin: number, x: number } } = {}
 local spin: RBXScriptConnection?
 
 local function fit()
@@ -48,35 +47,14 @@ local function build()
 	backdrop = make("TextButton", {
 		Size = UDim2.fromScale(1, 1), Text = "", AutoButtonColor = false, BackgroundColor3 = Color3.new(1, 1, 1),
 		Modal = true, -- frees the mouse while the viewfinder has it locked
-		BackgroundTransparency = 0.2, ClipsDescendants = true,
+		BackgroundTransparency = 0.35, ClipsDescendants = true,
 	}, gui)
 	make("UIGradient", { Name = "Tint", Rotation = 90 }, backdrop)
 	rays = make("ImageLabel", {
-		BackgroundTransparency = 1, Image = Studs.RAYS, AnchorPoint = Vector2.new(0.5, 0.5),
+		BackgroundTransparency = 1, Image = Kit.RAYS, AnchorPoint = Vector2.new(0.5, 0.5),
 		Position = UDim2.fromScale(0.5, 0.5), Size = UDim2.fromScale(1.8, 1.8), SizeConstraint = Enum.SizeConstraint.RelativeXX,
 		ImageTransparency = 0.6,
 	}, backdrop)
-	local random = Random.new(4)
-	local shapes = { "⭐", "🪙", "💎", "💵", "❤️", "" }
-	for i = 1, 22 do
-		local shape = shapes[i % #shapes + 1]
-		local x, y = random:NextNumber(), random:NextNumber()
-		local piece: GuiObject
-		if shape == "" then
-			piece = make("Frame", {
-				Size = UDim2.fromOffset(16, 16), BackgroundColor3 = Color3.fromHSV(random:NextNumber(), 0.8, 1),
-			}, backdrop)
-			Studs.outline(piece, 2)
-		else
-			piece = make("TextLabel", {
-				Size = UDim2.fromOffset(34, 34), BackgroundTransparency = 1, Text = shape, TextScaled = true,
-			}, backdrop)
-		end
-		piece.Position = UDim2.fromScale(x, y)
-		piece.Rotation = random:NextNumber(-40, 40)
-		table.insert(confetti, { object = piece, speed = random:NextNumber(0.01, 0.035), spin = random:NextNumber(-30, 30), x = x })
-	end
-
 	holder = make("Frame", {
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.new(0.5, -40, 0.5, 14),
 		Size = UDim2.fromOffset(WIDTH, HEIGHT), BackgroundTransparency = 1,
@@ -91,17 +69,18 @@ local function build()
 	popScale = make("UIScale", {}, pop)
 
 	local frame = make("TextButton", { -- swallows clicks so they do not reach the backdrop
-		Size = UDim2.fromScale(1, 1), BackgroundColor3 = Studs.Dark, Text = "", AutoButtonColor = false,
+		Size = UDim2.fromScale(1, 1), BackgroundColor3 = Kit.Dark, Text = "", AutoButtonColor = false,
 	}, pop)
-	Studs.round(frame, 16)
-	Studs.outline(frame, 6)
+	Kit.round(frame, 16)
+	frame.BackgroundTransparency = 0.08
+	Kit.outline(frame, 1.5, Kit.Edge).Transparency = 0.4
 
 	header = make("Frame", { Size = UDim2.new(1, 0, 0, HEADER), BackgroundColor3 = Color3.new(1, 1, 1) }, frame)
-	Studs.round(header, 16)
-	Studs.outline(header, 3)
+	Kit.round(header, 16)
+	Kit.outline(header, 1.5, Kit.Edge).Transparency = 0.6
+	Kit.sheen(header, 16)
 	headerGradient = make("UIGradient", { Rotation = 90 }, header)
-	Studs.studs(header, 0.7, 16)
-	titleLabel = Studs.label(header, "", {
+	titleLabel = Kit.label(header, "", {
 		Position = UDim2.fromOffset(98, 0), Size = UDim2.new(1, -180, 1, 0), TextSize = 40,
 		TextXAlignment = Enum.TextXAlignment.Left, ZIndex = 2,
 	})
@@ -109,7 +88,7 @@ local function build()
 		BackgroundTransparency = 1, AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromOffset(42, 22),
 		Size = UDim2.fromOffset(92, 92), TextScaled = true, Rotation = -14, ZIndex = 3,
 	}, pop)
-	Studs.button(header, {
+	Kit.button(header, {
 		text = "X", color = "red", textSize = 30, size = UDim2.fromOffset(54, 52),
 		anchorPoint = Vector2.new(1, 0.5), position = UDim2.new(1, -10, 0.5, 2),
 		onClick = function()
@@ -134,14 +113,6 @@ end
 
 local function animate(delta: number)
 	rays.Rotation = (rays.Rotation + delta * 7) % 360
-	for _, piece in confetti do
-		local y = piece.object.Position.Y.Scale + piece.speed * delta
-		if y > 1.05 then
-			y = -0.05
-		end
-		piece.object.Position = UDim2.fromScale(piece.x, y)
-		piece.object.Rotation += piece.spin * delta
-	end
 end
 
 function Window.isOpen(): boolean
@@ -167,7 +138,7 @@ function Window.open(title: string, icon: string, color: string, tabs: { any }?,
 	if not gui then
 		build()
 	end
-	local colors = Studs.Buttons[color]
+	local colors = Kit.Buttons[color]
 	headerGradient.Color = ColorSequence.new(colors[1], colors[2])
 	local tint = backdrop:FindFirstChild("Tint") :: UIGradient
 	tint.Color = ColorSequence.new(colors[1], colors[2]:Lerp(Color3.new(), 0.25))
@@ -182,7 +153,7 @@ function Window.open(title: string, icon: string, color: string, tabs: { any }?,
 	end
 	for i, tab in tabs or {} do
 		local lit = i == selected
-		Studs.button(tabColumn, {
+		Kit.button(tabColumn, {
 			text = tab.label, color = tab.color, size = UDim2.fromOffset(if lit then 138 else 124, 42),
 			layoutOrder = i, textSize = if lit then 20 else 17, onClick = tab.run,
 		})

@@ -89,7 +89,7 @@ local function finishDuel(duel: any)
 	for _, player in { a, b } do
 		if player.Parent then
 			Net.get("Notice"):FireClient(player, "toast",
-				if winner == nil then "Film-off: draw!" elseif winner == player then "🏆 You won the film-off! +25 followers" else "Film-off lost. Rematch?")
+				if winner == nil then "Film-off: draw!" elseif winner == player then "🏆 You won the film-off! +25 Clout" else "Film-off lost. Rematch?")
 		end
 	end
 	if winner and winner.Parent then

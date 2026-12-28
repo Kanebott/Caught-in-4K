@@ -2,12 +2,12 @@
 local Daily = {}
 
 Daily.KINDS = {
-	{ kind = "upload", target = 3, text = "Upload 3 clips", cash = 150 },
-	{ kind = "hook", target = 2, text = "Catch the hook twice", cash = 180 },
-	{ kind = "payoff", target = 2, text = "Catch 2 payoffs", cash = 180 },
-	{ kind = "moods", target = 2, text = "Upload 2 trending clips", cash = 220 },
-	{ kind = "rare", target = 1, text = "Upload a Rare or better moment", cash = 250 },
-	{ kind = "help", target = 2, text = "Help 2 people", cash = 120 },
+	{ kind = "upload", target = 3, text = "Upload 3 clips", cash = 1500 },
+	{ kind = "hook", target = 2, text = "Catch the hook twice", cash = 1800 },
+	{ kind = "payoff", target = 2, text = "Catch 2 payoffs", cash = 1800 },
+	{ kind = "moods", target = 2, text = "Upload 2 trending clips", cash = 2200 },
+	{ kind = "rare", target = 1, text = "Upload a Rare or better moment", cash = 2500 },
+	{ kind = "help", target = 2, text = "Help 2 people", cash = 1200 },
 }
 
 function Daily.dayOf(now: number): number

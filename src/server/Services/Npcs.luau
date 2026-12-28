@@ -12,6 +12,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Config = require(ReplicatedStorage.Shared.Config.Game)
 local Crowd = require(ReplicatedStorage.Shared.Crowd)
+local Layout = require(ReplicatedStorage.Shared.Config.World)
 
 local Data = require(script.Parent.Data)
 local Director = require(script.Parent.MomentDirector)
@@ -24,7 +25,7 @@ local Props = require(script.Parent.Props)
 local Npcs = {}
 
 local COUNT = Config.Crowd.Townsfolk
-local AREA = 170
+local AREA = 170 * ((Layout.info and Layout.info.Scale) or 1)
 local WALK = 7
 
 local random = Random.new()
@@ -126,7 +127,7 @@ local function choose(npc)
 			set(npc, "wander", randomPoint(), WALK, 1)
 		end
 	elseif roll == 3 then
-		set(npc, "snack", around(Vector3.new(120, 0, -20), 6), WALK, 4)
+		set(npc, "snack", around(Vector3.new(120, 0, -20) * ((Layout.info and Layout.info.Scale) or 1), 6), WALK, 4)
 	elseif roll == 4 then
 		set(npc, "feedPigeons", nil, nil, 8)
 		pigeonSpot = { position = here, untilTime = now() + 12 }
@@ -283,7 +284,7 @@ local function helpLoop()
 				taken = true
 				part:Destroy()
 				Progress.help(player, 3)
-				Pages.toast(player, "💛 +1 reputation, +3 followers")
+				Pages.toast(player, "💛 +1 reputation, +3 Clout")
 			end)
 			part.Parent = workspace
 			task.delay(30, function()

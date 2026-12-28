@@ -46,7 +46,7 @@ local function contract(player: Player, data: any, kind: string)
 	local cash = Daily.progress(data.contracts, kind)
 	if cash > 0 then
 		Stats.add(player, "cash", cash, "contract")
-		toast(player, "✅ Contract done: +" .. cash .. " cash")
+		toast(player, "✅ Contract done: +" .. cash .. " Clicks")
 	end
 end
 
@@ -139,7 +139,7 @@ local function contractsPage(player: Player)
 	refresh(data)
 	local rows = {}
 	for _, c in data.contracts.list do
-		table.insert(rows, { text = c.text, sub = `{c.progress}/{c.target}   reward {c.cash} 💵` })
+		table.insert(rows, { text = c.text, sub = `{c.progress}/{c.target}   reward {c.cash} Clicks` })
 	end
 	if #data.contracts.list == 0 then
 		table.insert(rows, { text = "All contracts done. New ones tomorrow." })
@@ -165,7 +165,7 @@ local function albumPage(player: Player)
 		end
 		table.insert(rows, {
 			text = (if entry then "✅ " else "⬜ ") .. mood,
-			sub = if entry then `{Moments[entry.momentId].title} · {entry.clicks} clicks` else `Upload a clip with {ALBUM_GOOD}+ clicks`,
+			sub = if entry then `{Moments[entry.momentId].title} · {entry.clicks} Clicks` else `Upload a clip with {ALBUM_GOOD}+ clicks`,
 		})
 	end
 	return `Emotion album {filled}/{#moods}`, rows
@@ -179,13 +179,17 @@ local function clipsPage(player: Player)
 		if title then
 			table.insert(rows, {
 				text = `🎞️ {title}`,
-				sub = clip.clicks .. " clicks",
-				buttons = { { label = "Watch", color = "blue", action = "watch", arg = index } },
+				sub = clip.clicks .. " Clicks",
+				buttons = {
+					{ label = "Watch", color = "blue", action = "watch", arg = index },
+					{ label = "Post", color = "pink", action = "post", arg = index },
+					{ label = "Frame", color = "gold", action = "frame", arg = index },
+				},
 			})
 		end
 	end
 	if #rows == 0 then
-		table.insert(rows, { text = "No clips yet", sub = "Film anything and upload it at a Wi-Fi spot." })
+		table.insert(rows, { text = "No clips yet", sub = "Film anything and upload it at the Newsroom." })
 	end
 	return "My best clips", rows
 end
@@ -240,7 +244,7 @@ local function dailyPage(player: Player)
 		table.insert(rows, {
 			text = "DAY " .. i,
 			sub = `+{cash}`,
-			icon = if i == 7 then "💰" elseif i >= 4 then "💵" else "🪙",
+			icon = if i == 7 then "💰" elseif i >= 4 then "🖱️" else "🪙",
 			buttons = { {
 				label = if done then "✔" elseif i == day then "Claim" else "🔒",
 				color = if done then "green" elseif i == day then "gold" else "grey",
@@ -281,7 +285,7 @@ local function eventPage(player: Player)
 		for index, reward in season.rewards do
 			local claimed = data.season.claimed[tostring(index)]
 			table.insert(rows, {
-				text = if reward.item then "⭐ " .. reward.item.title else `💵 {reward.cash} cash`,
+				text = if reward.item then "⭐ " .. reward.item.title else `🖱️ {reward.cash} Clicks`,
 				sub = `at {reward.points} points`,
 				buttons = { {
 					label = if claimed then "Claimed" elseif data.season.points >= reward.points then "Claim" else "Locked",
@@ -320,7 +324,7 @@ function Progress.start()
 			return "Already claimed today."
 		end
 		Stats.add(player, "cash", cash, "daily")
-		return "🎁 +" .. cash .. " cash", "daily"
+		return "🎁 +" .. cash .. " Clicks", "daily"
 	end)
 
 	local buying: { [Player]: boolean } = {}

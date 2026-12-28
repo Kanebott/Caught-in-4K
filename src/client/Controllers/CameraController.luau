@@ -1,4 +1,4 @@
--- Camera button, first-person viewfinder with the scoring frame, record button and sampling.
+-- The phone camera: first-person viewfinder with the scoring frame, record button and sampling.
 local ContextActionService = game:GetService("ContextActionService")
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -6,7 +6,7 @@ local RunService = game:GetService("RunService")
 
 local Config = require(ReplicatedStorage.Shared.Config.Game)
 local Net = require(ReplicatedStorage.Shared.Net)
-local Studs = require(script.Parent.Parent.UI.Studs)
+local Kit = require(script.Parent.Parent.UI.Kit)
 local State = require(script.Parent.State)
 local Hud = require(script.Parent.Hud)
 local Vfx = require(script.Parent.Vfx)
@@ -21,7 +21,7 @@ local overlay: Frame
 local recordFace: TextButton
 local recordRoot: Frame
 local recordText: TextLabel
-local cameraText: TextLabel
+local closeRoot: Frame
 
 local function setViewfinder(on: boolean)
 	if on == State.viewfinder then
@@ -50,7 +50,7 @@ local function setViewfinder(on: boolean)
 	Drone.setFlying(on and player:GetAttribute("Drone") ~= nil)
 	overlay.Visible = on
 	recordRoot.Visible = on
-	cameraText.Text = if on then "✖ Close (Q)" else "📷 Camera (Q)"
+	closeRoot.Visible = on
 	State.fire()
 end
 
@@ -70,31 +70,32 @@ end
 
 local function buildUi()
 	local gui = Hud.gui()
-	overlay = Studs.make("Frame", {
+	overlay = Kit.make("Frame", {
 		Name = "Viewfinder", BackgroundTransparency = 1, Visible = false,
 		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
 		Size = UDim2.fromScale(Config.Camera.FrameHeight, Config.Camera.FrameHeight),
 	}, gui)
-	Studs.make("UIAspectRatioConstraint", {
+	Kit.make("UIAspectRatioConstraint", {
 		AspectRatio = Config.Camera.FrameAspect, DominantAxis = Enum.DominantAxis.Height,
 		AspectType = Enum.AspectType.FitWithinMaxSize,
 	}, overlay)
-	Studs.make("UIStroke", { Thickness = 3, Color = Color3.new(1, 1, 1), Transparency = 0.2 }, overlay)
-	local rec = Studs.label(overlay, "", {
+	Kit.make("UIStroke", { Thickness = 3, Color = Color3.new(1, 1, 1), Transparency = 0.2 }, overlay)
+	local rec = Kit.label(overlay, "", {
 		Size = UDim2.fromOffset(120, 30), Position = UDim2.fromOffset(8, 8), TextSize = 20,
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
 	local cameraHolder = Hud.holder(UDim2.fromOffset(190, 76), UDim2.new(1, -16, 0.5, -90), Vector2.new(1, 0.5))
 	local recordHolder = Hud.holder(UDim2.fromOffset(190, 86), UDim2.new(1, -16, 0.5, 0), Vector2.new(1, 0.5))
-	local _, _, label = Studs.button(cameraHolder, {
-		text = "📷 Camera (Q)", color = "gold", textSize = 23, size = UDim2.fromScale(1, 1),
+	local _, close = Kit.button(cameraHolder, {
+		text = "✖ Close camera", color = "gold", textSize = 23, size = UDim2.fromScale(1, 1),
 		onClick = function()
-			setViewfinder(not State.viewfinder)
+			setViewfinder(false)
 		end,
 	})
-	cameraText = label
-	recordFace, recordRoot, recordText = Studs.button(recordHolder, {
+	closeRoot = close
+	closeRoot.Visible = false
+	recordFace, recordRoot, recordText = Kit.button(recordHolder, {
 		text = "⏺ RECORD (R)", color = "red", textSize = 23, size = UDim2.fromScale(1, 1),
 		onClick = toggleRecord,
 	})
@@ -109,7 +110,7 @@ local function buildUi()
 			rec.Text = ""
 		end
 		recordText.Text = if State.recording then "⏹ STOP (R)" else "⏺ RECORD (R)"
-		Studs.recolor(recordFace, if State.recording then "grey" else "red")
+		Kit.recolor(recordFace, if State.recording then "grey" else "red")
 	end)
 	RunService.RenderStepped:Connect(function()
 		if startedAt > 0 then
@@ -118,13 +119,10 @@ local function buildUi()
 	end)
 end
 
+CameraController.setViewfinder = setViewfinder
+
 function CameraController.start()
 	buildUi()
-	ContextActionService:BindAction("ToggleCamera", function(_, inputState)
-		if inputState == Enum.UserInputState.Begin then
-			setViewfinder(not State.viewfinder)
-		end
-	end, false, Enum.KeyCode.Q, Enum.KeyCode.ButtonY)
 	ContextActionService:BindAction("ToggleRecord", function(_, inputState)
 		if inputState == Enum.UserInputState.Begin then
 			toggleRecord()
