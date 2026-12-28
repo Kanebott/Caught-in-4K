@@ -86,7 +86,7 @@ who('Knight', 'Proud Angry Laugh Kneel', P_(PEACH, 'b4bccb', '8c94a6', '6b7286',
 who('Cutter', 'Sneak Eat Facepalm Cry', P_(PEACH, 'f0642e', '2b2f3a', WHITE, ('spiky', 'ffd23c'), ('a8741a', 'sly', 'grin'), [hoodie('f0642e')]))
 who('Queuer', 'Phone Angry Laugh Cheer', P_(BROWN, '5a8cdc', '4a5568', '2a1d1a', ('bun', '1c120c'), ('1c120c', 'worry', 'sad'), [glasses, badge(WHITE)]))
 who('Magician', 'Tada Scared Bow Angry', P_(TAN, '3a2a88', '2b2433', '1c1a22', ('side', '2b1a14'), ('2b1a14', 'worry', 'open'), [lambda M: lapels(M, '4a3aa0'), bow('e8343c'), lambda M: mustache(M, '2b1a14'), tophat('2b2433', 'e8343c'), cape('5a46c0', 'e8343c')], glove=WHITE, low='Slacks'))
-who('Reporter', 'Sing Sing Scared Run', P_(TAN, 'c8324a', '2b2440', 'c8324a', ('long', 'e8b04a'), ('a8741a', 'happy', 'open'), [lambda M: lapels(M, 'c8324a'), mic], skirt='2b2440'))
+who('Reporter', 'Sing Sing Scared Run', P_(TAN, 'c8324a', '2b2440', 'c8324a', ('long', 'e8b04a'), ('a8741a', 'happy', 'open'), [lambda M: lapels(M, 'c8324a'), lambda M: put(M, 'Skirt', '2b2440', 'Hip', 'Cloth'), mic], skirt='2b2440'))
 who('CameraCrew', 'Film Film Laugh Film', P_(BROWN, '4a5058', '3a3f4d', '2a1d1a', ('cap', '2f7de0'), ('1c120c', 'happy', 'smile'), [camera, headset()]))
 # ------------------------------------------------------------------ Surprise
 for n, sh, hr, sk in (('Lead', 'ff5050', ('spiky', '2b1a14'), TAN), ('Dancer1', '508cff', ('pony', 'c4552b'), PEACH), ('Dancer2', '5ac86e', ('curly', '1c120c'), DARK), ('Dancer3', 'fabe3c', ('short', 'e8b04a'), PALE)): who(n, 'Phone Dance Cheer Shrug', P_(sk, sh, '2b2f3a', WHITE, hr, ('2b1a14', 'happy', 'grin'), [headband(WHITE), stripes(shade(sh, .75), 1)]))

@@ -58,6 +58,6 @@ def news_van():
     i = INFO['Av_Dish']; s = np.array(i['s']); top = MESH['Car_Bulko_Paint']['s'][1] * k + (MESH['Car_Bulko_Paint']['c'][1] - MESH['Car_Bulko_Paint']['s'][1] / 2) * k; mesh(M, 'Av_Dish', np.array(i['c']) + (0, top - .06, 3.2), s, I3, 'ffffff', 'Palette', tag='Dish')
     for sd in (1, -1):                                            # signs lie flat on the leaning side wall, over the van's own lettering
         M.joint('side%d' % sd, (0, 0, 0), ry=90 * sd); w = 2.80 * k; j = M.joint('news%d' % sd, (0, 3.95 * k, -w), rx=4.5, parent='side%d' % sd); a, b = (.15, 5.5) if sd < 0 else (-5.5, -.15)
-        M.b(a - .1, b + .1, 3.9 * k, 5.6 * k, -w - .03, -w + .12, 'd3202a', j, 'S'); M.text(a + .3, b - .3, 4.0 * k, 5.5 * k, -w - .05, 'NEWS', 'ffffff', 50, on=j)
+        M.b(a - .1, b + .1, 3.9 * k, 5.6 * k, -w - .03, -w + .12, 'd3202a', j, 'S'); M.text(a + .3, b - .3, 4.0 * k, 5.5 * k, -w - .05, 'NEWS', 'ffffff', 32, on=j)
     return M
 ALL += [own_car, news_van]

@@ -10,7 +10,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.normpath(os.path.join(HERE, '..', '..'))
-MODELS = os.path.join(ASSETS, 'models')
+MODELS = os.environ.get('C4K_MODELS') or os.path.join(ASSETS, 'models')
 MAT = {'P': 256, 'S': 272, 'N': 288, 'G': 1568}        # Plastic (studs), SmoothPlastic, Neon, Glass
 STUD = {'fine': 'StudFine', 'big': 'Stud'}
 IDS = json.load(open(os.path.join(HERE, '..', 'mesh', 'ids.json'))) if os.path.exists(os.path.join(HERE, '..', 'mesh', 'ids.json')) else {}     # name -> asset number, meshes and pictures (Kane's uploads)
@@ -156,7 +156,7 @@ class Model:
             skin = '<Item class="SurfaceAppearance" referent="S%d"><Properties><string name="Name">Look</string><token name="AlphaMode">0</token><Content name="ColorMap"><url>%s</url></Content></Properties></Item>' % (refs[0], url(p['tex'])) if p.get('tex') and not flat else ''
             return ('<Item class="MeshPart" referent="P%d"><Properties><string name="Name">%s</string>%s%s%s<Content name="MeshId"><url>%s</url></Content>%s<Color3uint8 name="Color3uint8">%d</Color3uint8><token name="Material">%d</token><float name="Transparency">%g</float><float name="Reflectance">%g</float><token name="CollisionFidelity">2</token><token name="RenderFidelity">0</token>'
                     '<bool name="Anchored">%s</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="Massless">true</bool><bool name="CastShadow">%s</bool></Properties>%s%s</Item>') % (
-                        i, name, cf('CFrame', (np.array(T[0]) @ np.diag(turn), T[1])), v3('size', p['s']), v3('InitialSize', q['s']), url(p['mesh']), '<Content name="TextureID"><url>%s</url></Content>' % url(p['tex']) if flat else '', 0xFF000000 | r << 16 | g << 8 | b, MAT[p['mat']], p['tr'], p.get('shine', 0), *('true' if v else 'false' for v in (anchored, cast)), skin, kids)
+                        i, name, cf('CFrame', (np.array(T[0]) @ np.diag(turn), T[1])), v3('size', p['s']), v3('InitialSize', IDS.get('_size', {}).get(p['mesh'], q['s'])), url(p['mesh']), '<Content name="TextureID"><url>%s</url></Content>' % url(p['tex']) if flat else '', 0xFF000000 | r << 16 | g << 8 | b, MAT[p['mat']], p['tr'], p.get('shine', 0), *('true' if v else 'false' for v in (anchored, cast)), skin, kids)
         out = ['<roblox version="4"><Item class="Model" referent="M"><Properties><string name="Name">%s</string><Ref name="PrimaryPart">P0</Ref></Properties>' % self.name,
                part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, -H / 2, 0)))))]
         fineout = [part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, -H / 2, 0)))))]
