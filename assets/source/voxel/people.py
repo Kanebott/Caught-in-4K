@@ -1,5 +1,5 @@
 """Townspeople: one rigged body, then hair, clothes, face and clips per person. Shared clips for everybody in SHARED."""
-import math
+import math, zlib
 from kit import Model, shade, track, add, lerp_pose, ease
 
 INK, WHITE, MOUTH, TONGUE, BLUSH, GOLD = '1c1a22', 'ffffff', '7a1f2a', 'ff7d8a', 'ff9a8f', 'ffcf3d'
@@ -62,8 +62,8 @@ SHARED = dict(Idle=(6, True, idle), Walk=(1 / 1.7, True, walk), Run=(1 / 2.7, Tr
 
 
 # ------------------------------------------------------------------ body and face
-def person(name, skin='ffcfa0', shirt='2f7de0', pants='3a3f4d', shoes='2a1d1a', sleeve=None, short=False, skirt=None, glove=None, buff=1.0, bones=()):
-    M = Model(name); sleeve = sleeve or shirt; w = buff
+def person(name, skin='ffcfa0', shirt='2f7de0', pants='3a3f4d', shoes='2a1d1a', sleeve=None, short=False, skirt=None, glove=None, buff=1.0, bones=(), plain=False):
+    M = Model(name); M.whole = .0005; M.skin = skin; sleeve = sleeve or shirt; w = buff
     M.bone('Hip', (0, 1.6, 0)); M.bone('Torso', (0, 1.65, 0), 'Hip'); M.bone('Head', (0, 3.2, 0), 'Torso')
     for s, n in ((1, 'R'), (-1, 'L')):
         ax = (.8 * w + .22) * s; M.bone('Arm' + n, (ax, 3.0, 0), 'Torso'); M.bone('Fore' + n, (ax, 2.34, 0), 'Arm' + n)
@@ -75,18 +75,47 @@ def person(name, skin='ffcfa0', shirt='2f7de0', pants='3a3f4d', shoes='2a1d1a', 
         M.b(a, b, 2.22, 3.12, -.25 * w, .25 * w, sleeve, 'Arm' + n); M.b(a + d, b - d, 1.82, 2.42, -.22 * w, .22 * w, skin if short else sleeve, 'Fore' + n)
         M.b(a, b, 1.48, 1.88, -.25, .25, glove or skin, 'Fore' + n)
     M.b(-.76, .76, 1.45, 1.78, -.42, .42, skirt or pants, 'Hip'); M.b(-.8 * w, .8 * w, 1.72, 3.2, -.44 * w, .44 * w, shirt, 'Torso'); M.b(-.3, .3, 3.1, 3.35, -.28, .28, shade(skin, .88), 'Torso')
-    M.b(-.74, .74, 3.28, 4.6, -.66, .62, skin, 'Head'); M.m(.74, .84, 3.72, 4.02, -.12, .16, shade(skin, .92), on='Head')
+    M.b(-.74, .74, 3.28, 4.6, -.66, .62, skin, 'Head'); M.m(.74, .84, 3.72, 4.02, -.12, .16, shade(skin, .92), on='Head'); wear(M, skin, shirt, pants, shoes, sleeve, short, skirt, glove, w, plain)
     M.clips.update(idle=(6, True, idle)); M.aw = .8 * w; return M
+
+
+def wear(M, skin, shirt, pants, shoes, sleeve, short, skirt, glove, w, plain):
+    """what clothes and hands are made of: fingers, cuffs, collar, seams, pockets, knees, hems, laces, toe caps, soles"""
+    dk = lambda c, k=.8: shade(c, k) if c != WHITE else 'dfe3ea'; hand = glove or skin
+    for s, n in ((1, 'R'), (-1, 'L')):
+        a, b = .8 * w * s, (.8 * w + .44) * s; m = (a + b) / 2; F, A, S, G = 'Fore' + n, 'Arm' + n, 'Shin' + n, 'Leg' + n
+        M.b(a - .08 * s, a + .06 * s, 1.56, 1.8, -.36, -.12, hand, F)                                                      # thumb
+        for z in (-.1, .06, .2): M.b(a - .005 * s, b + .012 * s, 1.47, 1.64, z - .018, z + .018, dk(hand, .72), F, 'S')      # gaps between the fingers
+        c = skin if short else sleeve
+        if short: M.b(a - .03 * s, b + .03 * s, 2.36, 2.5, -.25 * w - .03, .25 * w + .03, dk(sleeve), A)
+        elif not glove: M.b(a - .03 * s, b + .03 * s, 1.84, 1.98, -.25 * w - .02, .25 * w + .02, dk(sleeve), F); M.b(b, b + .05 * s, 1.88, 1.94, -.04, .06, WHITE if sleeve != WHITE else 'b9bfc9', F, 'S')
+        M.b(a, b + .02 * s, 2.98, 3.15, -.25 * w - .015, .25 * w + .015, shade(sleeve, 1.12) if sleeve != WHITE else WHITE, A)     # shoulder seam
+        if not skirt:
+            M.b(.05 * s, .735 * s, .34, .46, -.375, .375, dk(pants), S); M.b(.16 * s, .62 * s, .92, 1.16, -.39, -.35, shade(pants, 1.14), G); M.b(.72 * s, .75 * s, .5, 1.5, -.05, .05, dk(pants), G) if not plain else None; M.b(.42 * s, .7 * s, 1.38, 1.44, -.385, -.35, dk(pants, .7), G, 'S')      # hem, knee, side seam, pocket
+        else: M.b(.15 * s, .61 * s, .42, .62, -.25, .25, WHITE, S)                                                       # socks
+        M.b(.06 * s, .72 * s, .1, .24, -.66, -.44, shade(shoes, 1.3) if shoes != WHITE else 'e4e8ef', S); [M.b(.2 * s, .58 * s, y, y + .045, z, z + .07, WHITE if shoes != WHITE else '8f97a5', S, 'S') for y, z in ((.35, -.42), (.36, -.28))]; M.b(.2 * s, .58 * s, .2, .42, .38, .43, dk(shoes, .7), S)      # toe cap, laces, heel
+    if plain: return
+    z = -.44 * w; M.b(-.81 * w, .81 * w, 1.72, 1.84, -.455 * w, .455 * w, dk(shirt), 'Torso')                               # shirt hem
+    M.m(.06, .4, 3.04, 3.24, z - .05, z + .1, shade(shirt, 1.16) if shirt != WHITE else 'eef1f6', on='Torso'); M.b(-.42, .42, 3.12, 3.28, .2, .47 * w, dk(shirt), 'Torso')                            # collar
+    M.b(-.02, .02, 1.86, 3.06, z - .015, z + .02, dk(shirt, .74), 'Torso', 'S'); [M.b(.05, .13, y, y + .08, z - .035, z + .02, WHITE if shirt != WHITE else 'aab2c0', 'Torso', 'S') for y in (2.0, 2.32, 2.64, 2.92)]          # buttons
+    M.b(-.62, -.26, 2.44, 2.8, z - .025, z + .02, dk(shirt, .9), 'Torso'); M.b(-.64, -.24, 2.7, 2.82, z - .045, z + .02, dk(shirt), 'Torso'); M.b(-.05, .05, 1.9, 3.0, -z - .02, -z + .015, dk(shirt, .86), 'Torso', 'S')      # chest pocket, back seam
 
 
 def face(M, brow='2b1a14', mood='happy', mouth='smile', blush=True, eye=INK, nose=None):
     z = -.66; tilt = dict(angry=22, happy=-8, worry=-22, sly=14, wow=-12)[mood]; up = dict(angry=-.05, happy=.05, worry=.04, sly=-.04, wow=.14)[mood]
-    if eye: M.m(.18, .46, 3.8, 4.2, z - .04, z + .02, eye, on='Head', mat='S'); [M.b(.32 * s - .1, .32 * s + .06, 4.02, 4.15, z - .07, z - .03, WHITE, 'Head', 'S') for s in (1, -1)]
+    sk = getattr(M, 'skin', 'ffcfa0'); H = dict(on='Head', mat='S')
+    if eye == INK:                                                          # white, iris in two tones, pupil, two shines, lash line, lid
+        ir = ('5a8fd0', '6b4226', '4f9a5a', '7a5230', '3f7f9a')[zlib.crc32(M.name.encode()) % 5]
+        M.m(.14, .54, 3.77, 4.21, z - .025, z + .02, WHITE, **H); M.m(.17, .45, 3.79, 4.19, z - .04, z, ir, **H); M.m(.17, .45, 3.79, 3.9, z - .045, z, shade(ir, 1.35), **H); M.m(.22, .4, 3.86, 4.14, z - .055, z, INK, **H)
+        [M.b(.31 * s - .11, .31 * s + .03, 4.02, 4.15, z - .07, z - .03, WHITE, 'Head', 'S') or M.b(.31 * s + .04, .31 * s + .1, 3.85, 3.91, z - .07, z - .03, WHITE, 'Head', 'S') for s in (1, -1)]
+        M.m(.12, .57, 4.18, 4.25, z - .06, z + .02, INK, **H); M.m(.53, .61, 4.1, 4.2, z - .05, z + .02, INK, **H); M.m(.14, .54, 4.24, 4.29, z - .035, z + .02, shade(sk, .86), **H)
+    elif eye: M.m(.18, .46, 3.8, 4.2, z - .04, z + .02, eye, **H); [M.b(.32 * s - .1, .32 * s + .06, 4.02, 4.15, z - .07, z - .03, WHITE, 'Head', 'S') for s in (1, -1)]
+    if not nose: M.b(-.08, .08, 3.74, 3.92, z - .1, z + .02, shade(sk, .95), 'Head'); M.b(-.1, .1, 3.7, 3.76, z - .08, z + .02, shade(sk, .82), 'Head', 'S')
+    M.m(.83, .87, 3.78, 3.95, -.05, .09, shade(sk, .72), **H); M.b(-.16, .16, 3.38 if mouth in ('smile', 'sad') else 3.3, 3.42 if mouth in ('smile', 'sad') else 3.33, z - .02, z + .02, shade(sk, .84), **H); M.b(-.7, .7, 3.27, 3.33, -.64, .5, shade(sk, .88), 'Head')
     for s, n in ((1, 'R'), (-1, 'L')):
         M.joint('Brow' + n, (.33 * s, 4.32 + up, z), rz=tilt * s, parent='Head'); M.b(.13 * s, .53 * s, 4.27 + up, 4.38 + up, z - .08, z + .02, brow, 'Brow' + n, 'S')
     if blush: M.m(.44, .66, 3.6, 3.74, z - .025, z + .02, BLUSH, on='Head', mat='S')
     if nose: M.b(-.13, .13, 3.74, 3.98, -.84, -.64, nose, 'Head')
-    H = dict(on='Head', mat='S')
     if mouth == 'smile': M.b(-.2, .2, 3.5, 3.58, z - .03, z + .02, MOUTH, **H); M.m(.2, .28, 3.55, 3.66, z - .03, z + .02, MOUTH, **H)
     elif mouth == 'sad': M.b(-.18, .18, 3.54, 3.62, z - .03, z + .02, MOUTH, **H); M.m(.18, .26, 3.46, 3.57, z - .03, z + .02, MOUTH, **H)
     elif mouth == 'grin': M.b(-.3, .3, 3.4, 3.66, z - .03, z + .02, MOUTH, **H); M.b(-.26, .26, 3.56, 3.66, z - .05, z, WHITE, **H)
@@ -97,8 +126,27 @@ def face(M, brow='2b1a14', mood='happy', mouth='smile', blush=True, eye=INK, nos
         for x in (-.26, -.08, .1): M.b(x, x + .16, 3.45, 3.61, z - .05, z, WHITE, **H)
 
 
+def locks(M, style, c, d, l):
+    """single strands in two tones over the big hair shapes"""
+    H = 'Head'
+    if style in ('short', 'side'):
+        M.b(.3, .81, 4.4, 4.72, -.74, -.5, c, H)
+        [M.b(x - .06, x + .06, 4.9 + q, 5.0 + q, -.55, .6, k, H) for x, q, k in ((.62, -.06, d), (.42, -.04, l), (-.1, .08, c), (-.35, .08, d), (-.58, .08, shade(l, 1.1)))]; [M.b(x - .09, x + .09, y, 4.5, -.82, -.62, k, H) for x, y, k in ((-.7, 4.3, l), (-.42, 4.38, c), (-.15, 4.34, l), (.12, 4.4, c), (.5, 4.36, c), (.7, 4.24, d))]
+        [M.b(x - .1, x + .1, y, 3.8, .55, .73, k, H) for x, y, k in ((-.55, 3.56, d), (-.2, 3.62, c), (.2, 3.55, d), (.55, 3.6, c))]; M.m(.76, .85, 3.86, 4.05, -.16, 0, d, on=H)
+    elif style in ('long', 'pony', 'bun'):
+        [M.b(x - .08, x + .08, y, 4.5, -.82, -.62, k, H) for x, y, k in ((-.72, 4.1, d), (-.5, 4.24, l), (-.24, 4.3, c), (.02, 4.36, l), (.3, 4.34, d), (.56, 4.28, l), (.74, 4.1, c))]; [M.b(x - .07, x + .07, 4.96, 5.13, -.6, .62, k, H) for x, k in ((-.45, d), (-.15, shade(l, 1.1)), (.2, d), (.5, c))]
+        if style == 'long': [M.b(x - .09, x + .09, y, 4.6, .8, .88, k, H) for x, y, k in ((-.68, 2.6, d), (-.4, 2.3, l), (-.12, 2.42, d), (.18, 2.3, l), (.44, 2.45, d), (.7, 2.6, l))]; M.m(.84, .92, 3.3, 4.2, -.4, -.25, l, on=H); M.m(.84, .92, 3.0, 4.2, .1, .3, d, on=H)
+        else: M.m(.72, .8, 3.5, 4.0, -.45, -.3, c, on=H)
+        if style == 'pony': [M.b(x - .05, x + .05, 2.8, 4.3, 1.36, 1.44, k, H) for x, k in ((-.12, l), (.12, d))]
+        if style == 'bun': M.b(-.41, .41, 5.05, 5.15, -.13, .63, d, H); M.b(-.41, .41, 5.3, 5.36, -.13, .63, l, H)
+    elif style == 'spiky': [M.b(x - .1, x + .1, y, 4.5, -.8, -.62, k, H) for x, y, k in ((-.6, 4.2, c), (-.3, 4.3, l), (.05, 4.24, c), (.35, 4.32, l), (.62, 4.18, d))]; [M.b(x - .12, x + .12, 5.0, 5.0 + h, z - .1, z + .14, shade(l, 1.12), H) for x, h, z in ((-.2, .36, -.6), (.24, .28, -.5), (.1, .32, .2), (-.42, .28, .1))]
+    elif style == 'curly': [M.b(x - .16, x + .16, y - .15, y + .16, z - .16, z + .16, k, H) for x, y, z, k in ((-.3, 5.05, -.7, l), (.35, 5.05, -.65, d), (-.75, 4.95, -.1, d), (.8, 4.9, 0, l), (0, 5.25, 0, l), (-.95, 4.4, .3, l), (.95, 4.4, .3, d), (0, 4.5, .85, d), (-.55, 4.5, .8, l), (.6, 4.5, .8, l))]
+    elif style == 'balding': M.m(.74, .88, 4.0, 4.08, 0, .6, d, on=H); [M.b(x - .04, x + .04, 4.58, 4.64, -.4, .5, c, H) for x in (-.3, 0, .3)]
+    elif style == 'cap': M.b(-.82, .82, 4.38, 4.5, -.74, .7, d, H); M.b(-.09, .09, 5.02, 5.12, -.09, .09, d, H); [M.b(x - .02, x + .02, 4.5, 5.05, -.74, .7, d, H, 'S') for x in (-.4, .4)]; M.b(-.2, .2, 4.56, 4.82, -.77, -.7, WHITE, H, 'S')
+
+
 def hair(M, style, c):
-    H = 'Head'; d = shade(c, .78); l = shade(c, 1.25)
+    H = 'Head'; d = shade(c, .78); l = shade(c, 1.25); locks(M, style, c, d, l)
     if style in ('short', 'side'):
         M.b(-.8, .8, 4.34, 4.9, -.62, .7, c, H); M.b(-.8, .8, 3.7, 4.4, .3, .7, d, H); M.b(-.8, .35, 4.46, 5.04, -.78, -.3, l, H); M.m(.72, .82, 4.0, 4.4, -.2, .4, c, on=H)
     elif style in ('long', 'pony', 'bun'):
@@ -158,7 +206,7 @@ def partner():
 
 
 def hero():                                                    # Captain Oops: big chest, small mask, very long cape, one boot untied
-    M = person('Hero', 'f2b98c', '2f63e8', '2f63e8', 'e8342f', glove='e8342f', buff=1.22); Y = GOLD
+    M = person('Hero', 'f2b98c', '2f63e8', '2f63e8', 'e8342f', glove='e8342f', buff=1.22, plain=True); Y = GOLD
     M.b(-.8, .8, 1.5, 1.8, -.5, .5, 'e8342f', 'Hip'); M.b(-.84, .84, 1.74, 1.92, -.53, .53, Y, 'Hip'); M.b(-.2, .2, 1.7, 1.96, -.6, -.5, 'fff0a8', 'Hip', 'S')
     for w, y in ((.52, 2.92), (.42, 2.72), (.28, 2.52), (.14, 2.34)): M.b(-w, w, y - .1, y + .11, -.62, -.52, Y, 'Torso')           # badge with an exclamation mark (oops)
     M.b(-.07, .07, 2.68, 2.98, -.68, -.6, 'e8342f', 'Torso', 'S'); M.b(-.07, .07, 2.5, 2.6, -.68, -.6, 'e8342f', 'Torso', 'S')
@@ -200,7 +248,7 @@ def driver_red():
 
 
 def driver_blue():
-    M = person('DriverBlue', 'ffcfa0', '2f7de0', '2356a8', WHITE); M.b(-.05, .05, 1.8, 3.2, -.47, -.4, WHITE, 'Torso'); M.b(-.82, .82, 2.55, 2.75, -.46, .46, WHITE, 'Torso'); M.m(.72, .75, .9, 1.6, -.12, .12, WHITE, on='Leg%'); M.m(1.24, 1.27, 2.3, 3.1, -.12, .12, WHITE, on='Arm%')
+    M = person('DriverBlue', 'ffcfa0', '2f7de0', '2356a8', WHITE, plain=True); M.b(-.05, .05, 1.8, 3.2, -.47, -.4, WHITE, 'Torso'); M.b(-.82, .82, 2.55, 2.75, -.46, .46, WHITE, 'Torso'); M.m(.72, .75, .9, 1.6, -.12, .12, WHITE, on='Leg%'); M.m(1.24, 1.27, 2.3, 3.1, -.12, .12, WHITE, on='Arm%')
     hair(M, 'spiky', 'f0b92e'); M.m(.72, 1.0, 3.6, 4.15, -.28, .3, 'ff4d5e', on='Head'); M.b(-.94, .94, 4.8, 4.94, -.1, .14, '2b2f3a', 'Head'); M.m(.82, .94, 4.1, 4.9, -.1, .14, '2b2f3a', on='Head'); face(M, 'b9821a', 'angry', 'open', False)
     fists = lambda t: {'ArmR': (70 + 18 * S(TAU * 2 * t), 0, -6), 'ForeR': (68, 0, 0), 'ArmL': (128 - 18 * S(TAU * 2 * t), 0, 6), 'ForeL': (40, 0, 0), 'Torso': (-6, 0, 0), 'LegR': (-10, 0, 0), 'LegL': (12, 0, 0)}
     return loops(M, (.5, True, fists), (.5, True, fists))

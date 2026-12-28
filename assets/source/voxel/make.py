@@ -1,21 +1,27 @@
 """python make.py : writes every model to assets/models/*.rbxmx and out/models.json (read by render.py in Blender)."""
 import json, os, sys
+import extras
 import people, critters, stage1_props, vehicles, town
 from kit import HERE, calm
 mods = [people, critters, stage1_props, vehicles, town]
-for extra in ('lite', 'downtown', 'universe', 'harbor', 'cast', 'actors', 'gear'):
+for extra in ('lite', 'cars', 'homes', 'downtown', 'universe', 'harbor', 'cast', 'actors', 'gear'):
     if os.path.exists(os.path.join(HERE, extra + '.py')): mods.append(__import__(extra))
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 # colour guide (docs/ALIVE_AND_COLOR.md): city models step back, actors, stalls and Wi-Fi spots keep full colour
 LOUD = {'WifiSpot', 'CreatorCamera', 'StallLenses', 'StallSkins', 'StallRare'}
 def level(mod, name):
-    if mod not in ('town', 'downtown', 'universe', 'harbor', 'lite') or name in LOUD or name.startswith('Gate'): return 1
+    if mod not in ('town', 'downtown', 'universe', 'harbor', 'lite', 'cars') or name in LOUD or name.startswith('Gate'): return 1
     low = name.lower()
     return .9 if any(w in low for w in ('toon', 'cupcake', 'lolly', 'icecream')) else .72 if any(w in low for w in ('cape', 'mansion', 'crooked', 'clock', 'tomb', 'dead')) else .78
 def build(mod, f):
-    M = f(); M.calm = level(mod, M.name)
+    M = f(); extras.apply(M); M.calm = level(mod, M.name)
     for p in M.parts:
         if p['mat'] == 'P': p['col'] = calm(p['col'], M.calm)
+    if mod in ('town', 'downtown', 'universe', 'harbor', 'lite', 'cars') and not M.whole and not M.bones and not any(k in M.name for k in ('Sails', 'Rotor', 'Cabin')):      # what nobody can see from across the street moves to the detail layer
+        big = max(max(abs(p['c'][i]) + p['s'][i] / 2 for i in range(3)) for p in M.parts); limit = 7 if big > 14 else 1.5 if M.name.startswith('Parked') else 0
+        for p in M.parts:
+            a, b = sorted(p['s'])[1:]
+            if limit and a * b < limit and 'text' not in p and p['mat'] != 'N': p['d'] = 1
     return M.write()
 out = [build(m.__name__, f) for m in mods for f in m.ALL]
 json.dump(out, open(os.path.join(HERE, 'out', 'models.json'), 'w'))

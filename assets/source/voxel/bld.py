@@ -1,5 +1,6 @@
 """Building helpers. W, D are half sizes. One wide band = one part, piers run right through the house (one part = front and back)."""
 from kit import Model, shade
+import fine
 from town import octo, front, WHITE, INK, IRON, GLS, LIT, CY
 GOLD, STONE, DARKW, WOOD = 'ffc42e', 'cfc8b8', '5c3519', 'a8703f'
 
@@ -21,6 +22,7 @@ def floors(M, W, D, y0, y1, n, trim, glass=GLS, nx=4, nz=3, pier=.45, sill=True,
         four(M, W - pier * 2, W + .4, y0, y1, D - pier * 2, D + .4, trim)
         for i in range(1, nx): x = -W + i * 2 * W / nx; M.b(x - pier, x + pier, y0, y1, -D - .4, D + .4, trim)
         for i in range(1, nz): z = -D + i * 2 * D / nz; M.b(-W - .4, W + .4, y0, y1, z - pier, z + pier, trim)
+    fine.storeys(M, W, D, y0, y1, n, trim, nx, nz, h, lit)
 
 
 def roof(M, W, D, y, trim, deck='6b6f7a', ac=True, tank=False, e=.9):
@@ -28,6 +30,7 @@ def roof(M, W, D, y, trim, deck='6b6f7a', ac=True, tank=False, e=.9):
     if ac: M.b(W * .25, W * .75, y + 1.2, y + 3.6, D * .1, D * .65, 'b9bfc9'); M.b(W * .32, W * .68, y + 3.6, y + 3.9, D * .2, D * .55, '3a3f4d')
     if tank:
         x, z = -W * .45, D * .3; M.b(x - 2.2, x + 2.2, y + 1.2, y + 3.4, z - 2.2, z + 2.2, IRON); M.cyl('y', (x, y + 5.6, z), 4.4, 5, WOOD, mat='P'); M.cyl('y', (x, y + 8, z), .8, 5.6, DARKW, mat='P'); M.cyl('y', (x, y + 5.4, z), .4, 5.2, IRON)
+    fine.rooftop(M, W, D, y, trim, deck, tank, ac)
 
 
 def shop(M, W, z, words, wall, accent, a1=None, a2=WHITE, sign=None, h=11, font=26, col=WHITE):
@@ -40,6 +43,7 @@ def shop(M, W, z, words, wall, accent, a1=None, a2=WHITE, sign=None, h=11, font=
         for i in range(0, n, 2): M.b(-W + i * w, -W + (i + 1) * w, 9.1, 9.78, z, z - 3.45, a1, 'Aw')
     s = sign or shade(accent, .5); M.b(-W + .8, W - .8, h - .6, h + 2.2, z, z - .6, s); M.b(-W + .6, W - .6, h + 2.1, h + 2.5, z, z - .8, accent)
     if words: M.text(-W + 1.2, W - 1.2, h - .3, h + 2, z - .7, words, col, font)
+    fine.shopfront(M, W, z, wall, accent, d, d + 4 if W > 7 else 0, W - 1.1 if W > 7 else 0, kind_of(words), h, bool(a1)); fine_wall(M, W, z, wall)
 
 
 def gable(M, W, D, y, col, wall, n=6, over=1.0, step=1.2, cap=None):
@@ -49,15 +53,23 @@ def gable(M, W, D, y, col, wall, n=6, over=1.0, step=1.2, cap=None):
         w = W + over - i * k; c = col if i % 2 else shade(col, .86); M.b(-w, w, y + i * step, y + (i + 1) * step + .02, -D - over, D + over, c)
         if i < n - 1: M.b(-w + k + .1, w - k - .1, y + i * step - .02, y + (i + 1) * step + .04, -D - over - .06, D + over + .06, wall)
     M.b(-.6, .6, y + n * step, y + n * step + .6, -D - over - .2, D + over + .2, cap or shade(col, .7))
+    fine.shingles(M, W, D, y, col, n, over, step)
 
 
 def win(M, x, y, z, w, h, frame, lit=False, s=-1):
     """plain framed window: 4 parts"""
     M.b(x - w / 2 - .3, x + w / 2 + .3, y - .3, y + h + .3, z, z + .22 * s, frame); M.b(x - w / 2, x + w / 2, y, y + h, z, z + .32 * s, LIT if lit else GLS, mat='N' if lit else 'S')
     M.b(x - .12, x + .12, y, y + h, z, z + .42 * s, frame); M.b(x - w / 2 - .5, x + w / 2 + .5, y - .6, y - .3, z, z + .7 * s, frame)
+    if M.base is None: fine.windowplus(M, x, y, z, w, h, frame, lit, s=s)
 
 
 def star(M, x, y, z, r, col, s=-1, mat='S'):
     """five-point star in stepped rows"""
     for y0, y1, a, b in ((.62, 1, 0, .15), (.3, .64, 0, .32), (.02, .32, 0, 1), (-.22, .04, 0, .72), (-.5, -.2, 0, .56)): M.b(x - b * r, x + b * r, y + y0 * r, y + y1 * r, z, z + .3 * s, col, mat=mat)
     for t in (1, -1): M.b(x + .22 * r * t, x + .68 * r * t, y - .74 * r, y - .48 * r, z, z + .3 * s, col, mat=mat); M.b(x + .46 * r * t, x + .8 * r * t, y - .96 * r, y - .72 * r, z, z + .3 * s, col, mat=mat)
+
+
+def kind_of(words):
+    w = (words or '').upper(); return 'food' if any(k in w for k in ('FISH', 'MART', 'DINER', 'CAFE', 'RAMEN', 'BAK')) else 'cloth' if any(k in w for k in ('LAUNDRY', 'CAPES', 'SKIN')) else 'tech' if any(k in w for k in ('ARCADE', 'PIXEL', 'NEWS', 'BANK')) else 'all'
+def fine_wall(M, W, z, wall):
+    with M.fine(): fine.bricks(M, W, -z, 1.4, 13, wall, 26)

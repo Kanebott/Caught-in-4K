@@ -5,6 +5,7 @@ joint() = fixed tilt baked into the parts. bone() = moving joint (Motor6D) that 
 A pose is {bone: (rx, ry, rz[, tx, ty, tz])}, degrees and studs, in the bone's parent space.
 """
 import json, os
+from contextlib import contextmanager
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -37,7 +38,7 @@ class Model:
     def __init__(self, name, stud='fine', solid=False):
         """solid: big parts collide and can be hit by rays (world props)"""
         self.name, self.stud, self.solid = name, stud, solid
-        self.parts = []; self.j = {None: (I3, np.zeros(3), None)}; self.bones = {}; self.rest = {}; self.clips = {}; self.use = {}; self.k = 1; self.base = None     # base: joint used when none is named (tilts a whole house)
+        self.parts = []; self.j = {None: (I3, np.zeros(3), None)}; self.bones = {}; self.rest = {}; self.clips = {}; self.use = {}; self.k = 1; self.det = False; self.whole = False; self.tag = None; self.base = None     # base: joint used when none is named (tilts a whole house)
 
     def joint(self, name, pivot, rx=0, ry=0, rz=0, parent=None):
         R, t, bone = self.j[parent or self.base]; p = np.array(pivot, float); r = rot(rx, ry, rz)
@@ -47,8 +48,22 @@ class Model:
         self.bones[name] = (np.array(pivot, float), parent); self.j[name] = (I3, np.zeros(3), name); return name
 
     def _add(self, c, s, R, col, on, mat, shape, tr):
-        jr, jt, bone = self.j[on or self.base]; e = .0012 * len(self.parts)     # later part wins on shared faces, so nothing flickers
-        self.parts.append(dict(c=jr @ np.array(c, float) + jt, s=[a + e for a in s], R=jr @ R, col=col, on=bone, mat=mat, shape=shape, tr=tr))
+        jr, jt, bone = self.j[on or self.base]; n = sum(1 for p in self.parts if not p.get('d')); e = self.whole * n if self.whole else .0008 * (len(self.parts) % 25) if self.det else .0012 * (n if n < 150 else 150 + n % 50)     # later part wins on shared faces, so nothing flickers
+        self.parts.append(dict(c=jr @ np.array(c, float) + jt, s=[a + e for a in s], R=jr @ R, col=col, on=bone, mat=mat, shape=shape, tr=tr, **(dict(d=1) if self.det else {}), **({'name': self.tag} if self.tag else {})))
+
+    @contextmanager
+    def fine(self):
+        """parts made in here are small detail: they go to CityDetail/<Name>.rbxmx and only exist near the camera (whole models keep everything together)"""
+        self.det = not self.whole
+        try: yield self
+        finally: self.det = False
+
+    def spot(self, name, x, y, z, yaw=0, size=(1, 1, 1)):
+        """invisible named part for the game code; -Z of the part looks where yaw says (0 = front)"""
+        self.tag = name; self._add((x, y, z), size, rot(ry=yaw), 'ffffff', None, 'S', 'box', 1); self.tag = None; self.parts[-1]['spot'] = 1
+
+    def light(self, x, y, z, reach=24, col='ffe2b0', power=1):
+        self.spot('Light', x, y, z, size=(.2, .2, .2)); self.parts[-1]['light'] = (reach, col, power)
 
     def b(self, x0, x1, y0, y1, z0, z1, col, on=None, mat='P', tr=0):
         """box by ranges"""
@@ -80,6 +95,7 @@ class Model:
     def bounds(self):
         lo, hi = np.full(3, 1e9), np.full(3, -1e9)
         for p in self.posed():
+            if p.get('d') or p.get('spot'): continue
             h = np.abs(np.array(p['R'])) @ (np.array(p['s']) / 2); c = np.array(p['c']); lo = np.minimum(lo, c - h); hi = np.maximum(hi, c + h)
         return lo, hi
 
@@ -97,12 +113,15 @@ class Model:
             for p in self.parts: p['c'] = p['c'] - np.array((0, lo[1], 0))      # feet exactly on the floor
             hi[1] -= lo[1]; lo[1] = 0
         W, H, D = 2 * max(-lo[0], hi[0]), hi[1], 2 * max(-lo[2], hi[2]); self.size = (W, H, D)
-        big = sorted(range(len(self.parts)), key=lambda i: -np.prod(self.parts[i]['s'])); shadow = set(big[:max(6, len(big) // 5)])
+        big = sorted((i for i in range(len(self.parts)) if not self.parts[i].get('d')), key=lambda i: -np.prod(self.parts[i]['s'])); shadow = set(big[:max(6, len(big) // 5)])
         f = lambda v: ('%.4f' % v).rstrip('0').rstrip('.').replace('-0', '0') if abs(v) < 5e-5 else ('%.4f' % v).rstrip('0').rstrip('.')
         cf = lambda n, T: '<CoordinateFrame name="%s">%s</CoordinateFrame>' % (n, ''.join('<%s>%s</%s>' % (t, f(v), t) for t, v in zip(
             ('X', 'Y', 'Z', 'R00', 'R01', 'R02', 'R10', 'R11', 'R12', 'R20', 'R21', 'R22'), list(T[1]) + [x for r in T[0] for x in r])))
         v3 = lambda n, s: '<Vector3 name="%s"><X>%s</X><Y>%s</Y><Z>%s</Z></Vector3>' % (n, *map(f, s))
         def sign(p):
+            if 'light' in p:
+                refs[0] += 1; r, g, b = (v / 255 for v in rgb(p['light'][1]))
+                return '<Item class="PointLight" referent="L%d"><Properties><string name="Name">Glow</string><float name="Range">%g</float><float name="Brightness">%g</float><Color3 name="Color"><R>%g</R><G>%g</G><B>%g</B></Color3><bool name="Shadows">false</bool></Properties></Item>' % (refs[0], p['light'][0], p['light'][2], r, g, b)
             if 'text' not in p: return ''
             r, g, b = (v / 255 for v in rgb(p['col'])); refs[0] += 1
             return ('<Item class="SurfaceGui" referent="G%d"><Properties><string name="Name">Sign</string><token name="Face">5</token><token name="SizingMode">1</token><float name="PixelsPerStud">24</float><float name="MaxDistance">500</float><float name="LightInfluence">0</float></Properties>'
@@ -131,18 +150,23 @@ class Model:
                     % (cls, refs[0], name, p0, p1, cf('C0', C0), cf('C1', C1)))
         out = ['<roblox version="4"><Item class="Model" referent="M"><Properties><string name="Name">%s</string><Ref name="PrimaryPart">P0</Ref></Properties>' % self.name,
                part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, -H / 2, 0)))))]
+        fineout = [part(0, 'Root', rootN, (W, H, D), 'ffffff', 'S', 'box', 1, cf('PivotOffset', (I3, np.array((0, -H / 2, 0)))))]
         for i, p in enumerate(posed):
             k = i + 1; kids = ''; n = p['on']
+            if p.get('d') and not rig: fineout.append(part(k, 'Detail', (np.array(p['R']), np.array(p['c'])), p['s'], p['col'], p['mat'], p['shape'], p['tr'], kids=sign(p))); continue
             if rig:
                 if n and carrier[n] == k:
                     piv, par = self.bones[n]; v = list(self.rest.get(n, (0, 0, 0))) + [0] * 6
                     kids = link('Motor6D', n, carrier[par], k, mul(inv(N[carrier[par]]), (rot(*v[:3]), piv + np.array(v[3:6]))), mul(inv(N[k]), (I3, piv)))
                 else: kids = link('Weld', 'Weld', carrier[n], k, mul(inv(N[carrier[n]]), N[k]), (I3, np.zeros(3)))
-            kids += sign(p); out.append(part(k, n or 'Body', (np.array(p['R']), np.array(p['c'])), p['s'], p['col'], p['mat'], p['shape'], p['tr'], cast=i in shadow,
-                            solid=self.solid and p['tr'] < .5 and min(p['s']) > .3 and np.prod(p['s']) > 2.5, anchored=not rig, kids=kids))
+            kids += sign(p); out.append(part(k, p.get('name') or n or 'Body', (np.array(p['R']), np.array(p['c'])), p['s'], p['col'], p['mat'], p['shape'], p['tr'], cast=i in shadow,
+                            solid=self.solid and not p.get('spot') and (p['tr'] < .5 or p['mat'] == 'G') and min(p['s']) > .3 and np.prod(p['s']) > 2.5, anchored=not rig, kids=kids))
         out.append('</Item></roblox>')
         os.makedirs(MODELS, exist_ok=True)
         open(os.path.join(MODELS, self.name + '.rbxmx'), 'w', encoding='utf8').write('\n'.join(out))
+        fp = os.path.join(MODELS, 'CityDetail', self.name + '.rbxmx')
+        if len(fineout) > 1: open(fp, 'w', encoding='utf8').write('\n'.join(['<roblox version="4"><Item class="Model" referent="M"><Properties><string name="Name">%s</string><Ref name="PrimaryPart">P0</Ref></Properties>' % self.name] + fineout + ['</Item></roblox>']))
+        elif os.path.exists(fp): os.remove(fp)
         if self.clips or self.use: self.write_clips()
         return dict(name=self.name, calm=getattr(self, 'calm', 1), sink=self.sink, stud=self.stud, size=[round(float(v), 2) for v in self.size], parts=self.posed())
 

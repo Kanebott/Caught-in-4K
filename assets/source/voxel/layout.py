@@ -3,9 +3,10 @@ Heights: grass -.5, district ground -.35, road -.2, sidewalk and plaza 0. x = ea
 import json, math, os, random, re
 from kit import HERE, MODELS, ASSETS, shade
 from kit import calm
+import streets
 R = random.Random(4000); REC = {r['name']: r for r in json.load(open(os.path.join(HERE, 'out', 'models.json')))}
-RAW, PUT, MARK, RECTS, CIRC, ROADS = [], [], [], [], [], []
-GRASS, ROAD, WALK, LINE, WATER = '6fb85a', '5a5e6b', 'cfcdc6', 'eef0ea', '3f9fdc'
+RAW, PUT, MARK, RECTS, CIRC = [], [], [], [], []
+GRASS, ROAD, WALK, LINE, WATER = '6fb85a', '555963', 'cfcdc6', 'eef0ea', '3f9fdc'
 
 
 def raw(x0, x1, y0, y1, z0, z1, col, mat='P', solid=True, tr=0, big=True): RAW.append((min(x0, x1), max(x0, x1), y0, y1, min(z0, z1), max(z0, z1), col, mat, solid, tr))
@@ -21,64 +22,39 @@ def height(x, z):
 
 
 # ------------------------------------------------------------------ ground, coast and roads
-def road(x0, x1, z0, z1, col=ROAD, walk=True): ROADS.append((x0, x1, z0, z1, col, walk))
-def cut(lo, hi, holes):
-    out = [(lo, hi)]
-    for a, b in holes: out = [q for p, r in out for q in ((p, min(r, a)), (max(p, b), r)) if q[1] - q[0] > .5]
-    return out
-def build_roads():
-    for i, (x0, x1, z0, z1, col, walk) in enumerate(ROADS):
-        tiled(x0, x1, -1.4, -.2, z0, z1, col, n=600); RECTS.append((x0, x1, z0, z1)); vert = (z1 - z0) > (x1 - x0)
-        others = [r for j, r in enumerate(ROADS) if j != i]
-        if walk:
-            for s in (0, 1):
-                if vert: a, b = ((x0 - 6, x0), (x1, x1 + 6))[s]; segs = cut(z0, z1, [(r[2] - (6 if r[1] - r[0] > 40 else 0) * 0, r[3]) for r in others if r[0] < b and r[1] > a])
-                else: a, b = ((z0 - 6, z0), (z1, z1 + 6))[s]; segs = cut(x0, x1, [(r[0], r[1]) for r in others if r[2] < b and r[3] > a])
-                for p, q in segs:
-                    w = (a, b, p, q) if vert else (p, q, a, b); raw(w[0], w[1], -1.2, 0, w[2], w[3], WALK if walk is True else walk); RECTS.append(w)
-        c = (x0 + x1) / 2 if vert else (z0 + z1) / 2
-        holes = [((r[2], r[3]) if vert else (r[0], r[1])) for r in others if (r[0] < x1 and r[1] > x0 and r[2] < z1 and r[3] > z0)] + [((z - ra, z + ra) if vert else (x - ra, x + ra)) for x, z, ra in PLAZAS if abs((x if vert else z) - c) < ra]
-        if walk is True or walk == 'c3cdf0' or walk == 'f4efe2':
-            for p, q in cut(*((z0, z1) if vert else (x0, x1)), holes):
-                n = int((q - p) // 44)
-                for k in range(n): m = p + (k + .5) * (q - p) / n; raw(*((c - .5, c + .5, -.3, -.16, m - 7, m + 7) if vert else (m - 7, m + 7, -.3, -.16, c - .5, c + .5)), LINE, 'S', False)
-def zebra(x, z, vert):
-    for i in range(6): o = -12 + i * 4.8; raw(*((x - 4, x + 4, -.3, -.15, z + o - 1.2, z + o + 1.2) if vert else (x + o - 1.2, x + o + 1.2, -.3, -.15, z - 4, z + 4)), 'f4f4f0', 'S', False)
-PLAZAS = [(650, 0, 44), (-650, 0, 44), (0, -650, 0), (-650, -650, 34), (650, -650, 38), (-600, 600, 34)]
-
-
+def rect(*a): RECTS.append(a)
+def style(x, z):                                                                       # road, pavement, line colour by district
+    if x < -395 and abs(z) <= 230: return 'e58bb4', 'fff0d8', 'fff8ec'
+    if x > 395 and abs(z) <= 230: return '565f78', 'c3cdf0', LINE
+    if x < -450 and z < -450: return '6a6478', '8f88a0', 'cfc6e0'
+    if x > 450 and z < -450: return '262b48', '4a5388', '3fe8ff'
+    if x < -430 and z > 395: return ROAD, 'f4efe2', LINE
+    return ROAD, WALK, LINE
 def ground():
     tiled(-1060, 1060, -14, -.5, -1060, 760, GRASS, n=530)
     tiled(-1500, 1500, -20, -14, 760, 1300, 'd9c58f', n=750); tiled(-1500, 1500, -6.4, -6, 760, 1300, WATER, 'S', False, .12, n=750)
-    tiled(-1060, 1060, -14, .6, 754, 760, 'b8b2a4', n=500)                                                                  # quay wall
-    for i in range(1, 6):
-        for x0, x1 in ((-900, -640), (-560, -360)): raw(x0, x1, -14, -.5 - i * 1.1, 760 + (i - 1) * 9, 760 + i * 9, 'ecd9a0')                        # beaches down into the water
-    raw(-900, -640, -14, -.45, 735, 761, 'ecd9a0'); raw(-560, -360, -14, -.45, 735, 761, 'ecd9a0')
-    P = lambda x, z, w, d, c, y=-.35: tiled(x - w / 2, x + w / 2, -1.3, y, z - d / 2, z + d / 2, c, n=500)
-    P(0, 0, 400, 400, 'b9b4aa'); P(0, 640, 700, 236, 'c4b8a4'); P(650, 0, 500, 500, 'aebde0'); P(-650, 0, 500, 500, '8be05f'); P(0, -650, 600, 400, '4a9a48'); P(-650, -650, 400, 400, '6d7a62'); P(650, -650, 400, 400, '343a5c'); P(500, 612, 250, 280, 'c99a62'); P(-600, 575, 350, 350, '7fcf62')
-    raw(-71, 71, -1.2, 0, -76, 76, 'dcd6c8'); raw(-71, 71, -1.1, .02, -2, 2, 'c9a58a'); raw(-2, 2, -1.1, .02, -76, 76, 'c9a58a')
-    for i in range(6): raw(-71 + i * 26, -59 + i * 26, -1.1, .015, -76, 76, 'e6e1d5') if i % 2 else None
-    raw(606, 694, -1.2, 0, -44, 44, 'f0f4fb'); raw(620, 680, -1.1, .03, -30, 30, '4a7fe0'); raw(630, 670, -1.1, .05, -20, 20, 'f0f4fb')
+    tiled(-440, 1060, -14, .6, 754, 760, 'b8b2a4', n=500); tiled(-1060, -790, -14, .6, 754, 760, 'b8b2a4', n=500)              # quay wall, open at the beach
+    for i in range(1, 6): raw(-790, -440, -14, -.5 - i * 1.1, 760 + (i - 1) * 9, 760 + i * 9, 'ecd9a0')                        # beach down into the water
+    raw(-790, -440, -14, -.45, 728, 761, 'ecd9a0')
+    P = lambda x0, x1, z0, z1, c, y=-.35: tiled(x0, x1, -1.3, y, z0, z1, c, n=500)
+    P(-215, 215, -215, 215, 'b9b4aa'); P(-440, 375, 500, 754, 'c4b8a4'); P(400, 900, -250, 250, 'aebde0'); P(-900, -400, -250, 250, '8be05f'); P(-300, 300, -850, -450, '4a9a48'); P(-850, -450, -850, -450, '6d7a62'); P(450, 850, -850, -450, '343a5c'); P(375, 625, 500, 752, 'c99a62'); P(-775, -440, 395, 728, '7fcf62')
+    raw(-69, 69, -1.2, .02, -69, 69, 'dcd6c8'); raw(-69, 69, -1.1, .04, -2, 2, 'c9a58a'); raw(-2, 2, -1.1, .04, -69, 69, 'c9a58a')
+    for i in range(6): raw(-69 + i * 26, -57 + i * 26, -1.1, .035, -69, 69, 'e6e1d5') if i % 2 else None
+    raw(614, 686, -1.2, .02, -36, 36, 'f0f4fb'); raw(622, 678, -1.1, .05, -28, 28, '4a7fe0'); raw(631, 669, -1.1, .07, -19, 19, 'f0f4fb')
     for i in range(6):
-        for k in range(6): raw(-694 + i * 14.67, -679.4 + i * 14.67, -1.2, .0, -44 + k * 14.67, -29.4 + k * 14.67, 'ffd84a' if (i + k) % 2 else 'fff4e0')
-    raw(-684, -616, -1.2, 0, -684, -616, '8a8498'); raw(612, 688, -1.2, 0, -688, -612, '232846'); raw(618, 682, -1.1, .02, -682, -618, '3fe8ff', 'N'); raw(620, 680, -1.1, .04, -680, -620, '2a305a')
-    raw(-634, -566, -1.2, 0, 566, 634, 'e9dcc0')
-    for k in range(9): x = 470 + k * 45; [raw(x - .4, x + .4, -.6, -.3, a, b, ('3fe8ff', 'ff4fd0')[k % 2], 'N', False) for a, b in ((-845, -690), (-610, -455))] if not 625 < x < 675 else None
-    for x, z, w, d in ((-190, -560, 80, 60), (190, -760, 100, 70), (210, -540, 70, 50)):                                  # swamp ponds
+        for k in range(6): raw(-686 + i * 12, -674 + i * 12, -1.2, .02, -36 + k * 12, -24 + k * 12, 'ffd84a' if (i + k) % 2 else 'fff4e0')
+    raw(-676, -624, -1.2, .02, -676, -624, '8a8498'); raw(620, 680, -1.2, .02, -680, -620, '232846'); raw(624, 676, -1.1, .04, -676, -624, '3fe8ff', 'N'); raw(626, 674, -1.1, .06, -674, -626, '2a305a')
+    for k in range(8): x = 519 + k * 9 if k < 4 else 740 + (k - 4) * 9; [raw(x - .4, x + .4, -.6, -.3, a, b, ('3fe8ff', 'ff4fd0')[k % 2], 'N', False) for a, b in ((-768, -532),)]
+    # squares of the core blocks: light paving where people gather, grass where they rest
+    for x0, x1, z0, z1, c in ((-192, -115, -69, 69, 'd6cfc0'), (115, 192, -69, 69, 'd6cfc0'), (-69, 69, -192, -115, 'd6cfc0'), (-69, 69, 115, 192, 'd6cfc0'), (-192, -115, -192, -115, 'cfc6b4'), (115, 192, -192, -115, 'cfc6b4'), (-192, -115, 115, 192, 'cfc6b4'), (115, 192, 115, 192, 'cfc6b4'),
+                              (-69, 69, 238, 357, 'a9a69e'), (-192, -115, 238, 357, 'd6cfc0'), (115, 192, 238, 357, 'd6cfc0'), (115, 192, -357, -238, '9d9a94'), (-192, -115, -357, -238, '7d8088'), (-69, 69, -357, -238, 'd6cfc0')): raw(x0, x1, -1.2, -.05, z0, z1, c); FLOOR.append((x0, x1, z0, z1))
+    for i in range(7): raw(-186 + i * 10.4, -185.5 + i * 10.4, -.4, -.03, -261, -240, 'f4f4f0', 'S', False)                             # parking bays
+    # dirt trail through the wilds: straight in, then a loop
+    for x0, x1, z0, z1 in ((-13, 13, -556, -470), (-143, 143, -582, -556), (-143, 143, -813, -787), (-143, -117, -787, -582), (117, 143, -787, -582)): raw(x0, x1, -1.2, -.2, z0, z1, '8a6a45'); RECTS.append((x0 - 2, x1 + 2, z0 - 2, z1 + 2)); [raw(*((a, a + 1.6, -1.2, -.1, z0, z1) if z1 - z0 > x1 - x0 else (x0, x1, -1.2, -.1, a, a + 1.6)), '6f5638') for a in ((x0, x1 - 1.6) if z1 - z0 > x1 - x0 else (z0, z1 - 1.6))] if x1 - x0 != 26 or z1 - z0 > 100 else None
+    for x, z, w, d in ((-205, -560, 80, 60), (215, -745, 100, 70), (215, -540, 70, 50)):                                  # swamp ponds
         for a, b in ((1, .62), (.62, 1), (.84, .84)): raw(x - w / 2 * a, x + w / 2 * a, -1.2, -.2, z - d / 2 * b, z + d / 2 * b, '5a8f4a', 'S'); raw(x - w / 2 * a + 3, x + w / 2 * a - 3, -1.1, -.12, z - d / 2 * b + 3, z + d / 2 * b - 3, '4fb58a', 'S')
         RECTS.append((x - w / 2, x + w / 2, z - d / 2, z + d / 2))
-
-
-def roads():
-    for s in (1, -1): road(77 * s if s > 0 else -107, 107 if s > 0 else -77, -112, 112); road(-107, 107, 82 if s > 0 else -112, 112 if s > 0 else -82)
-    for s in (1, -1): a, b = sorted((200 * s, 230 * s)); road(a, b, -230, 230); road(-230, 230, a, b)
-    for s in (1, -1): a, b = sorted((365 * s, 395 * s)); road(a, b, -395, 515 if s else 0); road(-880, 880, a, b)
-    road(-15, 15, -450, -112); road(-15, 15, -850, -450, '8a6a45', '6f5638'); road(-15, 15, 112, 680); road(107, 880, -15, 15); road(-880, -107, -15, 15)
-    for x in (650, -650): road(x - 15, x + 15, -365, 365, ROAD if x > 0 else 'ff9ec4', 'c3cdf0' if x > 0 else 'fff4e0')
-    road(-665, -635, -850, -395, '6a6478', '8f88a0'); road(635, 665, -850, -395, '262b48', '4a5388'); road(-615, -585, 395, 752, ROAD, 'f4efe2'); road(485, 515, 395, 720); road(-395, 515, 485, 515); road(185, 215, 515, 762)
-    for x0, x1, z0, z1, c, w in ((430, 870, 185, 215, ROAD, 'c3cdf0'), (430, 870, -215, -185, ROAD, 'c3cdf0'), (-870, -430, 185, 215, 'ff9ec4', 'fff4e0'), (-870, -430, -215, -185, 'ff9ec4', 'fff4e0'), (-840, -460, -545, -515, '6a6478', '8f88a0'), (460, 840, -545, -515, '262b48', '4a5388'), (460, 840, -785, -755, '262b48', '4a5388'), (-840, -460, -785, -755, '6a6478', '8f88a0'), (-775, -425, 675, 705, ROAD, 'f4efe2')): road(x0, x1, z0, z1, c, w)
-    build_roads()
-    for x, z, v in ((0, 97, False), (0, -97, False), (92, 0, True), (-92, 0, True)): zebra(x + (0 if v else 24), z, not v) if False else zebra(x, z, v)
+FLOOR = []
 
 
 # ------------------------------------------------------------------ placing
@@ -111,12 +87,6 @@ def row(names, axis, line, side, a, b, gap=3, back=8, tints=None, step=5):
 def line_of(names, axis, line, a, b, step, yaw=0, s=1, tints=None):
     n = max(1, int((b - a) / step)); 
     for k in range(n + 1): m = a + (b - a) * k / n; nm = names[k % len(names)]; put(nm, *((m, line) if axis == 'x' else (line, m)), yaw, s=s, pad=0, tint=tints and tints[k % len(tints)])
-def walk_line(names, axis, line, a, b, step, yaw):                                                                                # furniture on the sidewalk: ignore the walk itself, keep off the road
-    n = max(1, int((b - a) / step))
-    for k in range(n + 1):
-        m = a + (b - a) * k / n; nm = names[k % len(names)]; x, z = (m, line) if axis == 'x' else (line, m); (w, d), _ = size(nm, yaw, 1)
-        if any(r[0] - 2 < x < r[1] + 2 and r[2] - 2 < z < r[3] + 2 for r in ROADS) or any(math.hypot(x - cx, z - cz) < cr - 4 for cx, cz, cr in CIRC): continue
-        PUT.append((nm, x, height(x, z) - REC[nm].get('sink', 0), z, yaw % 360, 1, None))
 def scatter(names, x0, x1, z0, z1, n, smin=.85, smax=1.2, pad=1.5, tints=None, tries=4, turn=True):
     done = 0
     for _ in range(n * tries):
@@ -125,147 +95,207 @@ def scatter(names, x0, x1, z0, z1, n, smin=.85, smax=1.2, pad=1.5, tints=None, t
 def mark(name, x, z, yaw=0, y=None): MARK.append((name, x, height(x, z) if y is None else y, z, yaw))
 
 
-# ------------------------------------------------------------------ moments: default spots come from the config, downtown ones are spread over squares, courts and parks
-DOWN = dict(ExamPass=(-52, 66), TwoCoffees=(58, 60), LiveMicFail=(-24, -58), FrozenMascot=(48, 156), BrokenBus=(0, 215), SewerBurp=(0, -97), BrakesGone=(-20, 380), ParkingFight=(-156, 48), IceCreamKarma=(156, 48), FallingTray=(156, -48), HatDog=(150, 300), FlashMob=(-150, 300), RobotPortal=(48, -156), HeroRevolvingDoor=(-48, -156), RaccoonCake=(-54, -26),
-            JanitorPiano=(300, 230), VendingJackpot=(156, -156), WrongWave=(58, -62), WindowCleaner=(-156, -156), LedgeCat=(-156, -48), KnightAtTheATM=(-48, 156), ArcadeChampion=(-156, 156), LotteryWin=(156, 156), UfoHello=(290, 40), LostBalloon=(300, -290), PuppyParade=(290, -80), ChessRage=(-300, -290), OldSongDance=(-300, 300),
-            UmbrellaShare=(-290, 60), RobotWrongGuest=(290, 290), BinBagSplit=(-290, -80), BridgeClash=(200, 862), ElevatorDrones=(560, -652))
+# ------------------------------------------------------------------ moments: default spots come from the config; every one has a square, court or park of its own, never the road
+DOWN = dict(ExamPass=(-50, 50), TwoCoffees=(50, 50), LiveMicFail=(-24, -54), WrongWave=(50, -50), RaccoonCake=(-50, -22),
+            BinBagSplit=(-275, -42), UmbrellaShare=(-275, 42), LedgeCat=(-141, -42), ParkingFight=(-141, 42), FallingTray=(141, -42), IceCreamKarma=(141, 42), UfoHello=(275, 42), PuppyParade=(275, -42),
+            WindowCleaner=(-139, -139), HeroRevolvingDoor=(-42, -141), RobotPortal=(42, -141), VendingJackpot=(139, -139), ArcadeChampion=(-139, 139), KnightAtTheATM=(-42, 141), FrozenMascot=(42, 141), LotteryWin=(139, 139), JanitorPiano=(275, 153),
+            ChessRage=(-297, -297), BrakesGone=(-150, -290), SewerBurp=(141, -285), LostBalloon=(297, -297), OldSongDance=(-297, 297), FlashMob=(-141, 285), BrokenBus=(0, 285), HatDog=(141, 285), RobotWrongGuest=(297, 297),
+            BridgeClash=(215, 862), ElevatorDrones=(541, -652), VillainHelps=(650, 0), FirstFlight=(600, -130), WrongStatue=(705, -115), HeroLanding=(712, 118), RetiredHero=(575, 125), PianoRope=(-545, -110), RabbitShow=(-575, 118), Treehouse=(-712, 120), DominoRun=(-800, 110), PieContest=(-712, -120), CopySteps=(-755, -580), PeekingPumpkin=(-545, -700),
+            HarborRainbow=(-60, 705), FireworkShow=(-190, 705), GoosePhotobomb=(-150, 570), MeltedSculpture=(-60, 570), UmbrellaTakeoff=(60, 570), SeagullMob=(150, 570), SoldierHome=(-600, 692), FirstSprout=(-690, 692), IceCreamTruck=(-510, 692))
 def moments():
     from moments import load
     spots = {k: (m['spot']['x'], m['spot']['z'], m['spot'].get('yaw', 0)) for k, m in load().items() if not m.get('tool')}
     for k, v in DOWN.items(): assert k in spots, k; spots[k] = (*v, 90 if k == 'BridgeClash' else spots[k][2])
-    for k, (x, z, yaw) in spots.items(): CIRC.append((x, z, 30 if k in ('SlimeSneeze', 'BrokenBus', 'BrakesGone') else 20))
+    for k, (x, z, yaw) in spots.items(): CIRC.append((x, z, 26 if k in ('SlimeSneeze', 'BrokenBus', 'BrakesGone') else 20))
     return spots
 
 
 BRICK = {'Building': [None, {'c4573c': '8a6a9c', '2f6b52': '3a3352'}, {'c4573c': '5b8f7a'}, {'c4573c': 'd98a4a'}], 'BuildingB': [None, {'ffc65c': '9fd8c0', '3f7fc9': 'c2553f', '2f5f9c': '9c3f2f'}, {'ffc65c': 'f2a0a8', '3f7fc9': '6a4f8f', '2f5f9c': '53407a'}], 'Flats': [None, {'b5523c': '7a6a9c'}, {'b5523c': 'c98a4a'}],
          'FlatsTall': [None, {'f2c078': '9fc8d8'}, {'f2c078': 'e89a8a'}], 'OfficeTower': [None, {'3f6fb5': '5a8f7f', '8fd8ff': 'a8ecd8'}, {'3f6fb5': 'c2604a', '8fd8ff': 'ffd9b0'}], 'BuildingC': [None, {'4a5f9e': '3f7a74'}],
          'Cottage': [None, {'ffe0b0': 'b8dcf0', 'd9574a': '3f6f9c'}, {'ffe0b0': 'd0e8b8', 'd9574a': '4f8a5c'}, {'ffe0b0': 'f5c0c8', 'd9574a': '7a4f8f'}], 'CapeBlock': [None, {'5fa0e8': 'e8eef8'}, {'5fa0e8': 'd8555a'}], 'Taxi': [None]}
-CARS = ['ParkedSedan', 'ParkedVan', 'ParkedPickup', 'ParkedTaxi', 'ParkedSedan']; CT = [None, {'e8534a': 'f0f0f4', '3f8fd0': 'ff9a3c', '4fae6a': '4a5568'}, {'e8534a': '2f7de0', '3f8fd0': 'f5e6c8', '4fae6a': 'c2453c'}, {'e8534a': '3f4658', '3f8fd0': '7a5cd8', '4fae6a': 'e8b23a'}]
+CARS = ['ParkedSedan', 'ParkedVan', 'ParkedPickup', 'ParkedTaxi', 'ParkedHatch', 'ParkedSedan']; CT = [None, {'e8534a': 'f0f0f4', '3f8fd0': 'ff9a3c', '4fae6a': '4a5568', '8a6ad8': 'e8453c'}, {'e8534a': '2f7de0', '3f8fd0': 'f5e6c8', '4fae6a': 'c2453c', '8a6ad8': 'f0f0f4'}, {'e8534a': '3f4658', '3f8fd0': '7a5cd8', '4fae6a': 'e8b23a', '8a6ad8': '4fb8c8'}]
+PLOTS = [(x + 28.5 * s, 403 + 35.7 + i * 71.4, 90 * s) for x, s in ((-737, 1), (-623, -1), (-577, 1), (-463, -1)) for i in range(3)]             # twelve building plots; yaw 90 looks west, -90 east
+
+
+def block(x0, x1, z0, z1, names, gap=.6, back=8, tints=BRICK, sides='NSWE', open_=()):
+    """buildings all round a block, fronts to the street. x0..z1 are street centre lines. open_: (side, from, to) stays free as an entrance"""
+    for s, a, b in open_: RECTS.append({'N': (a, b, z0 + 23, z0 + 50), 'S': (a, b, z1 - 50, z1 - 23), 'W': (x0 + 23, x0 + 50, a, b), 'E': (x1 - 50, x1 - 23, a, b)}[s])
+    for s in sides:
+        n = names[R.randrange(len(names)):] + names
+        if s == 'N': row(n, 'x', z0, 1, x0 + 23, x1 - 23, gap, back, tints)
+        if s == 'S': row(n, 'x', z1, -1, x0 + 23, x1 - 23, gap, back, tints)
+        if s == 'W': row(n, 'z', x0, 1, z0 + 23, z1 - 23, gap, back, tints)
+        if s == 'E': row(n, 'z', x1, -1, z0 + 23, z1 - 23, gap, back, tints)
+    for s, a, b in open_: RECTS.pop(next(i for i in range(len(RECTS) - 1, -1, -1) if RECTS[i] == {'N': (a, b, z0 + 23, z0 + 50), 'S': (a, b, z1 - 50, z1 - 23), 'W': (x0 + 23, x0 + 50, a, b), 'E': (x1 - 50, x1 - 23, a, b)}[s]))
+def fill(names, x0, x1, z0, z1, n, step=13, **k):
+    """courts and gardens are laid out in rows round the middle, not thrown in: each ring has its own rhythm of things"""
+    x0, x1, z0, z1 = x0 + 28, x1 - 28, z0 + 28, z1 - 28; done = 0; ring = 0
+    while x1 - x0 > 8 and z1 - z0 > 8 and done < n * 2:
+        nx, nz = max(1, round((x1 - x0) / step)), max(1, round((z1 - z0) / step)); P = [(x0 + (x1 - x0) * i / nx, z, y) for i in range(nx + 1) for z, y in ((z0, 180), (z1, 0))] + [(x, z0 + (z1 - z0) * i / nz, y) for i in range(1, nz) for x, y in ((x0, -90), (x1, 90))]
+        P.sort(key=lambda p: math.atan2(p[1] - (z0 + z1) / 2, p[0] - (x0 + x1) / 2)); two = [names[ring * 2 % len(names)], names[(ring * 2 + 1) % len(names)]]
+        for i, (x, z, y) in enumerate(P): done += bool(put(two[i % 2], x, z, y, pad=.8))
+        x0 += step; x1 -= step; z0 += step; z1 -= step; ring += 1
+def paths(x0, x1, z0, z1, c='d9cbaa'):
+    """park block: a cross of paths from street to street, trees keep off it"""
+    mx, mz = (x0 + x1) / 2, (z0 + z1) / 2
+    for a, b, d, e in ((mx - 4, mx + 4, z0 + 23, z1 - 23), (x0 + 23, x1 - 23, mz - 4, mz + 4)): raw(a, b, -1.2, -.06, d, e, c); raw(a - .8, b + .8, -1.2, -.1, d, e, shade(c, .82)) if b - a < 10 else raw(a, b, -1.2, -.1, d - .8, e + .8, shade(c, .82)); RECTS.append((a, b, d, e))
 
 
 def build():
-    spots = moments(); ground(); roads()
-    for c in ((275, 0), (-275, 0), (0, -200), (-438, -438), (438, -438), (0, 55), (-52, 42), (30, 75), (-560, 455), (500, 540)): CIRC.append((*c, 12))
-    uploads = dict(Plaza=(-52, 42), DowntownEast=(118, 156), Harbor=(40, 540), Cape=(560, 80), Toon=(-560, 80), Wilds=(60, -540), Haunted=(-580, -590), Neon=(580, -610), Market=(560, 560), Homes=(-520, 560), Midtown=(-300, 180), Uptown=(120, -300), Cape2=(760, -120), Toon2=(-770, -120), Island=(250, 1050))
+    spots = moments(); ground()
+    corners = streets.build(raw, rect, style)
+    for c in ((412, 0), (-412, 0), (0, -436)): CIRC.append((*c, 8))
+    uploads = dict(Plaza=(-46, 14), DowntownEast=(121, 121), Harbor=(100, 602), Cape=(560, 64), Toon=(-560, 64), Wilds=(60, -540), Haunted=(-560, -560), Neon=(560, -570), Market=(560, 610), Homes=(-645, 672), Midtown=(-297, 153), Uptown=(121, -250), Cape2=(745, -60), Toon2=(-745, -60), Island=(265, 1050))
     for k, (x, z) in uploads.items(): CIRC.append((x, z, 6))
     # ---- seats for moments whose actors sit down
     for m, dx, dz, n in (('ChessRage', 3, 0, 'Stool'), ('ChessRage', -3, 0, 'Stool'), ('JanitorPiano', 0, 1.5, 'Stool'), ('TwoCoffees', 1.5, 0, 'Bench')): x, z, a = spots[m]; assert a == 0; put(n, x + dx, z + dz, 0, force=True)
-    # ---- downtown square
+    # ---- downtown square: symmetric like a planned square, fountain in the middle, trees along the edge
     F = dict(force=True); put('Fountain', 0, 14, **F)
-    for x, z, y in ((20, 14, 90), (-20, 14, -90), (0, 34, 0), (-22, -44, 0), (30, -8, 0)): put('Bench', x, z, y, **F)
-    for x, z in ((64, 8), (64, -14), (-64, 14), (-40, 4), (-26, 66), (24, 68), (30, -70), (-64, -56)): put('Tree', x, z, R.randrange(4) * 90, **F)
-    for x, z in ((16, 30), (-16, 30), (18, -4), (-18, -4), (66, 70), (-66, 70), (66, -70), (-66, -70)): put('StreetLamp', x, z, **F)
-    for x, z, y in ((-34, 58, 0), (40, 66, 180), (22, -48, 0), (-66, 24, 90)): put('Planter', x, z, y, **F)
-    put('FoodCart', 64, 30, 90, **F); put('NewsStand', -66, 4, -90, **F); put('Subway', 40, 2, 90, **F); put('Postbox', 12, 72, 0, **F); put('TrashCan', -12, 40, 0, **F); put('TrashCan', 26, -22, 0, **F)
-    # ---- downtown blocks: landmark fronts look at the square, open squares hold the moments
-    T = BRICK
-    for n, x, z, y in (('Cinema', -46, 186, 0), ('Hotel', 184, -44, 90), ('NewsHouse', -184, 44, -90), ('Bank', 46, 186, 0), ('Arcade', -184, 156, -90), ('DecoTower', 186, 186, 0), ('GlassTower', -184, -184, 180), ('OfficeTower', 184, -184, 180), ('Diner', 184, 46, 90)): near(n, x, z, y)
-    for ax, ln, sd, a, b in (('x', 97, 1, 112, 196), ('x', 97, 1, -196, -112), ('x', -97, -1, 112, 196), ('x', -97, -1, -196, -112), ('z', 92, 1, -78, -18), ('z', 92, 1, 18, 78), ('z', -92, -1, -78, -18), ('z', -92, -1, 18, 78), ('x', -215, 1, -76, -18), ('x', -215, 1, 18, 76), ('x', 215, -1, -76, -18), ('x', 215, -1, 18, 76), ('z', 215, -1, -196, 196), ('z', -215, 1, -196, 196), ('x', -97, -1, -76, -18), ('x', -97, -1, 18, 76), ('x', 97, 1, -76, 76)): row(['Building', 'BuildingB', 'BuildingC', 'Flats', 'FlatsTall'], ax, ln, sd, a, b, 1.5, 7, T)
-    scatter(['CafeTable', 'Planter', 'TreeTall', 'Bench', 'PicnicTable', 'FlowerBed', 'CafeTable'], -70, 70, -74, 74, 12, 1, 1, turn=False)
-    for sx in (1, -1):
-        for x0, x1, z0, z1 in ((108, 199, 16, 80), (108, 199, -80, -16), (16, 199, 114, 199), (16, 199, -199, -114)): scatter(['CafeTable', 'Planter', 'TreeRound', 'Bench', 'Dumpster', 'FlowerBed', 'TreeBlossom', 'NewsStand', 'TrashCan'], *sorted((x0 * sx, x1 * sx)), z0, z1, 14, 1, 1, turn=False)
-    # ---- midtown belt: fronts towards both ring roads, parks in the middle
-    big = ['OfficeTower', 'Building', 'FlatsTall', 'BuildingC', 'Flats', 'BuildingB', 'DecoTower', 'Building', 'GlassTower', 'BuildingB']
-    near('TownHall', -80, 272, 0); near('TownHall', 80, -272, 180); near('BasketCourt', -300, -120, 0); near('BasketCourt', 300, 130, 0); near('BasketCourt', -262, 130, 0)
-    for ax in 'xz':
-        for s in (1, -1): row(big, ax, 215 * s, s, -228, -18, 2, 7, T); row(big, ax, 215 * s, s, 18, 228, 2, 7, T); row(['Flats', 'Cottage', 'BuildingB', 'FlatsTall', 'Cottage', 'Building'], ax, 380 * s, -s, -362, 362, 5, 7, T)
-    for x, z in ((-300, 262), (300, -262), (-300, -262), (300, 262)): put('Gazebo', x + 24, z - 18); put('Pond', x - 26, z + 10); put('Playground', x + 6, z + 24); scatter(['TreeRound', 'Bench', 'FlowerBed', 'Bush', 'PicnicTable', 'TreeBlossom'], x - 62, x + 62, z - 62, z + 62, 18, 1, 1.15)
-    scatter(['TreeRound', 'Bush', 'TreeTall', 'Planter'], -360, 360, -360, 360, 70, .9, 1.2)
-    # ---- cape city
-    for n, x, z, y in (('CapeTower', 740, 70, 90), ('CapeHQ', 566, -72, -90), ('HeroStatue', 672, 30, 0), ('HeroStatue', 628, -30, 180), ('CapeTower', 540, 110, -90), ('GlassTower', 750, -70, 90), ('DecoTower', 780, 130, 0), ('CapeTower', 560, -300, 0), ('CapeTower', 740, 300, 180)): near(n, x, z, y)
-    C = ['CapeBlock', 'CapeBlockB', 'CapeBlock', 'OfficeTower', 'CapeBlockB']
-    for ln, sd, a, b in ((650, 1, -178, -20), (650, 1, 20, 178), (650, -1, -178, -20), (650, -1, 20, 178), (650, 1, 218, 340), (650, -1, 218, 340), (650, 1, -340, -218), (650, -1, -340, -218)): row(C, 'z', ln, sd, a, b, 5, 8, T)
-    for ln in (0, 200, -200):
-        for sd in (1, -1): row(C, 'x', ln, sd, 440, 628, 6, 8, T); row(C, 'x', ln, sd, 672, 866, 6, 8, T)
-    scatter(['HeroBeacon', 'FlowerBed', 'TreeRound', 'Bench', 'Planter', 'HeroStatue'], 410, 890, -245, 245, 46, 1, 1, turn=False)
-    # ---- toon town
-    for n, x, z, y in (('CupcakeShop', -606, -52, 90), ('ToonTheater', -706, 60, -90), ('GiantIceCream', -604, 36, 0), ('GiantIceCream', -800, -40, 0), ('CupcakeShop', -470, 150, 0)): put(n, x, z, y)
-    H = ['ToonHouseA', 'ToonHouseB', 'ToonHouseC', 'ToonHouseD']; HT = {'ToonHouseA': [None, {'ffd84a': '9be86a', 'ff5d8f': '6a5cff'}], 'ToonHouseD': [None, {'ff9ec4': 'ffb35a', '3fa0e8': 'e8453c'}], 'ToonHouseB': [None, {'6fd6e8': 'ff8f8f', 'ff8a1f': '2f9fb8'}]}
-    for ln, sd, a, b in ((-650, 1, -360, -50), (-650, 1, 50, 360), (-650, -1, -360, -50), (-650, -1, 50, 360)): row(H, 'z', ln, sd, a, b, 9, 9, HT)
-    for ln in (0, 200, -200):
-        for sd in (1, -1): row(H, 'x', ln, sd, -866, -700, 9, 9, HT); row(H, 'x', ln, sd, -600, -440, 9, 9, HT)
-    scatter(['LollyTree', 'ToonTree', 'Mushroom', 'ToonTree', 'FlowerBed'], -890, -405, -248, 248, 80, .9, 1.35); scatter(['ToonCar'], -880, -420, -245, 245, 8, 1, 1, turn=False)
+    for x, z, y in ((20, 14, 90), (-20, 14, -90), (0, 34, 0), (12, -8, 180), (-12, -8, 180)): put('Bench', x, z, y, **F)
+    for i in range(5):
+        for s in (1, -1): a = (-62, -31, 0, 31, 62)[i]; [put('Tree', x, z, i * 90 % 360, **F) for x, z in ((a, 65 * s), (65 * s, a)) if a and abs(a) < 60 and not (x == -31 and z == -65)]
+    for x, z in ((16, 30), (-16, 30), (18, -4), (-18, -4), (64, 64), (-64, 64), (64, -64), (-64, -64)): put('StreetLamp', x, z, **F)
+    for x, z, y in ((-10, 62, 0), (10, 62, 0), (10, -62, 0), (62, 10, 90), (62, -10, 90), (-62, 10, 90)): put('Planter', x, z, y, **F)
+    put('FoodCart', 60, 24, 90, **F); put('NewsStand', -62, -4, -90, **F); put('Subway', 44, 0, 90, **F); put('Postbox', 20, 64, 0, **F); put('TrashCan', -12, 40, 0, **F); put('TrashCan', 26, -22, 0, **F)
+    # ---- downtown: landmarks look at the square, closed street fronts behind, open squares hold the moments
+    T = BRICK; small = ['Building', 'BuildingB', 'Flats', 'BuildingC', 'FlatsTall']; big = ['OfficeTower', 'Building', 'FlatsTall', 'BuildingC', 'Flats', 'BuildingB', 'DecoTower', 'GlassTower']
+    for n, x, z, y in (('NewsHouse', -150, 0, 90), ('Diner', 150, 0, -90), ('Arcade', 0, -157, 180), ('Hotel', 0, 160, 180)): put(n, x, z, y, force=True)
+    for n, x, z, y in (('Cinema', -178, 20, 0), ): pass
+    for (x0, x1), a in (((-215, -92), 'W'), ((92, 215), 'E')):
+        for (z0, z1), b in (((-215, -92), 'N'), ((92, 215), 'S')): block(x0, x1, z0, z1, small, sides=a + b)
+        block(x0, x1, -92, 92, small, sides=a)
+    for (z0, z1), b in (((-215, -92), 'N'), ((92, 215), 'S')): block(-92, 92, z0, z1, small, sides=b)
+    RECTS.append((-190, -115, -264, -236))
+    for x0, x1, z0, z1 in ((-215, -92, -215, -92), (92, 215, -215, -92), (-215, -92, 92, 215), (92, 215, 92, 215), (-215, -92, -92, 92), (92, 215, -92, 92), (-92, 92, -215, -92), (-92, 92, 92, 215)): fill(['CafeTable', 'Planter', 'TreeRound', 'Bench', 'FlowerBed', 'TreeBlossom', 'TrashCan', 'CafeTable'], x0, x1, z0, z1, 16)
+    # ---- the ring of blocks round it: higher houses, courtyards with parks, one opening to the inside
+    put('TownHall', 0, -318, 180, force=True); put('Cinema', -178, 285, 90, force=True); put('Bank', 178, 285, -90, force=True)
+    for s, a in ((-1, 'E'), (1, 'W')):
+        x0, x1 = sorted((215 * s, 380 * s)); m = (x0 + x1) / 2
+        for z0, z1, c in ((-380, -215, 'S'), (215, 380, 'N')): block(x0, x1, z0, z1, big, open_=((a, (z0 + z1) / 2 - 14, (z0 + z1) / 2 + 14), (c, m - 14, m + 14)))
+        for z0, z1 in ((-215, -92), (92, 215)): block(x0, x1, z0, z1, big, sides={-1: 'W', 1: 'E'}[s] + 'NS'[z0 > 0]); 
+        block(x0, x1, -92, 92, big, sides={-1: 'W', 1: 'E'}[s])
+    for s, a in ((-1, 'N'), (1, 'S')):
+        z0, z1 = sorted((215 * s, 380 * s)); block(-215, -92, z0, z1, big, sides=a + 'W'); block(92, 215, z0, z1, big, sides=a + 'E'); block(-92, 92, z0, z1, big, sides=a) if s > 0 else block(-92, 92, z0, z1, small, sides='WE')
+    near('BasketCourt', -285, -139, 0); near('BasketCourt', 285, -139, 0); near('Playground', -262, 128, 0); near('Pond', -330, 0, 0)
+    for x, z in ((-297, 297), (297, -297), (-297, -297), (297, 297)): near('Gazebo', x + 24, z - 22)
+    for x0 in (-380, 215): [paths(x0, x0 + 165, z0, z1) for z0, z1 in ((-380, -215), (-215, -92), (-92, 92), (92, 215), (215, 380))]
+    for x0 in (-380, 215):
+        for z0, z1 in ((-380, -215), (-215, -92), (-92, 92), (92, 215), (215, 380)): fill(['TreeRound', 'FlowerBed', 'TreeBlossom', 'Bench', 'TreeRound', 'PicnicTable'], x0, x0 + 165, z0, z1, 24)
+    for x0, x1 in ((-215, -92), (-92, 92), (92, 215)):
+        for z0, z1 in ((-380, -215), (215, 380)): fill(['CafeTable', 'Planter', 'TreeRound', 'Bench', 'TrashCan', 'FlowerBed'], x0, x1, z0, z1, 16) if (x0, z0) != (-215, -380) else None
+    for i in range(6): PUT.append((CARS[i % 5], -180.6 + i * 10.4, -.05, -250, 180 * (i % 2), 1, CT[i % 4])) if i not in (2,) else None
+    for x, z in ((-30, 330), (30, 330)): near('BusStop', x, z, 180)
+    # ---- cape city: avenue with towers, squares behind
+    put('HeroStatue', 672, 26, 0, **F); put('HeroStatue', 628, -26, 180, **F)
+    for n, x, z, y in (('CapeHQ', 480, -160, 180), ('CapeTower', 540, 45, 180), ('CapeTower', 800, -45, 0), ('CapeTower', 540, -45, 0), ('CapeTower', 800, 45, 180), ('CapeTower', 690, 260, 180), ('CapeTower', 690, -262, 0)): near(n, x, z, y)
+    C = ['CapeBlock', 'CapeBlockB', 'CapeBlock', 'OfficeTower', 'CapeBlockB', 'GlassTower']; CS = ['CapeBlock', 'CapeBlockB', 'BuildingC', 'CapeBlockB', 'FlatsTall']
+    for x0, x1 in ((380, 650), (650, 870)):
+        for z0, z1 in ((-215, 0), (0, 215)): block(x0, x1, z0, z1, C, gap=2, sides='NSWE')
+        for z0, z1 in ((-380, -215), (215, 380)): block(x0, x1, z0, z1, CS, gap=3, sides='NSWE')
+    for z0, z1 in ((-380, -215), (-215, 0), (0, 215), (215, 380)):
+        for x0, x1 in ((380, 650), (650, 870)): fill(['TreeRound', 'FlowerBed', 'TreeRound', 'Bench', 'Planter', 'TreeRound'], x0, x1, z0, z1, 16)
+    # ---- toon town: garden streets, every house looks at a road
+    for n, x, z, y in (('CupcakeShop', -528, -42, 0), ('ToonTheater', -770, 44, 180), ('GiantIceCream', -480, 150, 0), ('GiantIceCream', -770, -150, 0), ('CupcakeShop', -528, 42, 180)): near(n, x, z, y)
+    HS = ['ToonHouseA', 'ToonHouseB', 'ToonHouseC', 'ToonHouseD']; HT = {'ToonHouseA': [None, {'ffd84a': '9be86a', 'ff5d8f': '6a5cff'}], 'ToonHouseD': [None, {'ff9ec4': 'ffb35a', '3fa0e8': 'e8453c'}], 'ToonHouseB': [None, {'6fd6e8': 'ff8f8f', 'ff8a1f': '2f9fb8'}]}
+    for x0, x1 in ((-870, -650), (-650, -380)):
+        for z0, z1 in ((-215, 0), (0, 215)): block(x0, x1, z0, z1, HS, gap=7, back=11, tints=HT)
+        for z0, z1 in ((-380, -215), (215, 380)): block(x0, x1, z0, z1, HS if z1 > 0 else ['Cottage', 'ToonHouseB', 'Cottage', 'ToonHouseA'], gap=9, back=11, tints={**HT, 'Cottage': T['Cottage']})
+        for z0, z1 in ((-380, -215), (-215, 0), (0, 215), (215, 380)): fill(['LollyTree', 'ToonTree', 'Mushroom', 'ToonTree', 'FlowerBed'], x0, x1, z0, z1, 22)
     # ---- monster wilds
-    for n, x, z, y in (('Volcano', -215, -770, 180), ('RibCage', 90, -720, 200), ('MonsterNest', -60, -580, 0), ('RangerHut', 70, -500, 180), ('RuinArch', 0, -560, 180), ('RuinArch', 230, -660, 90), ('Totem', 34, -604, 180), ('Totem', -34, -604, 180), ('MonsterNest', 250, -600, 0), ('RangerHut', -250, -500, 180)): put(n, x, z, y, force=n == 'RuinArch' and x == 0)
+    for n, x, z, y in (('Volcano', -225, -720, 180), ('RibCage', 60, -720, 200), ('MonsterNest', -80, -720, 0), ('RangerHut', 45, -490, 90), ('RuinArch', 0, -520, 180), ('Totem', 24, -545, 180), ('Totem', -24, -545, 180), ('MonsterNest', 250, -620, 0), ('RangerHut', -250, -490, 180)): put(n, x, z, y, force=n in ('RuinArch', 'Totem'))
     scatter(['GiantTree'], -290, 290, -840, -460, 26, .8, 1.25, pad=0); scatter(['JungleTree', 'GlowShrooms', 'JungleTree', 'Fern', 'Rock', 'Fern'], -295, 295, -845, -455, 120, .8, 1.3)
     # ---- haunted side
-    for n, x, z, y in (('HauntedMansion', -650, -822, 180), ('ClockSpire', -706, -650, -90), ('HauntedMansion', -770, -690, -90)): put(n, x, z, y, force=n == 'HauntedMansion' and x == -650)
+    for n, x, z, y in (('HauntedMansion', -720, -760, 180), ('HauntedMansion', -560, -835, 0), ('ClockSpire', -770, -640, 90), ('ClockSpire', -530, -640, -90)): near(n, x, z, {180: 180, 0: 0}.get(y, y))
     HA = {'CrookedHouse': [None, {'6f8a7a': '8a6f7f'}, {'6f8a7a': '7a7f9c'}, {'6f8a7a': '9c8a6a'}]}
-    for ln, sd, a, b in ((-650, 1, -840, -410), (-650, -1, -840, -410)): row(['CrookedHouse'], 'z', ln, sd, a, b, 14, 9, HA)
-    for ln in (-530, -770):
-        for sd in (1, -1): row(['CrookedHouse', 'CrookedHouse', 'ClockSpire'], 'x', ln, sd, -836, -690, 14, 9, HA); row(['CrookedHouse'], 'x', ln, sd, -610, -470, 14, 9, HA)
-    for z in (-600, -632, -664): line_of(['Tombstones'], 'x', z, -835, -740, 18, 0)
-    line_of(['IronFence'], 'x', -585, -840, -735, 10.6); line_of(['IronFence'], 'z', -724, -680, -590, 10.6, 90); scatter(['DeadTree', 'PumpkinLamp', 'Tombstones', 'DeadTree', 'PumpkinLamp'], -845, -455, -845, -455, 70, .85, 1.3)
+    for z0, z1, s in ((-795, -505, 1),):
+        for x0, x1 in ((-810, -650), (-650, -490)): block(x0, x1, z0, z1, ['CrookedHouse'], gap=9, back=10, tints=HA)
+    row(['CrookedHouse', 'CrookedHouse', 'ClockSpire'], 'x', -795, -1, -800, -500, 14, 10, HA); row(['CrookedHouse'], 'x', -505, 1, -800, -675, 14, 10, HA); row(['CrookedHouse'], 'x', -505, 1, -625, -500, 14, 10, HA); row(['CrookedHouse'], 'z', -650, 1, -480, -405, 14, 10, HA); row(['CrookedHouse'], 'z', -650, -1, -480, -405, 14, 10, HA)
+    for z in (-745, -725): line_of(['Tombstones'], 'x', z, -610, -520, 18, 0)
+    scatter(['DeadTree', 'PumpkinLamp', 'Tombstones', 'DeadTree', 'PumpkinLamp'], -845, -455, -845, -455, 80, .85, 1.3)
     # ---- neon future
     N = ['NeonTowerA', 'NeonTowerB', 'NeonTowerC', 'NoodleBar']; NT = {'NeonTowerA': [None, {'3fe8ff': 'ff8a3c', 'ff4fd0': '3fe8ff'}], 'NeonTowerC': [None, {'7dff6a': 'b07cff'}]}
-    for ln, sd, a, b in ((650, 1, -845, -690), (650, 1, -610, -410), (650, -1, -845, -690), (650, -1, -610, -410)): row(N, 'z', ln, sd, a, b, 6, 9, NT)
-    for ln in (-530, -770):
-        for sd in (1, -1): row(N, 'x', ln, sd, 466, 622, 8, 9, NT); row(N, 'x', ln, sd, 680, 836, 8, 9, NT)
-    for i in range(7): PUT.append(('HoverRail', 500 + i * 50, -.35, -588, 0, 1, None)); RECTS.append((496 + i * 50, 504 + i * 50, -592, -584))
-    REC and PUT.append(('HoverTrain', 560, 29 - .4, -588, 0, 1, None)); PUT.append(('HoverTrain', 760, 29 - .4, -588, 0, 1, None)); scatter(['HoloTree', 'HoloBoard', 'ChargePad', 'HoloTree'], 455, 845, -845, -455, 44, .9, 1.25, turn=False)
-    # ---- harbor, bridge, island
-    for i in range(4): PUT.append(('BridgeSpan', 200, -REC['BridgeSpan']['sink'], 790 + i * 60, 0, 1, None))
-    for z in (830, 930): PUT.append(('BridgeTower', 200, -REC['BridgeTower']['sink'], z, 0, 1, None))
-    raw(90, 330, -14, -.5, 1010, 1150, '6fb85a'); raw(100, 300, -14, -.2, 1005, 1060, 'ecd9a0'); raw(80, 340, -14, -3, 1000, 1160, 'ecd9a0'); raw(185, 215, -1, -.15, 1005, 1062, ROAD); put('Lighthouse', 200, 1100, 0); put('Cottage', 130, 1090, 0); scatter(['JungleTree', 'Rock', 'Bush'], 95, 325, 1016, 1145, 16)
-    RECTS.append((180, 220, 700, 1010)); put('FerrisWheel', -290, 640, 0); PUT.append(('FerrisRotor', *PUT[-1][1:])); put('HarborCrane', -20, 722, 180) if False else None
-    for n, x, z, y in (('Warehouse', 290, 560, 0), ('Warehouse', 290, 640, 0), ('Containers', 260, 700, 0), ('Containers', 300, 700, 90), ('Containers', 330, 672, 0), ('HarborCrane', 310, 742, 180), ('FishMarket', 150, 585, 90), ('Billboard', -330, 540, 0)): put(n, x, z, y, force=n == 'HarborCrane')
-    near('Carousel', -200, 640); near('Carousel', 80, 680); near('Windmill', 960, 560, -30); near('Windmill', -950, 640, 30); near('Windmill', 930, -300, 60); near('Windmill', -930, -320, -60)
+    for i in range(6): PUT.append(('HoverRail', 525 + i * 50, -.35, -574, 0, 1, None)); RECTS.append((522 + i * 50, 528 + i * 50, -577, -571))
+    PUT.append(('HoverTrain', 560, 29 - .4, -574, 0, 1, None)); PUT.append(('HoverTrain', 760, 29 - .4, -574, 0, 1, None))
+    for x0, x1 in ((490, 650), (650, 810)): block(x0, x1, -795, -505, N, gap=3, back=9, tints=NT)
+    row(N, 'x', -795, -1, 480, 820, 5, 9, NT); row(N, 'x', -505, 1, 480, 624, 5, 9, NT); row(N, 'x', -505, 1, 676, 820, 5, 9, NT)
+    scatter(['HoloTree', 'HoloBoard', 'ChargePad', 'HoloTree'], 455, 845, -845, -455, 44, .9, 1.25, turn=False)
+    # ---- harbor street, promenade, bridge, island
+    X = 215
+    for i in range(4): PUT.append(('BridgeSpan', X, -REC['BridgeSpan']['sink'], 790 + i * 60, 0, 1, None))
+    for z in (830, 930): PUT.append(('BridgeTower', X, -REC['BridgeTower']['sink'], z, 0, 1, None))
+    raw(105, 345, -14, -.5, 1010, 1150, '6fb85a'); raw(115, 315, -14, -.2, 1005, 1060, 'ecd9a0'); raw(95, 355, -14, -3, 1000, 1160, 'ecd9a0'); raw(200, 230, -1, -.15, 1005, 1062, ROAD); RECTS.append((195, 235, 1000, 1064)); put('Lighthouse', X, 1100, 0); put('Cottage', 145, 1090, 0); scatter(['JungleTree', 'Rock', 'Bush'], 110, 340, 1016, 1145, 16)
+    RECTS.append((192, 238, 700, 1010)); put('FerrisWheel', -300, 708, 0); PUT.append(('FerrisRotor', *PUT[-1][1:]))
+    SH = ['BuildingB', 'Cottage', 'FishMarket', 'Building', 'Flats', 'BuildingB']
+    for x0, x1 in ((-440, -215), (-215, 0), (0, 215)): block(x0, x1, 380, 500, SH, gap=1.5); 
+    block(215, 500, 380, 500, SH, gap=1.5)
+    for x0, x1 in ((-440, -215), (-215, 0), (0, 215)): block(x0, x1, 500, 640, SH, gap=1.5, sides='N' if x0 > -440 else 'NSW'); fill(['CafeTable', 'Crates', 'Barrels', 'Bench', 'Planter', 'JungleTree'], x0, x1, 500, 640, 16)
+    for n, x, z, y in (('Warehouse', 290, 545, 90), ('Warehouse', 335, 545, 90), ('Warehouse', 290, 595, 90), ('Containers', 260, 700, 0), ('Containers', 300, 700, 90), ('Containers', 330, 672, 0), ('Containers', 262, 660, 0), ('HarborCrane', 310, 742, 180)): put(n, x, z, y, force=n == 'HarborCrane')
+    [raw(x, x + 1.4, -1.2, -.27, 660, 752, 'b3a68f') for x in range(-430, 190, 14)]; [raw(-440, 192, -1.2, -.26, z, z + 1.2, 'd8cdb8') for z in (690, 722)]; near('Carousel', 40, 705); near('Carousel', -380, 700); near('Windmill', 960, 560, -30); near('Windmill', -950, 640, 30); near('Windmill', 930, -300, 60); near('Windmill', -930, -320, -60)
     for p in [p for p in PUT if p[0] == 'Windmill']: PUT.append(('WindmillSails', *p[1:]))
-    row(['Cottage', 'FishMarket', 'BuildingB', 'Cottage', 'FishMarket'], 'x', 757, -1, -345, -30, 7, 0, T); row(['Warehouse', 'Containers', 'FishMarket'], 'z', 200, 1, 525, 720, 8, 8); row(['FishMarket', 'BuildingB', 'Cottage', 'Building'], 'z', 200, -1, 525, 735, 7, 8, T); row(['BuildingB', 'Building', 'FishMarket'], 'z', 0, -1, 575, 690, 7, 8, T)
-    line_of(['StallRare', 'StallSkins', 'StallLenses'], 'x', 668, -340, -245, 17); line_of(['StallSkins', 'StallRare', 'StallLenses'], 'x', 588, -340, -150, 19, 180)
+    line_of(['StallRare', 'StallSkins', 'StallLenses'], 'x', 672, -240, -110, 19); line_of(['StallSkins', 'StallRare', 'StallLenses'], 'x', 672, 80, 180, 19); put('FishMarket', 130, 715, 180); put('Diner', 170, 712, 180) if False else None
     for x, z, y in ((-80, 640, 150), (160, 560, 170), (-420, 300, 190), (420, 480, 160), (-250, -470, 180), (260, 620, 210), (-600, 260, 170)): PUT.append(('HotAirBalloon', x, y, z, 0, 1.3, None))
-    row(['FishMarket', 'Building', 'BuildingB', 'Diner', 'Flats'], 'x', 500, 1, -340, 180, 6, 8, T); row(['Building', 'BuildingB', 'Flats', 'Cottage'], 'x', 500, -1, -340, 360, 7, 8, T)
-    for x in (-250, -90, 90): [PUT.append(('Pier', x, -REC['Pier']['sink'], 780 + i * 40, 0, 1, None)) for i in range(3)]
-    for n, x, z, y in (('FishingBoat', -226, 800, 0), ('FishingBoat', -66, 830, 180), ('SailBoat', -112, 806, 20), ('FishingBoat', 116, 804, 0), ('SailBoat', 66, 850, -15), ('SailBoat', -330, 900, 60), ('SailBoat', 420, 930, -60), ('SailBoat', -520, 980, 100), ('FishingBoat', 330, 850, 80), ('SailBoat', 20, 1010, 40), ('FishingBoat', -180, 960, 120)): PUT.append((n, x, -6 - REC[n]['sink'], z, y % 360, 1, None))
-    line_of(['LampPost', 'Bench', 'Planter', 'Bench'], 'x', 744, -340, 160, 18, 180); scatter(['Barrels', 'Crates', 'CafeTable', 'JungleTree', 'JungleTree', 'PicnicTable', 'Bench', 'Planter'], -345, 345, 525, 748, 70, 1, 1, turn=False)
-    # ---- trade dock
-    put('TradeHall', 500, 650, 0, force=True); RECTS.append((478, 522, 628, 672))
+    for x in (-250, -120, 90): [PUT.append(('Pier', x, -REC['Pier']['sink'], 780 + i * 40, 0, 1, None)) for i in range(3)]
+    for n, x, z, y in (('FishingBoat', -226, 800, 0), ('FishingBoat', -96, 830, 180), ('SailBoat', -142, 806, 20), ('FishingBoat', 116, 804, 0), ('SailBoat', 66, 850, -15), ('SailBoat', -330, 900, 60), ('SailBoat', 420, 930, -60), ('SailBoat', -520, 980, 100), ('FishingBoat', 330, 850, 80), ('SailBoat', 20, 1010, 40), ('FishingBoat', -180, 960, 120)): PUT.append((n, x, -6 - REC[n]['sink'], z, y % 360, 1, None))
+    line_of(['LampPost', 'Bench', 'Planter', 'Bench'], 'x', 748, -420, 180, 18, 180); scatter(['CafeTable', 'JungleTree', 'JungleTree', 'PicnicTable', 'Bench', 'Planter'], -435, 185, 668, 742, 44, 1, 1, turn=False); scatter(['Barrels', 'Crates', 'Dumpster', 'Crates'], 242, 365, 528, 742, 26, 1, 1, turn=False)
+    # ---- trade dock: a market you walk into from the end of the road
+    raw(485, 515, -1.1, -.02, 523, 625, 'e3c48f'); put('TradeHall', 500, 655, 0, force=True)
     for x, sd in ((440, -90), (560, 90)):
-        for i, z in enumerate((590, 612, 634, 656, 678, 700)): put(('StallLenses', 'StallSkins', 'StallRare')[i % 3], x, z, sd, tint=(None, {'3f7fe8': '4fae6a', 'ff5d8f': '9b6bff', 'ffb52e': 'e8453c'})[i // 3])
+        for i, z in enumerate((548, 572, 632, 656, 680, 704)): put(('StallLenses', 'StallSkins', 'StallRare')[i % 3], x, z, sd, tint=(None, {'3f7fe8': '4fae6a', 'ff5d8f': '9b6bff', 'ffb52e': 'e8453c'})[i // 3])
     for x in (420, 580): [PUT.append(('Pier', x, -REC['Pier']['sink'], 780 + i * 40, 0, 1, None)) for i in range(2)]
     for n, x, z, y in (('SailBoat', 444, 800, 0), ('FishingBoat', 556, 800, 180), ('SailBoat', 604, 812, 0)): PUT.append((n, x, -6 - REC[n]['sink'], z, y, 1, None))
-    scatter(['Crates', 'Barrels', 'Containers', 'Crates'], 385, 620, 520, 745, 26, 1, 1, turn=False)
-    # ---- homes
-    for n, x, z, y in (('MansionHome', -686, 640, -90), ('ApartmentHome', -548, 468, 90), ('LoftHome', -552, 736, 0)): put(n, x, z, y)
-    put('SkyMansion', -760, 560, 0, y=0, force=True, block=False)
-    HO = ['Cottage', 'Cottage', 'LoftHome', 'Cottage', 'ApartmentHome']
-    for sd in (1, -1): row(HO, 'z', -600, sd, 400, 670, 12, 14, T); row(HO, 'x', 690, sd, -772, -630, 12, 10, T); row(HO, 'x', 690, sd, -570, -430, 12, 10, T)
-    scatter(['Pool', 'Garage', 'Playground', 'Hedge', 'Fence', 'TreeBlossom', 'TreeRound', 'Bush', 'FlowerBed', 'PicnicTable'], -772, -428, 402, 748, 60, 1, 1, turn=False)
-    # ---- the land between the districts
-    for s in (1, -1):
-        for a, b in ((410, 628), (672, 870)): row(['Cottage', 'Flats', 'Cottage', 'BuildingB'], 'x', 380 * s, -s, *sorted((a, b)), 12, 12, T); row(['Cottage', 'Flats', 'Cottage', 'BuildingB'], 'x', 380 * s, -s, *sorted((-a, -b)), 12, 12, T)
-    row(['Cottage', 'BuildingB', 'Flats', 'Cottage'], 'x', 380, 1, -340, 470, 10, 10, T); row(['Cottage', 'BuildingB', 'Cottage'], 'x', -380, -1, -340, 340, 10, 10, T)
-    for x0, x1, z0, z1, n in ((-990, 990, -990, -860, 130), (-990, -880, -850, 740, 100), (880, 990, -850, 740, 100), (640, 880, 400, 745, 60), (-440, -310, -850, -400, 34), (310, 440, -850, -400, 34), (-420, -355, 400, 740, 14), (390, 890, 220, 420, 40), (-890, -390, 220, 420, 40), (390, 890, -450, -220, 40), (-890, -390, -450, -220, 40), (-890, -780, 400, 740, 20)): scatter(['Pine', 'TreeTall', 'Pine', 'Bush', 'Rock', 'Pine'], x0, x1, z0, z1, n, .9, 1.7)
-    for x, z, y in ((260, 24, -90), (-260, -24, 90), (24, 330, 0), (-24, -330, 180), (430, 24, 90), (-430, 24, -90), (26, -430, 0), (600, 410, 0), (-560, 410, 0)): put('Billboard', x, z, y)
-    # ---- gates across the roads
-    for n, x, z, y, m in (('GateCape', 412, 0, -90, 'CapeCity'), ('GateToon', -412, 0, 90, 'ToonTown'), ('GateWilds', 0, -436, 0, 'MonsterWilds'), ('GateHaunted', -650, -430, 0, 'HauntedSide'), ('GateNeon', 650, -430, 0, 'NeonFuture'), ('GateHarbor', 0, 470, 180, 'Harbor'), ('GateHomes', -600, 430, 180, 'Homes'), ('GateDock', 500, 540, 180, 'MarketDock')): put(n, x, z, {180: 0, 0: 180, -90: 90, 90: -90}[y], force=True, y=-.2); mark('Gate_' + m, x, z, y)
-    # ---- street life on the sidewalks
-    for ln in (92, -92):
-        s = 1 if ln > 0 else -1; walk_line(['LampPost', 'TreeRound', 'Hydrant', 'LampPost', 'TrashCan', 'Postbox'], 'z', ln + 18 * s, -110, 110, 16, 90 * s); walk_line(['LampPost', 'TreeBlossom', 'TrashCan', 'LampPost', 'Hydrant', 'TreeRound'], 'x', ln + (5 * s) + 18 * s, -105, 105, 16, 0)
-    for ln in (215, 380):
+    line_of(['LampPost', 'Planter'], 'z', 480, 535, 620, 14, 90); line_of(['LampPost', 'Planter'], 'z', 520, 535, 620, 14, 90); scatter(['Crates', 'Barrels', 'Crates', 'JungleTree'], 385, 620, 528, 745, 26, 1, 1, turn=False)
+    # ---- homes: twelve plots for players, park and beach across the street
+    for i, (x, z, yaw) in enumerate(PLOTS): raw(x - 28.5, x + 28.5, -1.2, -.12, z - 34.6, z + 34.6, '8fdc6c'); RECTS.append((x - 29, x + 29, z - 36, z + 36)); mark('HomePlot_%d' % (i + 1), x, z, yaw)
+    for x in (-680, -520): line_of(['Hedge'], 'z', x, 410, 612, 10.4, 90)
+    line_of(['LampPost', 'TreeBlossom', 'Bench', 'TreeBlossom'], 'x', 668, -770, -450, 20, 180); near('Playground', -555, 700); near('Pool', -745, 700); scatter(['JungleTree', 'PicnicTable', 'Bush', 'FlowerBed', 'JungleTree'], -775, -445, 668, 726, 26, 1, 1, turn=False)
+    row(['Cottage', 'LoftHome', 'Cottage', 'ApartmentHome'], 'z', -760, -1, 400, 640, 12, 12, T); put('MansionHome', -820, 690, 180) 
+    # ---- the edges: a last row of houses on the outer side of the ring road, then forest
+    for s in (1, -1): row(['Cottage', 'BuildingB', 'Flats', 'Cottage'], 'x', 380 * s, s, 520 if s > 0 else 80, 860, 9, 10, T); row(['Cottage', 'BuildingB', 'Flats', 'Cottage'], 'x', 380 * s, s, -860 if s < 0 else -870, -80 if s < 0 else -790, 9, 10, T); row(['Cottage', 'Cottage', 'LoftHome'], 'z', 870 * s, s, -370, 370, 14, 10, T)
+    for x0, x1, z0, z1, n in ((-990, 990, -990, -860, 130), (-990, -910, -850, 740, 100), (910, 990, -850, 740, 100), (640, 900, 430, 745, 70), (-440, -310, -850, -430, 34), (310, 440, -850, -430, 34)): scatter(['Pine', 'TreeTall', 'Pine', 'Bush', 'Rock', 'Pine'], x0, x1, z0, z1, n, .9, 1.7)
+    for x, z, y in ((26, -430, 0), (600, 425, 0), (-800, 425, 0), (420, 425, 0)): put('Billboard', x, z, y)
+    # ---- gates where the main roads enter the districts
+    for n, x, z, y, m in (('GateCape', 412, 0, -90, 'CapeCity'), ('GateToon', -412, 0, 90, 'ToonTown'), ('GateWilds', 0, -436, 0, 'MonsterWilds'), ('GateHaunted', -650, -440, 0, 'HauntedSide'), ('GateNeon', 650, -440, 0, 'NeonFuture'), ('GateHarbor', 0, 440, 180, 'Harbor'), ('GateHomes', -600, 400, 180, 'Homes'), ('GateDock', 500, 528, 180, 'MarketDock')): put(n, x, z, {180: 0, 0: 180, -90: 90, 90: -90}[y], force=True, y=-.2); mark('Gate_' + m, x, z, y)
+    for s, n in ((1, 'GateCape'), (-1, 'GateToon')):
+        for z in (215, -215): put(n, 412 * s, z, 90 * s, force=True, y=-.2)
+    # ---- street furniture stands in one line at the kerb, people walk behind it
+    keep = [(x, z, 27) for x, z, a in corners]
+    for ax, c, p, q, jp, jq in streets.edges(streets.nodes()):
+        mid = (p + q) / 2; X, Z = (c, mid) if ax == 'z' else (mid, c)
+        names = ['LollyTree', 'LampPost', 'ToonTree', 'TrashCan'] if X < -395 and abs(Z) <= 230 else ['GhostLamp', 'DeadTree'] if X < -450 and Z < -450 else ['HoloTree', 'LampPost'] if X > 450 and Z < -450 else ['LampPost', 'TreeRound', 'LampPost', 'TreeRound', 'Hydrant', 'LampPost', 'TreeBlossom', 'TrashCan']
+        a, b = p + (29 if jp else 6), q - (29 if jq else 6); n = int((b - a) // 27); k0 = R.randrange(len(names))
         for s in (1, -1):
-            for o in (18, -18): walk_line(['LampPost', 'TreeTall', 'TreeRound'], 'x', ln * s + o, -ln, ln, 30 if ln < 300 else 44, 0); walk_line(['LampPost', 'TreeBlossom', 'Hydrant'], 'z', ln * s + o, -ln, ln, 30 if ln < 300 else 44, 90)
-    for a, b, l, ax, names in ((125, 360, 0, 'x', ['LampPost', 'TreeRound']), (-360, -125, 0, 'x', ['LampPost', 'TreeTall']), (430, 860, 0, 'x', ['LampPost', 'TreeRound']), (-860, -430, 0, 'x', ['LollyTree', 'LampPost']), (125, 480, 0, 'z', ['LampPost', 'TreeBlossom']), (-430, -125, 0, 'z', ['LampPost', 'TreeRound']), (-845, -410, -650, 'z', ['GhostLamp']), (-845, -410, 650, 'z', ['HoloTree', 'LampPost']), (-350, 350, 650, 'z', ['LampPost', 'TreeTall']), (-350, 350, -650, 'z', ['LollyTree', 'LampPost']), (400, 745, -600, 'z', ['LampPost', 'TreeRound'])):
-        for o in (18, -18): walk_line(names, ax, l + o, a, b, 34, 0)
-    for x, z, y in ((74, 79, 0), (-74, -79, 180), (74, -79, 90), (-74, 79, -90), (197, 197, 0), (-197, 197, -90), (197, -197, 90), (-197, -197, 180), (362, 362, 0), (-362, -362, 180)): PUT.append(('TrafficLight', x, 0, z, y % 360, 1, None))
-    for x, z, y in ((112, 60, 90), (-112, -60, -90), (-40, 234, 180), (40, -234, 0), (236, -60, 90), (-236, 60, -90), (384 + 18, 60, 90), (-60, 401, 180)): PUT.append(('BusStop', x, 0, z, (y + 180) % 360, 1, None))
-    # parked cars in the gutters
-    for ax, ln, a, b in (('z', 82.5, -76, 76), ('z', -82.5, -76, 76), ('x', 206, -180, 180), ('x', -206, -180, 180), ('z', 206, -180, 180), ('z', -206, -180, 180), ('x', 371, -340, 340), ('x', -371, -340, 340), ('z', 371, -340, 340), ('z', -371, -340, 340), ('z', 641, -340, 340), ('z', -591, 440, 660), ('x', 491, -330, 330)):
-        m = a + R.uniform(4, 30)
-        while m < b:
-            x, z = (m, ln) if ax == 'x' else (ln, m)
-            if not any(math.hypot(x - cx, z - cz) < cr + 6 for cx, cz, cr in CIRC) and not any(((r[2] < z < r[3]) if (r[3] - r[2]) < 40 else False) and r[0] - 9 < x < r[1] + 9 if ax == 'x' and False else (r[0] - 9 < x < r[1] + 9 and r[2] - 9 < z < r[3] + 9) and ((r[3] - r[2] > r[1] - r[0]) if ax == 'x' else (r[1] - r[0] > r[3] - r[2])) for r in ROADS): PUT.append((R.choice(CARS), x, -.2, z, (90 if ax == 'x' else 0) + R.choice((0, 180)), 1, R.choice(CT)))
-            m += R.uniform(26, 80)
+            for i in range(n + 1 if b > a else 0):
+                m = a + (b - a) * (i / n if n else .5); nm = names[(i + k0 + (s > 0)) % len(names)]; x, z = (c + 16.9 * s, m) if ax == 'z' else (m, c + 16.9 * s)
+                if any(math.hypot(x - g[0], z - g[1]) < 27 for g in GATES): continue
+                PUT.append((nm, x, 0 - REC[nm].get('sink', 0), z, (90 if ax == 'z' else 0) + (0 if s > 0 else 180), .85 if nm in ('TreeRound', 'TreeBlossom', 'ToonTree', 'LollyTree') else 1, None))
+    for x, z, arms in corners:
+        if x < -395 or z < -395 or abs(x) > 400 or z > 505: continue
+        if len(arms) == 4: PUT.append(('TrafficLight', x + 16.6, 0, z + 16.6, 0, 1, None)); PUT.append(('TrafficLight', x - 16.6, 0, z - 16.6, 180, 1, None))
+        elif len(arms) == 3: a = next(k for k, m in dict(N='S', S='N', W='E', E='W').items() if m not in arms); dx, dz, y = dict(N=(-16.8, -17, 180), S=(16.8, 17, 0), W=(-17, 16.8, 90), E=(17, -16.8, -90))[a]; PUT.append(('StopSign', x + dx, 0, z + dz, (y + 180) % 360, 1, None))
+    for x, z, y in ((60, 111.4, 0), (-60, -111.4, 180), (111.4, -30, -90), (-111.4, 30, 90), (-60, 399.4, 0), (300, -399.4, 180), (399.4, 120, -90), (-399.4, -120, 90), (-100, 659.4, 0)): PUT.append(('BusStop', x, 0, z, y % 360, 1, None))
+    # ---- parked cars stand in the bays, nose in driving direction
+    vehicles = ((30, 80, 'x', 92, -1), (-80, 40, 'z', -92, 1), (203, 40, 'z', 215, -1), (-203, -40, 'z', -215, 1), (12, 440, 'z', 0, 1), (560, 12, 'x', 0, 1), (-560, -12, 'x', 0, -1), (12, -455, 'z', 0, 1), (-638, -480, 'z', -650, 1), (662, -480, 'z', 650, 1), (512, 470, 'z', 500, 1), (-588, 520, 'z', -600, 1), (150, 512, 'x', 500, 1), (368, -150, 'z', 380, -1), (-368, 150, 'z', -380, 1))
+    VS = [(x, z, {'z': (0 if s > 0 else 180), 'x': (-90 if s > 0 else 90)}[ax]) for x, z, ax, c, s in ((c + 11.8 * s, z, ax, c, s) if ax == 'z' else (x, c + 11.8 * s, ax, c, s) for x, z, ax, c, s in vehicles)]
+    for ax, c, p, q, jp, jq in streets.edges(streets.nodes()):
+        mid = (p + q) / 2; X, Z = (c, mid) if ax == 'z' else (mid, c)
+        if (abs(X) > 395 and abs(Z) < 200 and X < 0) or Z < -400: continue
+        for s in (1, -1):
+            m = p + 33 + R.uniform(0, 24)
+            while m < q - 33:
+                x, z = (c + 11.8 * s, m) if ax == 'z' else (m, c + 11.8 * s); yaw = {'z': (0 if s > 0 else 180), 'x': (-90 if s > 0 else 90)}[ax]
+                if not any(math.hypot(x - a, z - b) < 14 for a, b, _ in VS) and not any(math.hypot(x - g[0], z - g[1]) < 15 for g in GATES): PUT.append((R.choice(CARS), x, -.2, z, yaw % 360, 1, R.choice(CT)))
+                m += R.choice((13, 13, 65, 91, 130)) * (1 if abs(X) < 390 and abs(Z) < 390 else 1.8)
     # ---- pieces of other universes hanging in the sky, cliffs round the land, invisible sea wall
-    for i, (x, z, y, s) in enumerate(((330, -70, 78, 1), (-330, 90, 84, 1), (120, -330, 90, 1.1), (-140, 330, 88, 1), (430, -330, 110, 1.4), (-450, -300, 104, 1.3), (330, 330, 100, 1.2), (-330, 420, 96, 1), (0, -480, 120, 1.2), (520, 330, 90, 1), (-520, 320, 100, 1.2), (60, 720, 130, 1.3), (-840, -330, 90, 1.2), (850, 330, 96, 1.2))): PUT.append((('ChunkToon', 'ChunkNeon', 'ChunkWild', 'ChunkHaunt')[i % 4], x, y, z, i * 50 % 360, s, None))
+    for i, (x, z, y, s) in enumerate(((330, -70, 108, 1), (-330, 90, 114, 1), (120, -330, 120, 1.1), (-140, 330, 118, 1), (430, -330, 130, 1.4), (-450, -300, 124, 1.3), (330, 330, 130, 1.2), (-330, 420, 116, 1), (0, -480, 130, 1.2), (520, 330, 120, 1), (-520, 320, 120, 1.2), (60, 720, 140, 1.3), (-840, -330, 110, 1.2), (850, 330, 116, 1.2))): PUT.append((('ChunkToon', 'ChunkNeon', 'ChunkWild', 'ChunkHaunt')[i % 4], x, y, z, i * 50 % 360, s, None))
     for i in range(27): PUT.append(('Cliff', -1040 + i * 80, -.6, -1036, 180, 1, None))
     for i in range(23): z = -960 + i * 80; PUT.append(('Cliff', -1036, -.6, z, -90 % 360, 1, None)); PUT.append(('Cliff', 1036, -.6, z, 90, 1, None))
     for x0, x1, z0, z1 in ((-1500, 1500, 1200, 1204), (-1004, -1000, 700, 1204), (1000, 1004, 700, 1204)): raw(x0, x1, -14, 120, z0, z1, 'ffffff', 'S', True, 1)
     # ---- markers
     for k, (x, z, yaw) in spots.items(): mark('Moment_' + k, x, z, yaw, 0 if k == 'BridgeClash' else None)
-    mark('PlayerSpawn', 0, 55, 0); mark('HomeDoor', -560, 455, 90); mark('TradeDock', 500, 600, 0)
-    for k, (x, z) in uploads.items(): mark('Upload_' + k, x, z); PUT.append(('WifiSpot', x, height(x, z), z + (0 if k != 'Plaza' else 0), 0, 1, None))
-    for i, (x, z, y) in enumerate(((30, 75, 90), (-92, 60, 0), (222, 40, 0), (-222, -40, 180), (8, 440, 180), (560, 8, 90), (-560, -8, -90), (8, -520, 0), (-642, -560, 0), (642, -560, 0), (508, 480, 180), (-592, 520, 180), (150, 508, 90), (372, -200, 0), (-372, 200, 0))): mark('Vehicle_%d' % (i + 1), x, z, y)
+    mark('PlayerSpawn', 0, 55, 0); mark('HomeDoor', -600, 666, 0); mark('TradeDock', 500, 600, 0)
+    for k, (x, z) in uploads.items(): mark('Upload_' + k, x, z); PUT.append(('WifiSpot', x, height(x, z), z, 0, 1, None))
+    for i, (x, z, y) in enumerate(VS): mark('Vehicle_%d' % (i + 1), x, z, y)
+GATES = ((412, 0), (-412, 0), (0, -436), (-650, -440), (650, -440), (0, 440), (-600, 400), (500, 528), (412, 215), (412, -215), (-412, 215), (-412, -215))
 
 
 def spread(name, tint):                                       # a tint names base colours; carry it over to the lighter and darker tones made from them
@@ -279,7 +309,6 @@ def spread(name, tint):                                       # a tint names bas
 def life():                                                    # assets/models/CityLife.luau: where things move and smoke, for the client
     P = lambda n: [p for p in PUT if p[0] == n]; v = lambda *a: 'Vector3.new(%s)' % ', '.join(('%.1f' % q).rstrip('0').rstrip('.') for q in a)
     def at(p, x, y, z): a = math.radians(p[4]); s = p[5]; return p[1] + (x * math.cos(a) + z * math.sin(a)) * s, p[2] + y * s, p[3] + (-x * math.sin(a) + z * math.cos(a)) * s
-    ring = lambda x, z: [v(-x, 0, -z), v(-x, 0, z), v(x, 0, z), v(x, 0, -z)]          # counterclockwise from above: right-hand traffic in the outer lane
     E = []; add = lambda n, *q: E.append('{ "AMB_%s", %s },' % (n, v(*q)))
     for n, q in (('Cottage', (6.2, 25, 3.2)), ('ToonHouseA', (8.1, 25.6, 2.2))): [add('Chimney', *at(p, *q)) for p in P(n)[::2]]
     [add('Embers', *at(p, 0, 58, 0)) for p in P('Volcano')]; [add('Steam', *at(p, 0, 1, 4)) for p in P('Subway')]; [add('WifiSpot', p[1], p[2] + .8, p[3]) for p in P('WifiSpot')]
@@ -288,10 +317,16 @@ def life():                                                    # assets/models/C
     [add('Fireflies', p[1], p[2] + 4, p[3]) for n in ('GlowShroom', 'Tomb') for p in P(n)[::3]]
     L = ['-- Generated by assets/source/voxel/layout.py. Data for the living city; the client moves only what is close.', 'return {', '\t-- models that turn around the hub (offset in the model): axis z, degrees per second', '\tRollers = { WindmillSails = { hub = Vector3.new(0, 28, -8), speed = 24 }, FerrisRotor = { hub = Vector3.new(0, 30, 0), speed = 8 } },',
          '\t-- cabins keep upright: cabin i hangs at hub + 23 studs, angle i * 30 + the rotor angle; the model origin is 5 below that point', '\tFerris = { cabin = "FerrisCabin", count = 12, radius = 23, drop = 5 },',
-         '\t-- cars drive these closed loops in the outer lane; front is -Z', '\tCars = { "ParkedSedan", "ParkedVan", "ParkedPickup", "ParkedTaxi" },', '\tTraffic = {'] + ['\t\t{ y = -0.2, speed = %d, cars = %d, points = { %s } },' % (s, n, ', '.join(ring(x, z))) for x, z, s, n in ((97, 102, 16, 4), (220, 220, 20, 7), (385, 385, 22, 10))] + ['\t},',
-         '\t-- people stroll along the pavements; they turn and wave when a player comes close', '\tWalkers = {'] + ['\t\t{ speed = 5, people = %d, cast = { "Npc_Townie", "Npc_Kid", "Npc_Janitor", "Npc_Busker" }, points = { %s } },' % (n, ', '.join(ring(x, z))) for x, z, n in WALKS] + ['\t},', '\t-- always running emitters: only the 8 closest should be on', '\tEmitters = {'] + ['\t\t' + e for e in E] + ['\t},', '}', '']
+         '\t-- every loop is one block; cars keep it on their right, so loops never cross. front is -Z', '\tCars = { "DriveSedan", "DriveTaxi", "DriveVan", "DriveHatch", "DrivePickup" },', '\tTraffic = {'] + ['\t\t{ y = -0.2, speed = 18, cars = %d, points = { %s } },' % (n, ', '.join(v(x, 0, z) for x, z in streets.soft(streets.inset(f, streets.LANE)))) for f, n in loops(150)] + ['\t},',
+         '\t-- people stroll round their block on the pavement; they turn and wave when a player comes close', '\tWalkers = {'] + ['\t\t{ speed = 5, people = %d, cast = { %s }, points = { %s } },' % (n, ', '.join('"%s"' % c for c in FOLK[i % len(FOLK)]), ', '.join(v(x, 0, z) for x, z in streets.soft(streets.inset(f, streets.PATH), 3))) for i, (f, n) in enumerate(loops(95))] + ['\t},', '\t-- always running emitters: only the 8 closest should be on', '\tEmitters = {'] + ['\t\t' + e for e in E] + ['\t},', '}', '']
     open(os.path.join(MODELS, 'CityLife.luau'), 'w', encoding='utf8', newline='\n').write('\n'.join(L)); print(len(E), 'ambient emitters')
-WALKS = ((70.5, 75.5, 8), (108, 113, 8), (194, 194, 10), (396, 396, 10))
+FOLK = (('Npc_Townie', 'Npc_Kid', 'Npc_Janitor', 'Npc_Busker'), ('Npc_Kid', 'Npc_Townie', 'Npc_Busker'), ('Npc_Busker', 'Npc_Townie', 'Npc_Janitor'))
+def loops(space): return [(f, max(1, round(sum(math.dist(p, q) for p, q in zip(f, f[1:] + f[:1])) / space))) for a, f in streets.faces()]
+def detail(rows, tints):                                      # assets/models/CityDetail/init.luau: the same places, for the near detail
+    has = {k: sum(1 for q in REC[k]['parts'] if q.get('d')) for k in rows}; has = {k: n for k, n in has.items() if n}
+    near = lambda k: 150 if max(REC[k]['size']) > 24 else 85 if k.startswith('Parked') else 95 if max(REC[k]['size']) > 14 else 55
+    L = ['--!nocheck', '-- Generated by assets/source/voxel/layout.py.', '-- template = { seen from (studs), half width, parts }', 'local Info = {'] + ['\t%s = {%d,%d,%d},' % (k, near(k), max(REC[k]['size'][0], REC[k]['size'][2]) / 2, n) for k, n in has.items()] + ['}', '-- template = { x, y, z, yaw, scale, tint }', 'local Places = {'] + ['\t%s = {%s},' % (k, ','.join(rows[k])) for k in has] + ['}', 'local Tints = {'] + ['\t{%s},' % ', '.join('["%s"] = "%s"' % kv for kv in t.items()) for t in tints] + ['}', open(os.path.join(HERE, 'detail_tail.luau'), encoding='utf8').read()]
+    open(os.path.join(MODELS, 'CityDetail', 'init.luau'), 'w', encoding='utf8', newline='\n').write('\n'.join(L)); print('detail for', len(has), 'models,', sum(len(rows[k]) for k in has), 'places')
 def write():
     life(); seen = {}
     for i, p in enumerate(PUT):
@@ -306,10 +341,10 @@ def write():
          '-- ground pieces: centre x, y, z, size x, y, z, colour, material, collides, transparency', 'local Ground = {']
     L += ['\t{%s,"%s","%s",%s,%s},' % (','.join(n1(v) for v in ((a + b) / 2, (c + d) / 2, (e + f) / 2, b - a, d - c, f - e)), col, m, 'true' if so else 'false', n1(tr)) for a, b, c, d, e, f, col, m, so, tr in RAW]
     L += ['}', '-- template = { x, y, z, yaw, scale, tint }', 'local Places = {'] + ['\t%s = {%s},' % (k, ','.join(v)) for k, v in rows.items()] + ['}', 'local Tints = {'] + ['\t{%s},' % ', '.join('["%s"] = "%s"' % kv for kv in t.items()) for t in tints] + ['}', 'local Markers = {'] + ['\t%s = {%s},' % (n, ','.join(map(n1, v))) for n, *v in MARK] + ['}', open(os.path.join(HERE, 'city_tail.luau'), encoding='utf8').read()]
-    open(os.path.join(MODELS, 'City.luau'), 'w', encoding='utf8', newline='\n').write('\n'.join(L)); json.dump(dict(raw=RAW, put=PUT, mark=MARK), open(os.path.join(HERE, 'out', 'city.json'), 'w'))
-    parts = sum(len(REC[p[0]]['parts']) for p in PUT); use = {}
+    open(os.path.join(MODELS, 'City.luau'), 'w', encoding='utf8', newline='\n').write('\n'.join(L)); detail(rows, tints); H = ['House_Room', 'House_Apartment', 'House_Loft', 'House_Mansion', 'House_SkyMansion', 'HouseForSale']; json.dump(dict(raw=RAW, put=PUT + [(H[i % 6], x, -.12, z, yaw % 360, 1, None) for i, (x, z, yaw) in enumerate(PLOTS)], mark=MARK), open(os.path.join(HERE, 'out', 'city.json'), 'w'))
+    N = {k: sum(1 for q in v['parts'] if not q.get('d')) for k, v in REC.items()}; parts = sum(N[p[0]] for p in PUT); use = {}
     for p in PUT: use[p[0]] = use.get(p[0], 0) + 1
-    print(len(PUT), 'models,', parts, 'parts,', len(RAW), 'ground,', len(MARK), 'markers'); print(sorted(((c * len(REC[k]['parts']), k, c) for k, c in use.items()), reverse=True)[:22]); print('unused', [k for k in REC if k not in use][:80])
+    print(len(PUT), 'models,', parts, 'parts,', len(RAW), 'ground,', len(MARK), 'markers'); print(sorted(((c * N[k], k, c) for k, c in use.items()), reverse=True)[:22]); print('unused', [k for k in REC if k not in use][:80])
 
 
 if __name__ == '__main__': build(); write()

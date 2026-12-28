@@ -1,5 +1,6 @@
 """Town square set: three building types, fountain, bench, Wi-Fi spot, food cart, tree, street lamp, and the creator camera."""
 from kit import Model, shade
+import fine
 WHITE, INK, IRON, GLS, LIT = 'ffffff', '1c1a22', '2f3440', '8fd0ea', 'ffdf8a'
 CY = '3fe8ff'
 
@@ -93,6 +94,7 @@ def street_lamp():
 def window(M, x, y, z, w, h, frame, lit=False, sill=True, box=None, s=-1):                 # frame slab, pane in front, one mullion, sill
     M.b(x - w / 2 - .28, x + w / 2 + .28, y - .1, y + h + .3, z, z + .2 * s, frame); M.b(x - w / 2, x + w / 2, y + .1, y + h, z, z + .28 * s, LIT if lit else GLS, mat='N' if lit else 'S'); M.b(x - .1, x + .1, y, y + h, z, z + .36 * s, frame)
     if sill: M.b(x - w / 2 - .35, x + w / 2 + .35, y - .3, y + .05, z, z + .6 * s, frame)
+    fine.windowplus(M, x, y + .1, z, w, h - .1, frame, lit, s=s)
     if box: M.b(x - w / 2, x + w / 2, y - .1, y + .45, z + .2 * s, z + .8 * s, '8a5228'); M.b(x - w / 2 + .1, x + w / 2 - .1, y + .4, y + .8, z + .25 * s, z + .75 * s, box)
 
 
@@ -109,7 +111,9 @@ def front(M, W, z, wall, trim, accent, a1, a2, sign):           # shop floor 0..
     M.b(a - .5, b + .5, 1.3, 1.7, z, z - .9, trim)
     n = int(round(2 * W / 2.4)) // 2 * 2 + 1; w = 2 * W / n; M.joint('Awning', (0, 10, z), rx=-20); M.b(-W, W, 9.7, 10.0, z, z - 3.35, a2, 'Awning')
     for i in range(0, n, 2): M.b(-W + i * w, -W + (i + 1) * w, 9.15, 10.06, z, z - 3.5, a1, 'Awning')
-    M.b(-W + 1, W - 1, 10.3, 12.3, z, z - .5, sign); M.b(-W + 1.3, W - 1.3, 10.6, 12.0, z, z - .62, shade(sign, .75)); return a, b
+    M.b(-W + 1, W - 1, 10.3, 12.3, z, z - .5, sign); M.b(-W + 1.3, W - 1.3, 10.6, 12.0, z, z - .62, shade(sign, .75)); fine.shopfront(M, W, z, wall, accent, d, a, b, 'food' if M.name != 'BuildingC' else 'tech', 10.9, True, div=max(1, round((b - a) / 4)))
+    with M.fine(): fine.bricks(M, W, -z, 1.4, 14, wall, 30); fine.bricks(M, W, -z, 14, 20 if M.name == 'BuildingB' else 27, wall, 14 if M.name == 'BuildingB' else 34)
+    return a, b
 
 
 def building():                                                # cafe: brick, three floors, cornice, rooftop water tank
@@ -129,6 +133,7 @@ def building():                                                # cafe: brick, th
     for x in (3.5, 7.5):                                         # water tank on legs
         for z in (0, 4): M.b(x - .2, x + .2, H, H + 2.6, z - .2, z + .2, IRON)
     M.b(2.8, 8.2, H + 2.5, H + 2.9, -.7, 4.7, '6b4226'); M.cyl('y', (5.5, H + 5, 2), 4.4, 5, 'a8703f', mat='P'); M.cyl('y', (5.5, H + 4, 2), .3, 5.15, IRON); M.cyl('y', (5.5, H + 6, 2), .3, 5.15, IRON); M.cyl('y', (5.5, H + 7.5, 2), .8, 5.6, '5c3519', mat='P'); M.cyl('y', (5.5, H + 8.1, 2), .7, 3, '5c3519', mat='P')
+    fine.rooftop(M, W, D, H - .6, shade(T, .92), '6b6f7a', fan=False); fine.sides(M, W, (15, 22), 4.6, 2, T)
     M.b(-8, -4, H + .6, H + 2.2, 1, 4.5, 'b9bfc9'); M.b(-7.4, -4.6, H + 2.2, H + 2.4, 1.6, 3.9, '3a3f4d'); M.b(-1.4, -.4, H, H + 3.5, 5, 6, shade(B, .8)); return M
 
 
@@ -143,6 +148,7 @@ def building_b():                                              # bakery house: s
         w = W + .9 - i * 1.1; y = H + i * 1.1; M.b(-w, w, y, y + 1.12, -D + .8, D + .8, R if i % 2 else RD); M.b(-w - .1, w + .1, y, y + 1.12, -D - .5, -D + .9, T if i % 1 == 0 else B)
         if i < n - 1: M.b(-w + .9, w - .9, y - .05, y + 1.16, -D - .62, -D, B)
     M.b(-1.2, 1.2, H + n * 1.1, H + n * 1.1 + .8, -D - .7, D + 1, RD); window(M, 0, H + 2.2, -D - .6, 2.6, 3.4, T, lit=True)
+    fine.sides(M, W, (14.6,), 4.6, 2, T); fine.shingles(M, W, D - .4, H, R, 8, .9, 1.1)
     M.b(4.2, 6.6, H + 1, H + 10, 2, 4.4, 'b0482f'); M.b(3.9, 6.9, H + 9.6, H + 10.4, 1.7, 4.7, T); M.b(4.7, 6.1, H + 10.4, H + 11, 2.5, 3.9, '3a3f4d')
     for s in (1, -1): M.b(W * s, (W + .12) * s, 14.6, 19.2, -2, 2, GLS, mat='S'); M.b(W * s, (W + .5) * s, 14.3, 14.6, -2.5, 2.5, T); M.b(W * s, (W + .35) * s, 19.2, 19.5, -2.4, 2.4, T)
     return M
@@ -162,6 +168,8 @@ def building_c():                                              # creator tower: 
         if f != 1: M.b((-4.1, 0, .2)[f], (-.2, 0, 4.1)[f], y, y + 3.2, -D - .1, -D - .2, LIT, mat='N')
     for s in (1, -1):
         for y in (15, 20.5, 27.5, 32.2, 36.9): M.b(W * s, (W + .12) * s, y, y + 3.2, -4.5, 4.5, GLS, mat='S'); M.b(W * s, (W + .45) * s, y - .5, y, -5, 5, T)
+    fine.sides(M, W, (15, 20.5, 27.5, 32.2, 36.9), 3.2, 4.5, T)
+    with M.fine(): [M.b(x - .8, x + .8, 29 + f * 4.7, 29.12 + f * 4.7, -D - .1, -D - .3, T) or M.b(x - 1.9, x - .9, 27.6 + f * 4.7, 30.6 + f * 4.7, -D - .1, -D - .24, fine.CLOTH[(f + int(x)) % 6], mat='S') for f in range(3) for x in (-6, -2, 2.2, 6.4)]
     M.b(-W - .6, W + .6, H - .4, H + .8, -D - .7, D + .6, T); M.b(-W + .4, W - .4, H + .8, H + 1, -D + .4, D - .4, '6b6f7a'); M.b(-6, 1, H + .8, H + 4.5, 0, 6, T); M.b(-6.4, 1.4, H + 4.5, H + 5, -.4, 6.4, '7a5cff')
     M.b(5.2, 5.8, H + .8, H + 9, 1.7, 2.3, IRON); M.b(4, 7, H + 6, H + 6.3, 1.8, 2.2, IRON); M.b(4.5, 6.5, H + 7.6, H + 7.9, 1.8, 2.2, IRON); M.b(5.1, 5.9, H + 9, H + 9.8, 1.6, 2.4, 'ff3b30', mat='N')
     M.joint('Dish', (-2.5, H + 7, 2), rx=32); M.b(-2.8, -2.2, H + 5, H + 6.6, 2.7, 3.3, IRON); M.cyl('z', (-2.5, H + 7, 2.2), .4, 4.6, WHITE, 'Dish'); M.cyl('z', (-2.5, H + 7, 1.95), .3, 3.6, 'b9c4d6', 'Dish'); M.b(-2.6, -2.4, H + 6.9, H + 7.1, .4, 2, IRON, 'Dish'); M.b(-2.75, -2.25, H + 6.75, H + 7.25, .1, .6, 'ffc42e', 'Dish'); return M
