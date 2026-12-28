@@ -5,7 +5,7 @@ import extras, close, land
 import people, critters, stage1_props, vehicles, town
 from kit import HERE, IDS, calm
 mods = [people, critters, stage1_props, vehicles, town]
-for extra in ('lite', 'cars', 'homes', 'downtown', 'universe', 'harbor', 'cast', 'walkers', 'actors', 'gear', 'ride', 'smoothcars', 'estate', 'wild', 'furniture', 'kitbag', 'garagecars', 'insane', 'roles'):
+for extra in ('lite', 'cars', 'homes', 'downtown', 'universe', 'harbor', 'cast', 'walkers', 'actors', 'gear', 'ride', 'smoothcars', 'estate', 'wild', 'furniture', 'kitbag', 'garagecars', 'insane', 'roles', 'realistic'):
     if os.path.exists(os.path.join(HERE, extra + '.py')): mods.append(__import__(extra))
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 # colour guide (docs/ALIVE_AND_COLOR.md): city models step back, actors, stalls and Wi-Fi spots keep full colour
@@ -21,7 +21,7 @@ def build(mod, f):
     if mod == 'insane' and f.__name__ not in ROLES: return None              # only a pattern for roles.py
     M = f()
     if M.name in OLD: return None
-    extras.apply(M) if mod != 'smoothcars' else None; M.calm = level(mod, M.name)
+    extras.apply(M) if mod not in ('smoothcars', 'realistic') else None; M.calm = level(mod, M.name)
     for p in M.parts:
         if p['mat'] == 'P': p['col'] = calm(p['col'], M.calm)
     if mod in ('town', 'downtown', 'universe', 'harbor', 'lite', 'cars') and not M.whole and not M.bones and not any(k in M.name for k in ('Sails', 'Rotor', 'Cabin')):      # what nobody can see from across the street moves to the detail layer
@@ -29,7 +29,7 @@ def build(mod, f):
         for p in M.parts:
             a, b = sorted(p['s'])[1:]
             if limit and a * b < limit and 'text' not in p and p['mat'] != 'N': p['d'] = 1
-    dress.dress(M, mod); return M.write()
+    dress.dress(M, 'homes' if mod == 'realistic' and M.name.startswith(('House_', 'News')) else mod); return M.write()
 out = [o for m in mods for f in m.ALL if (o := build(m.__name__, f))]
 json.dump(out, open(os.path.join(HERE, 'out', 'models.json'), 'w'), default=lambda v: v.tolist())
 import kit

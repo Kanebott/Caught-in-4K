@@ -1,0 +1,4944 @@
+{
+"Real_ApartmentHome_Base": {
+"c": [
+0.0,
+7.1,
+3.26
+],
+"file": "C4K_City_1_Houses",
+"s": [
+32.0,
+14.2,
+23.48
+],
+"tris": 132
+},
+"Real_ApartmentHome_Bits": {
+"c": [
+0.0,
+23.6,
+1.24
+],
+"file": "C4K_City_1_Houses",
+"s": [
+32.0,
+47.0,
+30.72
+],
+"tris": 3406
+},
+"Real_ApartmentHome_Glass": {
+"c": [
+0.075,
+17.7,
+3.23
+],
+"file": "C4K_City_1_Houses",
+"s": [
+29.334,
+33.6,
+22.54
+],
+"tris": 34
+},
+"Real_ApartmentHome_Leaf": {
+"c": [
+-3.234,
+22.1445,
+-10.058
+],
+"file": "C4K_City_1_Houses",
+"s": [
+24.808,
+16.769,
+4.09
+],
+"tris": 336
+},
+"Real_ApartmentHome_Lit": {
+"c": [
+-0.304,
+17.7,
+3.26
+],
+"file": "C4K_City_1_Houses",
+"s": [
+29.792,
+33.6,
+25.9
+],
+"tris": 73
+},
+"Real_ApartmentHome_Trim": {
+"c": [
+-0.1475,
+22.9,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+32.695,
+45.8,
+31.5
+],
+"tris": 3186
+},
+"Real_ApartmentHome_Wall": {
+"c": [
+0.0,
+22.7,
+3.26
+],
+"file": "C4K_City_1_Houses",
+"s": [
+32.0,
+45.4,
+23.48
+],
+"tris": 244
+},
+"Real_Arcade_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+12.6,
+22.6
+],
+"tris": 28
+},
+"Real_Arcade_Bits": {
+"c": [
+0.0,
+16.7,
+1.057
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+33.2,
+25.514
+],
+"tris": 760
+},
+"Real_Arcade_Glass": {
+"c": [
+0.0,
+12.164,
+1.27
+],
+"file": "C4K_City_2_Towers",
+"s": [
+24.03,
+18.728,
+21.46
+],
+"tris": 14
+},
+"Real_Arcade_Lit": {
+"c": [
+0.0,
+10.814,
+1.785
+],
+"file": "C4K_City_2_Towers",
+"s": [
+24.8,
+21.428,
+23.85
+],
+"tris": 36
+},
+"Real_Arcade_Trim": {
+"c": [
+0.0,
+16.0,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+32.0,
+26.5
+],
+"tris": 888
+},
+"Real_Arcade_Wall": {
+"c": [
+0.0,
+17.2,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+28.8,
+22.6
+],
+"tris": 116
+},
+"Real_Bank_Base": {
+"c": [
+0.0,
+7.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+35.0,
+14.6,
+26.6
+],
+"tris": 220
+},
+"Real_Bank_Bits": {
+"c": [
+0.0,
+16.2,
+1.057
+],
+"file": "C4K_City_2_Towers",
+"s": [
+35.0,
+32.2,
+29.514
+],
+"tris": 1538
+},
+"Real_Bank_Glass": {
+"c": [
+0.0,
+11.934,
+1.27
+],
+"file": "C4K_City_2_Towers",
+"s": [
+31.92,
+18.268,
+25.46
+],
+"tris": 24
+},
+"Real_Bank_Lit": {
+"c": [
+0.0,
+10.584,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.78,
+20.968,
+29.02
+],
+"tris": 111
+},
+"Real_Bank_Trim": {
+"c": [
+0.0,
+15.5,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+35.632,
+31.0,
+30.5
+],
+"tris": 1872
+},
+"Real_Bank_Wall": {
+"c": [
+0.0,
+16.7,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+35.0,
+27.8,
+26.6
+],
+"tris": 140
+},
+"Real_Bench_Bits": {
+"c": [
+0.0,
+1.517,
+0.0325
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.6,
+3.104,
+1.709
+],
+"tris": 348
+},
+"Real_BuildingB_Base": {
+"c": [
+0.0,
+6.175,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.0,
+12.35,
+17.53
+],
+"tris": 46
+},
+"Real_BuildingB_Bits": {
+"c": [
+0.0,
+17.475,
+1.241
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.0,
+34.75,
+23.718
+],
+"tris": 1776
+},
+"Real_BuildingB_Glass": {
+"c": [
+3.3335,
+18.835,
+2.855
+],
+"file": "C4K_City_1_Houses",
+"s": [
+10.107,
+6.57,
+16.29
+],
+"tris": 30
+},
+"Real_BuildingB_Leaf": {
+"c": [
+-3.23,
+14.698,
+-7.872
+],
+"file": "C4K_City_1_Houses",
+"s": [
+13.152,
+7.026,
+4.344
+],
+"tris": 240
+},
+"Real_BuildingB_Lit": {
+"c": [
+-0.2,
+12.424,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+17.734,
+19.392,
+19.95
+],
+"tris": 66
+},
+"Real_BuildingB_Trim": {
+"c": [
+-0.081,
+16.775,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.562,
+33.55,
+24.5
+],
+"tris": 2124
+},
+"Real_BuildingB_Wall": {
+"c": [
+0.0,
+16.575,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.0,
+33.15,
+17.53
+],
+"tris": 216
+},
+"Real_BuildingC_Base": {
+"c": [
+0.0,
+6.675,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+21.0,
+13.35,
+17.53
+],
+"tris": 64
+},
+"Real_BuildingC_Bits": {
+"c": [
+0.0,
+28.375,
+1.241
+],
+"file": "C4K_City_1_Houses",
+"s": [
+21.0,
+56.55,
+23.718
+],
+"tris": 2772
+},
+"Real_BuildingC_Glass": {
+"c": [
+-0.175,
+23.075,
+2.855
+],
+"file": "C4K_City_1_Houses",
+"s": [
+17.35,
+40.55,
+16.29
+],
+"tris": 20
+},
+"Real_BuildingC_Leaf": {
+"c": [
+-7.1035,
+16.273,
+-7.1425
+],
+"file": "C4K_City_1_Houses",
+"s": [
+7.109,
+6.068,
+2.625
+],
+"tris": 120
+},
+"Real_BuildingC_Lit": {
+"c": [
+-0.2,
+23.039,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+18.4,
+40.622,
+19.95
+],
+"tris": 67
+},
+"Real_BuildingC_Trim": {
+"c": [
+-0.0975,
+27.675,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+21.195,
+55.35,
+24.5
+],
+"tris": 2106
+},
+"Real_BuildingC_Wall": {
+"c": [
+0.0,
+27.475,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+21.0,
+54.95,
+17.53
+],
+"tris": 222
+},
+"Real_Building_Base": {
+"c": [
+0.0,
+6.3,
+1.15
+],
+"file": "C4K_City_1_Houses",
+"s": [
+24.0,
+12.6,
+20.7
+],
+"tris": 34
+},
+"Real_Building_Bits": {
+"c": [
+0.0,
+22.2,
+0.5
+],
+"file": "C4K_City_1_Houses",
+"s": [
+24.0,
+44.2,
+25.2
+],
+"tris": 1680
+},
+"Real_Building_Glass": {
+"c": [
+0.0,
+17.637,
+1.27
+],
+"file": "C4K_City_1_Houses",
+"s": [
+21.36,
+29.674,
+19.46
+],
+"tris": 42
+},
+"Real_Building_Leaf": {
+"c": [
+2.7775,
+20.534,
+-10.4115
+],
+"file": "C4K_City_1_Houses",
+"s": [
+17.819,
+16.218,
+3.315
+],
+"tris": 224
+},
+"Real_Building_Lit": {
+"c": [
+0.0,
+16.287,
+1.785
+],
+"file": "C4K_City_1_Houses",
+"s": [
+21.8,
+32.374,
+21.85
+],
+"tris": 80
+},
+"Real_Building_Trim": {
+"c": [
+0.0,
+21.5,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+24.0,
+43.0,
+24.5
+],
+"tris": 1512
+},
+"Real_Building_Wall": {
+"c": [
+0.0,
+22.7,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+24.0,
+39.8,
+20.6
+],
+"tris": 332
+},
+"Real_BusStop_Bits": {
+"c": [
+0.3,
+6.1,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+13.6,
+12.2,
+4.8
+],
+"tris": 212
+},
+"Real_BusStop_Glass": {
+"c": [
+-1.55,
+4.45,
+1.905
+],
+"file": "C4K_City_3_Street",
+"s": [
+8.3,
+6.9,
+0.05
+],
+"tris": 12
+},
+"Real_BusStop_Lit": {
+"c": [
+0.0,
+5.0,
+0.45
+],
+"file": "C4K_City_3_Street",
+"s": [
+11.2,
+7.6,
+2.1
+],
+"tris": 20
+},
+"Real_BusStop_Trim": {
+"c": [
+0.0,
+0.06,
+0.05
+],
+"file": "C4K_City_3_Street",
+"s": [
+13.2,
+0.12,
+4.5
+],
+"tris": 10
+},
+"Real_Bush_Leaf": {
+"c": [
+0.035,
+1.68,
+-0.12
+],
+"file": "C4K_City_3_Street",
+"s": [
+4.55,
+3.41,
+3.618
+],
+"tris": 208
+},
+"Real_CafeTable_Bits": {
+"c": [
+0.0,
+4.299,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+6.0,
+8.602,
+6.0
+],
+"tris": 696
+},
+"Real_CapeBlockB_Base": {
+"c": [
+0.0,
+6.3,
+1.15
+],
+"file": "C4K_City_2_Towers",
+"s": [
+31.0,
+12.6,
+26.7
+],
+"tris": 36
+},
+"Real_CapeBlockB_Bits": {
+"c": [
+0.0,
+36.15,
+0.5
+],
+"file": "C4K_City_2_Towers",
+"s": [
+31.0,
+72.1,
+31.2
+],
+"tris": 1554
+},
+"Real_CapeBlockB_Glass": {
+"c": [
+0.0,
+28.146,
+1.3
+],
+"file": "C4K_City_2_Towers",
+"s": [
+28.272,
+50.692,
+25.4
+],
+"tris": 48
+},
+"Real_CapeBlockB_Lit": {
+"c": [
+0.0,
+26.796,
+1.785
+],
+"file": "C4K_City_2_Towers",
+"s": [
+28.8,
+53.392,
+27.85
+],
+"tris": 80
+},
+"Real_CapeBlockB_Trim": {
+"c": [
+0.0,
+30.125,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+31.0,
+60.25,
+30.5
+],
+"tris": 1232
+},
+"Real_CapeBlockB_Wall": {
+"c": [
+0.0,
+31.4,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+31.0,
+57.2,
+26.6
+],
+"tris": 384
+},
+"Real_CapeBlock_Base": {
+"c": [
+0.0,
+7.0,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.0,
+14.0,
+29.0
+],
+"tris": 8
+},
+"Real_CapeBlock_Bits": {
+"c": [
+0.0,
+46.5,
+-0.74
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.84,
+91.4,
+31.32
+],
+"tris": 576
+},
+"Real_CapeBlock_Glass": {
+"c": [
+0.03,
+44.3,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.06,
+87.0,
+29.12
+],
+"tris": 126
+},
+"Real_CapeBlock_Lit": {
+"c": [
+0.0,
+44.3,
+-0.77
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.12,
+87.0,
+30.66
+],
+"tris": 130
+},
+"Real_CapeBlock_Trim": {
+"c": [
+0.0,
+45.125,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+28.0,
+90.25,
+31.0
+],
+"tris": 490
+},
+"Real_CapeBlock_Wall": {
+"c": [
+0.0,
+51.95,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.44,
+76.1,
+29.44
+],
+"tris": 200
+},
+"Real_CapeHQ_Base": {
+"c": [
+0.0,
+8.8,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+47.2,
+17.6,
+55.2
+],
+"tris": 290
+},
+"Real_CapeHQ_Bits": {
+"c": [
+0.0,
+28.7,
+-0.8
+],
+"file": "C4K_City_2_Towers",
+"s": [
+47.2,
+57.2,
+56.8
+],
+"tris": 2444
+},
+"Real_CapeHQ_Glass": {
+"c": [
+0.0,
+23.577,
+0.35
+],
+"file": "C4K_City_2_Towers",
+"s": [
+47.32,
+42.354,
+54.62
+],
+"tris": 80
+},
+"Real_CapeHQ_Lit": {
+"c": [
+0.0,
+22.427,
+-0.575
+],
+"file": "C4K_City_2_Towers",
+"s": [
+47.32,
+44.654,
+56.47
+],
+"tris": 203
+},
+"Real_CapeHQ_Trim": {
+"c": [
+0.0,
+28.0,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+52.0,
+56.0,
+60.0
+],
+"tris": 3454
+},
+"Real_CapeHQ_Wall": {
+"c": [
+0.0,
+36.6,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+47.2,
+38.0,
+55.2
+],
+"tris": 558
+},
+"Real_CapeTower_Base": {
+"c": [
+0.0,
+7.0,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+40.0,
+14.0,
+43.0
+],
+"tris": 8
+},
+"Real_CapeTower_Bits": {
+"c": [
+0.0,
+92.4,
+-0.74
+],
+"file": "C4K_City_2_Towers",
+"s": [
+40.84,
+183.2,
+45.32
+],
+"tris": 1232
+},
+"Real_CapeTower_Glass": {
+"c": [
+0.0,
+85.3,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+40.12,
+169.0,
+43.12
+],
+"tris": 304
+},
+"Real_CapeTower_Lit": {
+"c": [
+0.0,
+85.3,
+-0.77
+],
+"file": "C4K_City_2_Towers",
+"s": [
+40.12,
+169.0,
+44.66
+],
+"tris": 334
+},
+"Real_CapeTower_Trim": {
+"c": [
+0.0,
+86.125,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+42.0,
+172.25,
+45.0
+],
+"tris": 810
+},
+"Real_CapeTower_Wall": {
+"c": [
+0.0,
+92.95,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+40.44,
+158.1,
+43.44
+],
+"tris": 400
+},
+"Real_Cinema_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+36.0,
+12.6,
+41.6
+],
+"tris": 30
+},
+"Real_Cinema_Bits": {
+"c": [
+0.0,
+25.2,
+1.6
+],
+"file": "C4K_City_2_Towers",
+"s": [
+36.0,
+50.2,
+44.0
+],
+"tris": 1262
+},
+"Real_Cinema_Glass": {
+"c": [
+0.0,
+20.367,
+1.27
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.832,
+35.134,
+40.46
+],
+"tris": 45
+},
+"Real_Cinema_Lit": {
+"c": [
+0.0,
+19.017,
+1.785
+],
+"file": "C4K_City_2_Towers",
+"s": [
+33.8,
+37.834,
+42.85
+],
+"tris": 86
+},
+"Real_Cinema_Trim": {
+"c": [
+0.0,
+24.5,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+36.4,
+49.0,
+45.5
+],
+"tris": 2382
+},
+"Real_Cinema_Wall": {
+"c": [
+0.0,
+25.7,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+36.0,
+45.8,
+41.6
+],
+"tris": 408
+},
+"Real_ClockSpire_Base": {
+"c": [
+0.0,
+6.3,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+13.6,
+12.6,
+13.6
+],
+"tris": 114
+},
+"Real_ClockSpire_Bits": {
+"c": [
+0.0,
+40.05,
+-0.8
+],
+"file": "C4K_City_2_Towers",
+"s": [
+13.6,
+79.9,
+15.2
+],
+"tris": 1670
+},
+"Real_ClockSpire_Glass": {
+"c": [
+0.28,
+26.688,
+0.35
+],
+"file": "C4K_City_2_Towers",
+"s": [
+13.16,
+48.576,
+13.02
+],
+"tris": 48
+},
+"Real_ClockSpire_Lit": {
+"c": [
+0.0,
+25.538,
+-0.855
+],
+"file": "C4K_City_2_Towers",
+"s": [
+13.72,
+50.876,
+14.31
+],
+"tris": 107
+},
+"Real_ClockSpire_Trim": {
+"c": [
+0.0,
+34.9,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+16.8,
+69.8,
+16.8
+],
+"tris": 1990
+},
+"Real_ClockSpire_Wall": {
+"c": [
+0.0,
+40.95,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+13.6,
+56.7,
+13.6
+],
+"tris": 404
+},
+"Real_Cottage_Base": {
+"c": [
+0.0,
+5.75,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+23.0,
+11.5,
+19.58
+],
+"tris": 46
+},
+"Real_Cottage_Bits": {
+"c": [
+0.0,
+15.45,
+1.243
+],
+"file": "C4K_City_1_Houses",
+"s": [
+23.0,
+30.7,
+24.714
+],
+"tris": 1326
+},
+"Real_Cottage_Glass": {
+"c": [
+7.667,
+16.65,
+2.33
+],
+"file": "C4K_City_1_Houses",
+"s": [
+3.7,
+6.7,
+18.34
+],
+"tris": 4
+},
+"Real_Cottage_Leaf": {
+"c": [
+7.54,
+13.383,
+-8.682
+],
+"file": "C4K_City_1_Houses",
+"s": [
+6.47,
+5.42,
+3.424
+],
+"tris": 120
+},
+"Real_Cottage_Lit": {
+"c": [
+-0.2,
+11.364,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+19.734,
+17.272,
+22.0
+],
+"tris": 59
+},
+"Real_Cottage_Trim": {
+"c": [
+0.0,
+14.75,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+23.4,
+29.5,
+25.5
+],
+"tris": 1863
+},
+"Real_Cottage_Wall": {
+"c": [
+0.0,
+14.55,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+23.0,
+29.1,
+19.58
+],
+"tris": 122
+},
+"Real_CrookedHouse_Base": {
+"c": [
+0.0,
+5.75,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.0,
+11.5,
+12.58
+],
+"tris": 46
+},
+"Real_CrookedHouse_Bits": {
+"c": [
+0.0,
+21.15,
+1.243
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.0,
+42.1,
+17.714
+],
+"tris": 1828
+},
+"Real_CrookedHouse_Glass": {
+"c": [
+0.075,
+16.535,
+2.33
+],
+"file": "C4K_City_1_Houses",
+"s": [
+17.184,
+27.47,
+11.34
+],
+"tris": 40
+},
+"Real_CrookedHouse_Leaf": {
+"c": [
+0.1275,
+17.214,
+-5.322
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.505,
+18.35,
+3.552
+],
+"tris": 360
+},
+"Real_CrookedHouse_Lit": {
+"c": [
+-0.34,
+16.499,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+17.454,
+27.542,
+15.0
+],
+"tris": 68
+},
+"Real_CrookedHouse_Trim": {
+"c": [
+-0.081,
+20.45,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.562,
+40.9,
+18.5
+],
+"tris": 2641
+},
+"Real_CrookedHouse_Wall": {
+"c": [
+0.0,
+20.25,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+20.0,
+40.5,
+12.58
+],
+"tris": 286
+},
+"Real_CupcakeShop_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+12.6,
+25.6
+],
+"tris": 28
+},
+"Real_CupcakeShop_Bits": {
+"c": [
+0.0,
+18.7,
+0.357
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+37.2,
+29.914
+],
+"tris": 742
+},
+"Real_CupcakeShop_Glass": {
+"c": [
+0.0,
+13.804,
+1.27
+],
+"file": "C4K_City_2_Towers",
+"s": [
+24.03,
+22.008,
+24.46
+],
+"tris": 10
+},
+"Real_CupcakeShop_Leaf": {
+"c": [
+0.0095,
+15.3075,
+-13.043
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.323,
+6.747,
+3.266
+],
+"tris": 240
+},
+"Real_CupcakeShop_Lit": {
+"c": [
+0.0,
+12.454,
+1.785
+],
+"file": "C4K_City_2_Towers",
+"s": [
+24.8,
+24.708,
+26.85
+],
+"tris": 40
+},
+"Real_CupcakeShop_Trim": {
+"c": [
+0.0,
+18.0,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+36.0,
+29.5
+],
+"tris": 888
+},
+"Real_CupcakeShop_Wall": {
+"c": [
+0.0,
+19.2,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+32.8,
+25.6
+],
+"tris": 116
+},
+"Real_DeadTree_Bits": {
+"c": [
+-0.4935,
+5.892,
+0.0065
+],
+"file": "C4K_City_3_Street",
+"s": [
+8.609,
+11.846,
+4.597
+],
+"tris": 604
+},
+"Real_DecoTower_Base": {
+"c": [
+0.0,
+7.8,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+29.2,
+15.6,
+29.2
+],
+"tris": 202
+},
+"Real_DecoTower_Bits": {
+"c": [
+0.0,
+73.05,
+-0.657
+],
+"file": "C4K_City_2_Towers",
+"s": [
+29.2,
+145.9,
+30.514
+],
+"tris": 3314
+},
+"Real_DecoTower_Glass": {
+"c": [
+0.0,
+59.818,
+0.38
+],
+"file": "C4K_City_2_Towers",
+"s": [
+29.32,
+114.836,
+28.56
+],
+"tris": 234
+},
+"Real_DecoTower_Lit": {
+"c": [
+0.0,
+58.668,
+-0.575
+],
+"file": "C4K_City_2_Towers",
+"s": [
+29.32,
+117.136,
+30.47
+],
+"tris": 247
+},
+"Real_DecoTower_Trim": {
+"c": [
+0.0,
+67.9,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+34.0,
+135.8,
+34.0
+],
+"tris": 3994
+},
+"Real_DecoTower_Wall": {
+"c": [
+0.0,
+75.45,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+29.2,
+119.7,
+29.2
+],
+"tris": 1632
+},
+"Real_DesertHouse_Base": {
+"c": [
+0.0,
+5.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+10.6,
+20.4
+],
+"tris": 174
+},
+"Real_DesertHouse_Bits": {
+"c": [
+0.0,
+12.7,
+1.343
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+25.2,
+23.314
+],
+"tris": 1304
+},
+"Real_DesertHouse_Glass": {
+"c": [
+0.0,
+8.704,
+1.27
+],
+"file": "C4K_City_2_Towers",
+"s": [
+24.03,
+11.808,
+19.26
+],
+"tris": 16
+},
+"Real_DesertHouse_Lit": {
+"c": [
+0.0,
+7.354,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+24.85,
+14.508,
+22.82
+],
+"tris": 100
+},
+"Real_DesertHouse_Trim": {
+"c": [
+0.0,
+12.0,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.702,
+24.0,
+24.3
+],
+"tris": 1542
+},
+"Real_DesertHouse_Wall": {
+"c": [
+0.0,
+13.2,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.0,
+20.8,
+20.4
+],
+"tris": 116
+},
+"Real_Diner_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.0,
+12.6,
+19.6
+],
+"tris": 32
+},
+"Real_Diner_Bits": {
+"c": [
+0.0,
+12.2,
+0.357
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.0,
+24.2,
+23.914
+],
+"tris": 882
+},
+"Real_Diner_Glass": {
+"c": [
+0.0,
+8.474,
+1.27
+],
+"file": "C4K_City_2_Towers",
+"s": [
+29.654,
+11.348,
+18.46
+],
+"tris": 18
+},
+"Real_Diner_Lit": {
+"c": [
+0.0,
+7.124,
+1.785
+],
+"file": "C4K_City_2_Towers",
+"s": [
+29.8,
+14.048,
+20.85
+],
+"tris": 44
+},
+"Real_Diner_Trim": {
+"c": [
+0.0,
+11.5,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.0,
+23.0,
+23.5
+],
+"tris": 856
+},
+"Real_Diner_Wall": {
+"c": [
+0.0,
+12.7,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.0,
+19.8,
+19.6
+],
+"tris": 164
+},
+"Real_FishMarket_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.0,
+12.6,
+22.6
+],
+"tris": 30
+},
+"Real_FishMarket_Bits": {
+"c": [
+0.0,
+16.2,
+0.357
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.0,
+32.2,
+26.914
+],
+"tris": 858
+},
+"Real_FishMarket_Glass": {
+"c": [
+0.0,
+11.754,
+1.27
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.36,
+17.908,
+21.46
+],
+"tris": 18
+},
+"Real_FishMarket_Lit": {
+"c": [
+0.0,
+10.404,
+1.785
+],
+"file": "C4K_City_2_Towers",
+"s": [
+27.8,
+20.608,
+23.85
+],
+"tris": 38
+},
+"Real_FishMarket_Trim": {
+"c": [
+0.0,
+15.5,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.0,
+31.0,
+26.5
+],
+"tris": 1030
+},
+"Real_FishMarket_Wall": {
+"c": [
+0.0,
+16.7,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.0,
+27.8,
+22.6
+],
+"tris": 140
+},
+"Real_FlatsTall_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+26.0,
+12.6,
+26.6
+],
+"tris": 28
+},
+"Real_FlatsTall_Bits": {
+"c": [
+0.0,
+43.15,
+0.245
+],
+"file": "C4K_City_1_Houses",
+"s": [
+26.0,
+86.1,
+31.71
+],
+"tris": 3212
+},
+"Real_FlatsTall_Glass": {
+"c": [
+0.0,
+35.085,
+1.3
+],
+"file": "C4K_City_1_Houses",
+"s": [
+23.14,
+64.57,
+25.4
+],
+"tris": 46
+},
+"Real_FlatsTall_Lit": {
+"c": [
+0.0,
+33.735,
+1.785
+],
+"file": "C4K_City_1_Houses",
+"s": [
+23.8,
+67.27,
+27.85
+],
+"tris": 68
+},
+"Real_FlatsTall_Trim": {
+"c": [
+0.0,
+37.125,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+26.0,
+74.25,
+30.5
+],
+"tris": 1196
+},
+"Real_FlatsTall_Wall": {
+"c": [
+0.0,
+38.4,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+26.0,
+71.2,
+26.6
+],
+"tris": 386
+},
+"Real_Flats_Base": {
+"c": [
+0.0,
+7.1,
+3.26
+],
+"file": "C4K_City_1_Houses",
+"s": [
+28.0,
+14.2,
+20.48
+],
+"tris": 110
+},
+"Real_Flats_Bits": {
+"c": [
+0.0,
+28.8,
+1.24
+],
+"file": "C4K_City_1_Houses",
+"s": [
+28.0,
+57.4,
+27.72
+],
+"tris": 3980
+},
+"Real_Flats_Glass": {
+"c": [
+0.0,
+23.5,
+3.38
+],
+"file": "C4K_City_1_Houses",
+"s": [
+24.7,
+41.4,
+19.24
+],
+"tris": 30
+},
+"Real_Flats_Leaf": {
+"c": [
+-0.0225,
+27.0725,
+-9.0225
+],
+"file": "C4K_City_1_Houses",
+"s": [
+27.113,
+26.789,
+3.089
+],
+"tris": 360
+},
+"Real_Flats_Lit": {
+"c": [
+-0.2,
+22.55,
+3.26
+],
+"file": "C4K_City_1_Houses",
+"s": [
+25.4,
+43.3,
+22.9
+],
+"tris": 79
+},
+"Real_Flats_Trim": {
+"c": [
+0.0,
+28.1,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+28.4,
+56.2,
+28.5
+],
+"tris": 3560
+},
+"Real_Flats_Wall": {
+"c": [
+0.0,
+27.9,
+3.26
+],
+"file": "C4K_City_1_Houses",
+"s": [
+28.0,
+55.8,
+20.48
+],
+"tris": 282
+},
+"Real_FlowerBed_Bits": {
+"c": [
+0.0,
+0.3,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+7.4,
+0.2,
+3.4
+],
+"tris": 10
+},
+"Real_FlowerBed_Leaf": {
+"c": [
+0.1145,
+0.9305,
+-0.1095
+],
+"file": "C4K_City_3_Street",
+"s": [
+8.203,
+2.321,
+3.455
+],
+"tris": 272
+},
+"Real_FlowerBed_Trim": {
+"c": [
+0.0,
+0.26,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+8.4,
+0.52,
+4.4
+],
+"tris": 30
+},
+"Real_Fountain_Glass": {
+"c": [
+0.0,
+2.825,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+10.2,
+2.15,
+10.2
+],
+"tris": 30
+},
+"Real_Fountain_Trim": {
+"c": [
+0.0,
+3.05,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+12.0,
+6.1,
+12.0
+],
+"tris": 940
+},
+"Real_Gate_Base": {
+"c": [
+0.0,
+3.5,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+46.8,
+7.0,
+6.0
+],
+"tris": 20
+},
+"Real_Gate_Bits": {
+"c": [
+0.0,
+20.64,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+43.36,
+24.92,
+9.128
+],
+"tris": 708
+},
+"Real_Gate_Leaf": {
+"c": [
+0.048,
+8.18,
+0.054
+],
+"file": "C4K_City_3_Street",
+"s": [
+45.614,
+5.342,
+11.73
+],
+"tris": 416
+},
+"Real_Gate_Lit": {
+"c": [
+0.0,
+11.365,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+40.6,
+0.83,
+8.92
+],
+"tris": 48
+},
+"Real_Gate_Trim": {
+"c": [
+0.0,
+21.0,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+47.5,
+42.0,
+7.8
+],
+"tris": 876
+},
+"Real_Gate_Wall": {
+"c": [
+0.0,
+20.9,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+46.8,
+26.2,
+6.0
+],
+"tris": 106
+},
+"Real_Gazebo_Bits": {
+"c": [
+0.0,
+7.325,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+16.2,
+13.15,
+16.2
+],
+"tris": 2058
+},
+"Real_Gazebo_Lit": {
+"c": [
+0.0,
+7.6,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+0.6,
+0.8,
+0.6
+],
+"tris": 12
+},
+"Real_Gazebo_Trim": {
+"c": [
+0.0,
+0.375,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+16.4,
+0.75,
+16.4
+],
+"tris": 192
+},
+"Real_GhostLamp_Bits": {
+"c": [
+0.0,
+5.875,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+3.392,
+11.75,
+1.342
+],
+"tris": 626
+},
+"Real_GhostLamp_Lit": {
+"c": [
+0.0,
+9.531,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+3.136,
+2.062,
+0.996
+],
+"tris": 36
+},
+"Real_GlassTower_Base": {
+"c": [
+0.0,
+7.0,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.0,
+14.0,
+27.0
+],
+"tris": 8
+},
+"Real_GlassTower_Bits": {
+"c": [
+0.0,
+70.0,
+-0.74
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.84,
+138.4,
+29.32
+],
+"tris": 732
+},
+"Real_GlassTower_Glass": {
+"c": [
+0.0,
+67.8,
+0.03
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.12,
+134.0,
+27.06
+],
+"tris": 202
+},
+"Real_GlassTower_Lit": {
+"c": [
+0.0,
+67.8,
+-0.77
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.12,
+134.0,
+28.66
+],
+"tris": 200
+},
+"Real_GlassTower_Trim": {
+"c": [
+0.0,
+68.625,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+28.0,
+137.25,
+29.0
+],
+"tris": 490
+},
+"Real_GlassTower_Wall": {
+"c": [
+0.0,
+75.45,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.44,
+123.1,
+27.44
+],
+"tris": 320
+},
+"Real_HauntedMansion_Base": {
+"c": [
+0.0,
+7.3,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+62.2,
+14.6,
+33.2
+],
+"tris": 378
+},
+"Real_HauntedMansion_Bits": {
+"c": [
+0.0,
+28.7,
+-0.69
+],
+"file": "C4K_City_2_Towers",
+"s": [
+62.2,
+57.2,
+34.58
+],
+"tris": 3094
+},
+"Real_HauntedMansion_Glass": {
+"c": [
+0.0,
+24.1385,
+0.35
+],
+"file": "C4K_City_2_Towers",
+"s": [
+62.32,
+43.477,
+32.62
+],
+"tris": 233
+},
+"Real_HauntedMansion_Leaf": {
+"c": [
+0.052,
+16.4495,
+-17.7925
+],
+"file": "C4K_City_2_Towers",
+"s": [
+61.934,
+9.787,
+3.563
+],
+"tris": 360
+},
+"Real_HauntedMansion_Lit": {
+"c": [
+0.0,
+22.9885,
+-0.575
+],
+"file": "C4K_City_2_Towers",
+"s": [
+62.32,
+45.777,
+34.47
+],
+"tris": 254
+},
+"Real_HauntedMansion_Trim": {
+"c": [
+0.0,
+28.0,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+67.0,
+56.0,
+38.0
+],
+"tris": 5818
+},
+"Real_HauntedMansion_Wall": {
+"c": [
+0.0,
+35.1,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+62.2,
+41.0,
+33.2
+],
+"tris": 1148
+},
+"Real_Hedge_Bits": {
+"c": [
+0.0,
+1.3,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+9.8,
+2.6,
+1.7
+],
+"tris": 10
+},
+"Real_Hedge_Leaf": {
+"c": [
+0.068,
+2.061,
+-0.0735
+],
+"file": "C4K_City_3_Street",
+"s": [
+11.122,
+3.746,
+3.361
+],
+"tris": 368
+},
+"Real_HoloTree_Bits": {
+"c": [
+0.0945,
+6.5435,
+-0.123
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.535,
+13.115,
+4.978
+],
+"tris": 216
+},
+"Real_HoloTree_Leaf": {
+"c": [
+0.275,
+10.645,
+-0.0005
+],
+"file": "C4K_City_3_Street",
+"s": [
+10.502,
+9.668,
+10.391
+],
+"tris": 256
+},
+"Real_House_Apartment_Base": {
+"c": [
+0.0,
+7.55,
+11.5
+],
+"file": "C4K_City_1_Houses",
+"s": [
+34.24,
+15.1,
+28.24
+],
+"tris": 40
+},
+"Real_House_Apartment_Bits": {
+"c": [
+0.0,
+23.9,
+-1.045
+],
+"file": "C4K_City_1_Houses",
+"s": [
+68.6,
+45.6,
+53.33
+],
+"tris": 3584
+},
+"Real_House_Apartment_Glass": {
+"c": [
+0.0,
+25.912,
+11.52
+],
+"file": "C4K_City_1_Houses",
+"s": [
+32.76,
+15.908,
+26.8
+],
+"tris": 28
+},
+"Real_House_Apartment_Leaf": {
+"c": [
+0.062,
+10.2895,
+2.5415
+],
+"file": "C4K_City_1_Houses",
+"s": [
+65.52,
+20.731,
+16.173
+],
+"tris": 656
+},
+"Real_House_Apartment_Lit": {
+"c": [
+0.0,
+20.408,
+10.545
+],
+"file": "C4K_City_1_Houses",
+"s": [
+32.76,
+26.916,
+28.75
+],
+"tris": 60
+},
+"Real_House_Apartment_Trim": {
+"c": [
+0.0,
+22.7,
+-1.065
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+45.4,
+54.17
+],
+"tris": 3449
+},
+"Real_House_Apartment_Wall": {
+"c": [
+0.0,
+22.5,
+11.5
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+45.0,
+28.24
+],
+"tris": 386
+},
+"Real_House_Loft_Base": {
+"c": [
+0.0,
+9.55,
+9.0
+],
+"file": "C4K_City_1_Houses",
+"s": [
+42.24,
+19.1,
+34.24
+],
+"tris": 40
+},
+"Real_House_Loft_Bits": {
+"c": [
+0.0,
+29.35,
+-0.795
+],
+"file": "C4K_City_1_Houses",
+"s": [
+68.6,
+56.5,
+53.83
+],
+"tris": 2792
+},
+"Real_House_Loft_Glass": {
+"c": [
+0.0,
+29.912,
+9.02
+],
+"file": "C4K_City_1_Houses",
+"s": [
+40.76,
+15.908,
+32.8
+],
+"tris": 36
+},
+"Real_House_Loft_Leaf": {
+"c": [
+0.142,
+12.276,
+-3.2025
+],
+"file": "C4K_City_1_Houses",
+"s": [
+65.882,
+24.666,
+16.019
+],
+"tris": 656
+},
+"Real_House_Loft_Lit": {
+"c": [
+0.0,
+22.408,
+8.045
+],
+"file": "C4K_City_1_Houses",
+"s": [
+40.76,
+30.916,
+34.75
+],
+"tris": 64
+},
+"Real_House_Loft_Trim": {
+"c": [
+0.0,
+24.7,
+-0.815
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+49.4,
+54.67
+],
+"tris": 3075
+},
+"Real_House_Loft_Wall": {
+"c": [
+0.0,
+24.5,
+9.0
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+49.0,
+34.24
+],
+"tris": 446
+},
+"Real_House_Mansion_Base": {
+"c": [
+0.0,
+8.55,
+7.0
+],
+"file": "C4K_City_1_Houses",
+"s": [
+54.24,
+17.1,
+42.24
+],
+"tris": 50
+},
+"Real_House_Mansion_Bits": {
+"c": [
+0.0,
+27.9,
+0.205
+],
+"file": "C4K_City_1_Houses",
+"s": [
+68.6,
+53.6,
+55.83
+],
+"tris": 2944
+},
+"Real_House_Mansion_Glass": {
+"c": [
+0.0,
+30.792,
+7.02
+],
+"file": "C4K_City_1_Houses",
+"s": [
+52.76,
+20.828,
+40.8
+],
+"tris": 34
+},
+"Real_House_Mansion_Leaf": {
+"c": [
+0.213,
+11.478,
+-8.883
+],
+"file": "C4K_City_1_Houses",
+"s": [
+65.848,
+23.306,
+16.324
+],
+"tris": 672
+},
+"Real_House_Mansion_Lit": {
+"c": [
+0.0,
+24.078,
+6.045
+],
+"file": "C4K_City_1_Houses",
+"s": [
+52.76,
+34.256,
+42.75
+],
+"tris": 74
+},
+"Real_House_Mansion_Trim": {
+"c": [
+0.0,
+26.7,
+0.185
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+53.4,
+56.67
+],
+"tris": 5667
+},
+"Real_House_Mansion_Wall": {
+"c": [
+0.0,
+26.5,
+7.0
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+53.0,
+42.24
+],
+"tris": 482
+},
+"Real_House_Room_Base": {
+"c": [
+0.0,
+7.05,
+13.0
+],
+"file": "C4K_City_1_Houses",
+"s": [
+26.24,
+14.1,
+22.24
+],
+"tris": 30
+},
+"Real_House_Room_Bits": {
+"c": [
+0.0,
+18.9,
+-1.795
+],
+"file": "C4K_City_1_Houses",
+"s": [
+68.6,
+35.6,
+51.83
+],
+"tris": 2242
+},
+"Real_House_Room_Glass": {
+"c": [
+0.0,
+20.384,
+13.02
+],
+"file": "C4K_City_1_Houses",
+"s": [
+24.76,
+6.656,
+20.8
+],
+"tris": 20
+},
+"Real_House_Room_Leaf": {
+"c": [
+-0.099,
+9.764,
+7.0745
+],
+"file": "C4K_City_1_Houses",
+"s": [
+65.644,
+19.95,
+15.773
+],
+"tris": 656
+},
+"Real_House_Room_Lit": {
+"c": [
+0.0,
+15.331,
+11.5795
+],
+"file": "C4K_City_1_Houses",
+"s": [
+24.76,
+16.762,
+21.819
+],
+"tris": 28
+},
+"Real_House_Room_Trim": {
+"c": [
+0.0,
+17.7,
+-1.815
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+35.4,
+52.67
+],
+"tris": 1657
+},
+"Real_House_Room_Wall": {
+"c": [
+0.0,
+17.5,
+13.0
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+35.0,
+22.24
+],
+"tris": 178
+},
+"Real_House_SkyMansion_Base": {
+"c": [
+0.0,
+9.55,
+5.4
+],
+"file": "C4K_City_1_Houses",
+"s": [
+62.24,
+19.1,
+46.24
+],
+"tris": 40
+},
+"Real_House_SkyMansion_Bits": {
+"c": [
+0.0,
+37.95,
+0.405
+],
+"file": "C4K_City_1_Houses",
+"s": [
+68.6,
+73.7,
+56.23
+],
+"tris": 4788
+},
+"Real_House_SkyMansion_Glass": {
+"c": [
+0.0,
+35.881,
+5.42
+],
+"file": "C4K_City_1_Houses",
+"s": [
+60.76,
+27.632,
+44.8
+],
+"tris": 74
+},
+"Real_House_SkyMansion_Leaf": {
+"c": [
+0.314,
+12.453,
+-12.792
+],
+"file": "C4K_City_1_Houses",
+"s": [
+65.538,
+24.944,
+15.998
+],
+"tris": 656
+},
+"Real_House_SkyMansion_Lit": {
+"c": [
+0.0,
+28.3235,
+4.445
+],
+"file": "C4K_City_1_Houses",
+"s": [
+60.76,
+42.747,
+46.75
+],
+"tris": 118
+},
+"Real_House_SkyMansion_Trim": {
+"c": [
+0.0,
+31.55,
+0.385
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+63.1,
+57.07
+],
+"tris": 8788
+},
+"Real_House_SkyMansion_Wall": {
+"c": [
+0.0,
+30.5,
+5.4
+],
+"file": "C4K_City_1_Houses",
+"s": [
+69.2,
+61.0,
+46.24
+],
+"tris": 904
+},
+"Real_Hydrant_Bits": {
+"c": [
+0.0,
+1.32,
+-0.12
+],
+"file": "C4K_City_3_Street",
+"s": [
+1.64,
+2.64,
+1.48
+],
+"tris": 504
+},
+"Real_LampPost_Bits": {
+"c": [
+0.0,
+6.1545,
+-1.6365
+],
+"file": "C4K_City_3_Street",
+"s": [
+1.302,
+12.309,
+4.695
+],
+"tris": 564
+},
+"Real_LampPost_Lit": {
+"c": [
+0.0,
+8.842,
+-3.42
+],
+"file": "C4K_City_3_Street",
+"s": [
+0.966,
+1.26,
+0.836
+],
+"tris": 12
+},
+"Real_LoftHome_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+33.0,
+12.6,
+21.6
+],
+"tris": 220
+},
+"Real_LoftHome_Bits": {
+"c": [
+0.0,
+25.65,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+33.0,
+51.1,
+24.8
+],
+"tris": 1794
+},
+"Real_LoftHome_Glass": {
+"c": [
+0.0,
+16.674,
+1.27
+],
+"file": "C4K_City_1_Houses",
+"s": [
+30.888,
+27.748,
+20.46
+],
+"tris": 20
+},
+"Real_LoftHome_Leaf": {
+"c": [
+-13.1695,
+16.7755,
+-10.9455
+],
+"file": "C4K_City_1_Houses",
+"s": [
+7.633,
+6.449,
+3.279
+],
+"tris": 128
+},
+"Real_LoftHome_Lit": {
+"c": [
+0.0,
+15.324,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+30.892,
+30.448,
+24.02
+],
+"tris": 115
+},
+"Real_LoftHome_Trim": {
+"c": [
+0.0,
+21.5,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+33.744,
+43.0,
+25.5
+],
+"tris": 1956
+},
+"Real_LoftHome_Wall": {
+"c": [
+0.0,
+22.7,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+33.0,
+39.8,
+21.6
+],
+"tris": 140
+},
+"Real_LollyTree_Bits": {
+"c": [
+0.007,
+4.7435,
+-0.053
+],
+"file": "C4K_City_3_Street",
+"s": [
+4.222,
+9.515,
+4.284
+],
+"tris": 216
+},
+"Real_LollyTree_Leaf": {
+"c": [
+0.104,
+7.7875,
+-0.071
+],
+"file": "C4K_City_3_Street",
+"s": [
+7.702,
+7.765,
+7.9
+],
+"tris": 192
+},
+"Real_NeonTowerA_Base": {
+"c": [
+0.0,
+7.0,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.0,
+14.0,
+22.0
+],
+"tris": 8
+},
+"Real_NeonTowerA_Bits": {
+"c": [
+0.0,
+51.5,
+-0.74
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.84,
+101.4,
+24.32
+],
+"tris": 648
+},
+"Real_NeonTowerA_Glass": {
+"c": [
+-0.03,
+49.3,
+-0.03
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.06,
+97.0,
+22.06
+],
+"tris": 162
+},
+"Real_NeonTowerA_Lit": {
+"c": [
+0.0,
+49.3,
+-0.77
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.12,
+97.0,
+23.66
+],
+"tris": 192
+},
+"Real_NeonTowerA_Neon": {
+"c": [
+0.0,
+56.525,
+-0.05
+],
+"file": "C4K_City_2_Towers",
+"s": [
+33.0,
+84.85,
+23.1
+],
+"tris": 100
+},
+"Real_NeonTowerA_Trim": {
+"c": [
+0.0,
+50.125,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+34.0,
+100.25,
+24.0
+],
+"tris": 490
+},
+"Real_NeonTowerA_Wall": {
+"c": [
+0.0,
+56.95,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.44,
+86.1,
+22.44
+],
+"tris": 224
+},
+"Real_NeonTowerB_Base": {
+"c": [
+0.0,
+6.3,
+1.15
+],
+"file": "C4K_City_2_Towers",
+"s": [
+38.0,
+12.6,
+23.7
+],
+"tris": 44
+},
+"Real_NeonTowerB_Bits": {
+"c": [
+0.0,
+39.65,
+0.245
+],
+"file": "C4K_City_2_Towers",
+"s": [
+38.0,
+79.1,
+28.71
+],
+"tris": 4226
+},
+"Real_NeonTowerB_Glass": {
+"c": [
+0.0,
+31.711,
+1.3
+],
+"file": "C4K_City_2_Towers",
+"s": [
+35.214,
+57.822,
+22.4
+],
+"tris": 64
+},
+"Real_NeonTowerB_Lit": {
+"c": [
+0.0,
+30.361,
+1.785
+],
+"file": "C4K_City_2_Towers",
+"s": [
+35.8,
+60.522,
+24.85
+],
+"tris": 118
+},
+"Real_NeonTowerB_Trim": {
+"c": [
+0.0,
+33.625,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+38.0,
+67.25,
+27.5
+],
+"tris": 1676
+},
+"Real_NeonTowerB_Wall": {
+"c": [
+0.0,
+34.9,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+38.0,
+64.2,
+23.6
+],
+"tris": 558
+},
+"Real_NeonTowerC_Base": {
+"c": [
+0.0,
+7.0,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.0,
+14.0,
+22.0
+],
+"tris": 8
+},
+"Real_NeonTowerC_Bits": {
+"c": [
+0.0,
+72.5,
+-0.74
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.84,
+143.4,
+24.32
+],
+"tris": 884
+},
+"Real_NeonTowerC_Glass": {
+"c": [
+-0.03,
+70.3,
+-0.03
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.06,
+139.0,
+22.06
+],
+"tris": 202
+},
+"Real_NeonTowerC_Lit": {
+"c": [
+0.0,
+70.3,
+-0.77
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.12,
+139.0,
+23.66
+],
+"tris": 224
+},
+"Real_NeonTowerC_Neon": {
+"c": [
+0.0,
+77.525,
+-0.05
+],
+"file": "C4K_City_2_Towers",
+"s": [
+31.0,
+126.85,
+23.1
+],
+"tris": 140
+},
+"Real_NeonTowerC_Trim": {
+"c": [
+0.0,
+71.125,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+32.0,
+142.25,
+24.0
+],
+"tris": 510
+},
+"Real_NeonTowerC_Wall": {
+"c": [
+0.0,
+77.95,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.44,
+128.1,
+22.44
+],
+"tris": 304
+},
+"Real_NewsHouse_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+34.0,
+12.6,
+26.6
+],
+"tris": 220
+},
+"Real_NewsHouse_Bits": {
+"c": [
+0.0,
+37.65,
+1.31
+],
+"file": "C4K_City_2_Towers",
+"s": [
+34.0,
+75.1,
+29.58
+],
+"tris": 2068
+},
+"Real_NewsHouse_Glass": {
+"c": [
+0.0,
+29.5785,
+1.3
+],
+"file": "C4K_City_2_Towers",
+"s": [
+31.008,
+53.557,
+25.4
+],
+"tris": 48
+},
+"Real_NewsHouse_Leaf": {
+"c": [
+0.2005,
+14.499,
+-13.492
+],
+"file": "C4K_City_2_Towers",
+"s": [
+33.165,
+6.962,
+3.502
+],
+"tris": 240
+},
+"Real_NewsHouse_Lit": {
+"c": [
+0.0,
+28.2285,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+31.836,
+56.257,
+29.02
+],
+"tris": 147
+},
+"Real_NewsHouse_Trim": {
+"c": [
+0.0,
+31.625,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+34.688,
+63.25,
+30.5
+],
+"tris": 2510
+},
+"Real_NewsHouse_Wall": {
+"c": [
+0.0,
+32.9,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+34.0,
+60.2,
+26.6
+],
+"tris": 444
+},
+"Real_NewsStand_Bits": {
+"c": [
+0.0,
+4.8,
+-0.7
+],
+"file": "C4K_City_3_Street",
+"s": [
+8.2,
+9.6,
+6.6
+],
+"tris": 488
+},
+"Real_NewsStand_Lit": {
+"c": [
+0.0,
+7.875,
+-0.3
+],
+"file": "C4K_City_3_Street",
+"s": [
+6.8,
+0.15,
+0.6
+],
+"tris": 10
+},
+"Real_Newsroom_Base": {
+"c": [
+0.0,
+10.55,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+60.24,
+21.1,
+40.24
+],
+"tris": 26
+},
+"Real_Newsroom_Bits": {
+"c": [
+0.0,
+64.0,
+-0.657
+],
+"file": "C4K_City_2_Towers",
+"s": [
+60.24,
+126.0,
+41.554
+],
+"tris": 2786
+},
+"Real_Newsroom_Glass": {
+"c": [
+0.0,
+57.892,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+58.84,
+67.728,
+38.84
+],
+"tris": 134
+},
+"Real_Newsroom_Lit": {
+"c": [
+0.0,
+49.103,
+-0.955
+],
+"file": "C4K_City_2_Towers",
+"s": [
+58.84,
+85.306,
+40.75
+],
+"tris": 174
+},
+"Real_Newsroom_Neon": {
+"c": [
+0.0,
+106.95,
+-3.95
+],
+"file": "C4K_City_2_Towers",
+"s": [
+14.0,
+3.9,
+0.1
+],
+"tris": 20
+},
+"Real_Newsroom_Trim": {
+"c": [
+0.0,
+57.7,
+-0.65
+],
+"file": "C4K_City_2_Towers",
+"s": [
+61.04,
+115.4,
+42.34
+],
+"tris": 2279
+},
+"Real_Newsroom_Wall": {
+"c": [
+0.0,
+68.05,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+60.24,
+93.9,
+40.24
+],
+"tris": 1198
+},
+"Real_NoodleBar_Base": {
+"c": [
+0.0,
+6.0,
+0.9
+],
+"file": "C4K_City_2_Towers",
+"s": [
+22.0,
+12.0,
+13.2
+],
+"tris": 28
+},
+"Real_NoodleBar_Bits": {
+"c": [
+0.0,
+11.7,
+0.057
+],
+"file": "C4K_City_2_Towers",
+"s": [
+22.0,
+23.2,
+17.514
+],
+"tris": 786
+},
+"Real_NoodleBar_Glass": {
+"c": [
+0.0,
+8.01,
+0.97
+],
+"file": "C4K_City_2_Towers",
+"s": [
+19.58,
+10.42,
+12.06
+],
+"tris": 16
+},
+"Real_NoodleBar_Lit": {
+"c": [
+0.0,
+6.66,
+1.485
+],
+"file": "C4K_City_2_Towers",
+"s": [
+19.8,
+13.12,
+14.45
+],
+"tris": 34
+},
+"Real_NoodleBar_Trim": {
+"c": [
+0.0,
+11.0,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+22.0,
+22.0,
+16.5
+],
+"tris": 656
+},
+"Real_NoodleBar_Wall": {
+"c": [
+0.0,
+12.2,
+0.9
+],
+"file": "C4K_City_2_Towers",
+"s": [
+22.0,
+18.8,
+13.2
+],
+"tris": 116
+},
+"Real_OfficeTower_Base": {
+"c": [
+0.0,
+7.3,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+25.2,
+14.6,
+26.2
+],
+"tris": 12
+},
+"Real_OfficeTower_Bits": {
+"c": [
+0.0,
+64.65,
+-0.4
+],
+"file": "C4K_City_2_Towers",
+"s": [
+25.2,
+129.1,
+27.0
+],
+"tris": 2622
+},
+"Real_OfficeTower_Glass": {
+"c": [
+0.0,
+56.2005,
+0.38
+],
+"file": "C4K_City_2_Towers",
+"s": [
+25.32,
+107.601,
+25.56
+],
+"tris": 200
+},
+"Real_OfficeTower_Lit": {
+"c": [
+0.0,
+55.0505,
+0.01
+],
+"file": "C4K_City_2_Towers",
+"s": [
+25.32,
+109.901,
+26.3
+],
+"tris": 162
+},
+"Real_OfficeTower_Trim": {
+"c": [
+0.0,
+58.625,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+30.0,
+117.25,
+31.0
+],
+"tris": 2388
+},
+"Real_OfficeTower_Wall": {
+"c": [
+0.0,
+65.5,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+26.6,
+103.0,
+27.6
+],
+"tris": 1808
+},
+"Real_PicnicTable_Bits": {
+"c": [
+0.0,
+1.432,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+6.0,
+2.976,
+5.72
+],
+"tris": 196
+},
+"Real_Pine_Bits": {
+"c": [
+0.0,
+6.5,
+0.021
+],
+"file": "C4K_City_3_Street",
+"s": [
+0.818,
+13.0,
+0.798
+],
+"tris": 14
+},
+"Real_Pine_Needle": {
+"c": [
+-0.0935,
+6.786,
+0.0215
+],
+"file": "C4K_City_3_Street",
+"s": [
+8.977,
+11.764,
+9.079
+],
+"tris": 220
+},
+"Real_Planter_Bits": {
+"c": [
+0.0,
+1.45,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+4.6,
+0.1,
+2.2
+],
+"tris": 10
+},
+"Real_Planter_Leaf": {
+"c": [
+-0.0375,
+2.103,
+-0.243
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.729,
+2.818,
+2.722
+],
+"tris": 184
+},
+"Real_Planter_Trim": {
+"c": [
+0.0,
+0.82,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.2,
+1.64,
+2.8
+],
+"tris": 70
+},
+"Real_Postbox_Bits": {
+"c": [
+0.0,
+1.975,
+-0.03
+],
+"file": "C4K_City_3_Street",
+"s": [
+1.9,
+3.95,
+2.06
+],
+"tris": 94
+},
+"Real_Property_Studio_Base": {
+"c": [
+0.0,
+7.3,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+36.9,
+14.6,
+28.0
+],
+"tris": 202
+},
+"Real_Property_Studio_Bits": {
+"c": [
+0.0,
+46.15,
+-1.5
+],
+"file": "C4K_City_2_Towers",
+"s": [
+36.9,
+92.1,
+31.0
+],
+"tris": 2342
+},
+"Real_Property_Studio_Glass": {
+"c": [
+0.0,
+38.009,
+0.38
+],
+"file": "C4K_City_2_Towers",
+"s": [
+37.02,
+71.218,
+27.36
+],
+"tris": 108
+},
+"Real_Property_Studio_Lit": {
+"c": [
+0.28,
+36.859,
+-0.64
+],
+"file": "C4K_City_2_Towers",
+"s": [
+36.46,
+73.518,
+29.4
+],
+"tris": 195
+},
+"Real_Property_Studio_Trim": {
+"c": [
+0.0,
+40.125,
+-2.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+40.9,
+80.25,
+36.0
+],
+"tris": 3010
+},
+"Real_Property_Studio_Wall": {
+"c": [
+0.0,
+47.3,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+36.9,
+65.4,
+28.0
+],
+"tris": 800
+},
+"Real_SnowPine_Bits": {
+"c": [
+0.0,
+9.0,
+0.021
+],
+"file": "C4K_City_3_Street",
+"s": [
+0.818,
+18.0,
+0.798
+],
+"tris": 14
+},
+"Real_SnowPine_Needle": {
+"c": [
+-0.087,
+9.539,
+0.0245
+],
+"file": "C4K_City_3_Street",
+"s": [
+9.82,
+15.894,
+9.963
+],
+"tris": 220
+},
+"Real_StopSign_Bits": {
+"c": [
+0.0,
+4.45,
+-0.0415
+],
+"file": "C4K_City_3_Street",
+"s": [
+2.772,
+8.9,
+0.257
+],
+"tris": 38
+},
+"Real_StreetLamp_Bits": {
+"c": [
+0.0,
+5.875,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+3.392,
+11.75,
+1.342
+],
+"tris": 626
+},
+"Real_StreetLamp_Lit": {
+"c": [
+0.0,
+9.531,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+3.136,
+2.062,
+0.996
+],
+"tris": 36
+},
+"Real_Subway_Bits": {
+"c": [
+0.0,
+4.7,
+1.64
+],
+"file": "C4K_City_3_Street",
+"s": [
+11.64,
+9.4,
+13.72
+],
+"tris": 694
+},
+"Real_Subway_Lit": {
+"c": [
+0.0,
+10.225,
+-4.8
+],
+"file": "C4K_City_3_Street",
+"s": [
+12.3,
+1.65,
+1.5
+],
+"tris": 192
+},
+"Real_Subway_Trim": {
+"c": [
+0.0,
+0.8,
+1.8
+],
+"file": "C4K_City_3_Street",
+"s": [
+11.8,
+1.6,
+13.6
+],
+"tris": 70
+},
+"Real_ToonHouseA_Base": {
+"c": [
+0.0,
+5.75,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+11.5,
+14.58
+],
+"tris": 46
+},
+"Real_ToonHouseA_Bits": {
+"c": [
+0.0,
+15.35,
+1.243
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+30.5,
+19.714
+],
+"tris": 1548
+},
+"Real_ToonHouseA_Glass": {
+"c": [
+-0.175,
+16.65,
+2.33
+],
+"file": "C4K_City_1_Houses",
+"s": [
+18.016,
+6.7,
+13.34
+],
+"tris": 6
+},
+"Real_ToonHouseA_Leaf": {
+"c": [
+-3.1735,
+12.678,
+-6.9255
+],
+"file": "C4K_City_1_Houses",
+"s": [
+13.685,
+6.54,
+4.475
+],
+"tris": 240
+},
+"Real_ToonHouseA_Lit": {
+"c": [
+-0.2,
+11.364,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+19.066,
+17.272,
+17.0
+],
+"tris": 57
+},
+"Real_ToonHouseA_Trim": {
+"c": [
+0.0,
+14.65,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.4,
+29.3,
+20.5
+],
+"tris": 1744
+},
+"Real_ToonHouseA_Wall": {
+"c": [
+0.0,
+14.45,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+28.9,
+14.58
+],
+"tris": 122
+},
+"Real_ToonHouseB_Base": {
+"c": [
+0.0,
+6.175,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+12.35,
+13.53
+],
+"tris": 46
+},
+"Real_ToonHouseB_Bits": {
+"c": [
+0.0,
+16.775,
+1.098
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+33.35,
+19.432
+],
+"tris": 1262
+},
+"Real_ToonHouseB_Glass": {
+"c": [
+-0.11,
+12.26,
+2.855
+],
+"file": "C4K_City_1_Houses",
+"s": [
+17.886,
+18.92,
+12.29
+],
+"tris": 36
+},
+"Real_ToonHouseB_Leaf": {
+"c": [
+7.156,
+14.8315,
+-5.3075
+],
+"file": "C4K_City_1_Houses",
+"s": [
+6.866,
+5.779,
+2.779
+],
+"tris": 120
+},
+"Real_ToonHouseB_Lit": {
+"c": [
+-0.2,
+12.224,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+19.066,
+18.992,
+15.95
+],
+"tris": 60
+},
+"Real_ToonHouseB_Trim": {
+"c": [
+0.0,
+16.075,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.4,
+32.15,
+20.5
+],
+"tris": 2128
+},
+"Real_ToonHouseB_Wall": {
+"c": [
+0.0,
+15.875,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+31.75,
+13.53
+],
+"tris": 224
+},
+"Real_ToonHouseC_Base": {
+"c": [
+0.0,
+6.375,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+12.75,
+13.53
+],
+"tris": 64
+},
+"Real_ToonHouseC_Bits": {
+"c": [
+0.0,
+17.675,
+1.098
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+35.15,
+19.432
+],
+"tris": 1842
+},
+"Real_ToonHouseC_Glass": {
+"c": [
+-0.175,
+12.725,
+2.855
+],
+"file": "C4K_City_1_Houses",
+"s": [
+18.016,
+19.85,
+12.29
+],
+"tris": 8
+},
+"Real_ToonHouseC_Leaf": {
+"c": [
+-0.1725,
+14.533,
+-6.101
+],
+"file": "C4K_City_1_Houses",
+"s": [
+21.123,
+7.65,
+3.482
+],
+"tris": 240
+},
+"Real_ToonHouseC_Lit": {
+"c": [
+-0.2,
+12.689,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+19.066,
+19.922,
+15.95
+],
+"tris": 55
+},
+"Real_ToonHouseC_Trim": {
+"c": [
+0.0,
+16.975,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.4,
+33.95,
+20.5
+],
+"tris": 1893
+},
+"Real_ToonHouseC_Wall": {
+"c": [
+0.0,
+16.775,
+2.735
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+33.55,
+13.53
+],
+"tris": 98
+},
+"Real_ToonHouseD_Base": {
+"c": [
+0.0,
+5.75,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+11.5,
+14.58
+],
+"tris": 46
+},
+"Real_ToonHouseD_Bits": {
+"c": [
+0.0,
+15.35,
+1.1
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+30.5,
+19.428
+],
+"tris": 1132
+},
+"Real_ToonHouseD_Glass": {
+"c": [
+0.175,
+11.4,
+2.33
+],
+"file": "C4K_City_1_Houses",
+"s": [
+18.016,
+17.2,
+13.34
+],
+"tris": 8
+},
+"Real_ToonHouseD_Leaf": {
+"c": [
+0.0045,
+12.7405,
+-6.4085
+],
+"file": "C4K_City_1_Houses",
+"s": [
+5.561,
+6.275,
+2.961
+],
+"tris": 120
+},
+"Real_ToonHouseD_Lit": {
+"c": [
+-0.2,
+11.364,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+19.066,
+17.272,
+17.0
+],
+"tris": 55
+},
+"Real_ToonHouseD_Trim": {
+"c": [
+0.0,
+14.65,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.4,
+29.3,
+20.5
+],
+"tris": 1756
+},
+"Real_ToonHouseD_Wall": {
+"c": [
+0.0,
+14.45,
+2.21
+],
+"file": "C4K_City_1_Houses",
+"s": [
+22.0,
+28.9,
+14.58
+],
+"tris": 122
+},
+"Real_ToonTheater_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+38.0,
+12.6,
+27.6
+],
+"tris": 30
+},
+"Real_ToonTheater_Bits": {
+"c": [
+0.0,
+21.7,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+38.0,
+43.2,
+30.8
+],
+"tris": 1248
+},
+"Real_ToonTheater_Glass": {
+"c": [
+0.0,
+16.264,
+1.27
+],
+"file": "C4K_City_1_Houses",
+"s": [
+34.656,
+26.928,
+26.46
+],
+"tris": 45
+},
+"Real_ToonTheater_Lit": {
+"c": [
+0.0,
+14.914,
+1.785
+],
+"file": "C4K_City_1_Houses",
+"s": [
+35.8,
+29.628,
+28.85
+],
+"tris": 66
+},
+"Real_ToonTheater_Trim": {
+"c": [
+0.0,
+21.0,
+0.75
+],
+"file": "C4K_City_1_Houses",
+"s": [
+38.4,
+42.0,
+31.5
+],
+"tris": 1768
+},
+"Real_ToonTheater_Wall": {
+"c": [
+0.0,
+22.2,
+1.2
+],
+"file": "C4K_City_1_Houses",
+"s": [
+38.0,
+38.8,
+27.6
+],
+"tris": 310
+},
+"Real_ToonTree_Bits": {
+"c": [
+0.0855,
+7.0435,
+0.0435
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.975,
+14.115,
+6.117
+],
+"tris": 216
+},
+"Real_ToonTree_Leaf": {
+"c": [
+-0.506,
+11.503,
+0.1815
+],
+"file": "C4K_City_3_Street",
+"s": [
+10.378,
+10.134,
+10.497
+],
+"tris": 280
+},
+"Real_TownHall_Base": {
+"c": [
+0.0,
+7.8,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+49.2,
+15.6,
+39.2
+],
+"tris": 290
+},
+"Real_TownHall_Bits": {
+"c": [
+0.0,
+37.05,
+-0.8
+],
+"file": "C4K_City_2_Towers",
+"s": [
+49.2,
+73.9,
+40.8
+],
+"tris": 2152
+},
+"Real_TownHall_Glass": {
+"c": [
+0.0,
+23.487,
+0.35
+],
+"file": "C4K_City_2_Towers",
+"s": [
+49.32,
+42.174,
+38.62
+],
+"tris": 80
+},
+"Real_TownHall_Lit": {
+"c": [
+0.0,
+22.337,
+-0.575
+],
+"file": "C4K_City_2_Towers",
+"s": [
+49.32,
+44.474,
+40.47
+],
+"tris": 179
+},
+"Real_TownHall_Trim": {
+"c": [
+0.0,
+31.9,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+54.0,
+63.8,
+44.0
+],
+"tris": 3522
+},
+"Real_TownHall_Wall": {
+"c": [
+0.0,
+39.45,
+0.0
+],
+"file": "C4K_City_2_Towers",
+"s": [
+49.2,
+47.7,
+39.2
+],
+"tris": 526
+},
+"Real_TrafficLight_Bits": {
+"c": [
+-4.01,
+7.0,
+-0.075
+],
+"file": "C4K_City_3_Street",
+"s": [
+9.22,
+14.0,
+1.95
+],
+"tris": 412
+},
+"Real_TrafficLight_Red": {
+"c": [
+-4.06,
+9.2745,
+-0.66
+],
+"file": "C4K_City_3_Street",
+"s": [
+8.72,
+6.349,
+0.26
+],
+"tris": 26
+},
+"Real_TrashCan_Bits": {
+"c": [
+0.0,
+1.64,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+2.12,
+3.04,
+2.066
+],
+"tris": 588
+},
+"Real_TreeBlossom_Bits": {
+"c": [
+-0.0295,
+4.8905,
+0.3735
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.439,
+9.821,
+4.669
+],
+"tris": 216
+},
+"Real_TreeBlossom_Leaf": {
+"c": [
+0.1685,
+7.987,
+0.211
+],
+"file": "C4K_City_3_Street",
+"s": [
+9.517,
+8.216,
+9.688
+],
+"tris": 240
+},
+"Real_TreeRound_Bits": {
+"c": [
+0.06,
+5.967,
+0.1355
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.614,
+11.968,
+5.315
+],
+"tris": 216
+},
+"Real_TreeRound_Leaf": {
+"c": [
+0.255,
+9.651,
+-0.2665
+],
+"file": "C4K_City_3_Street",
+"s": [
+10.07,
+9.888,
+9.989
+],
+"tris": 256
+},
+"Real_TreeTall_Bits": {
+"c": [
+-0.0255,
+6.9455,
+0.0955
+],
+"file": "C4K_City_3_Street",
+"s": [
+4.339,
+13.911,
+4.097
+],
+"tris": 166
+},
+"Real_TreeTall_Leaf": {
+"c": [
+0.0665,
+10.6705,
+0.2385
+],
+"file": "C4K_City_3_Street",
+"s": [
+8.101,
+11.469,
+8.381
+],
+"tris": 240
+},
+"Real_Tree_Bits": {
+"c": [
+0.08,
+5.943,
+0.316
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.026,
+11.916,
+4.566
+],
+"tris": 216
+},
+"Real_Tree_Leaf": {
+"c": [
+0.1035,
+9.678,
+0.0105
+],
+"file": "C4K_City_3_Street",
+"s": [
+10.317,
+9.582,
+10.253
+],
+"tris": 240
+},
+"Real_Warehouse_Base": {
+"c": [
+0.0,
+6.3,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+38.0,
+12.6,
+26.6
+],
+"tris": 32
+},
+"Real_Warehouse_Bits": {
+"c": [
+0.0,
+16.2,
+1.457
+],
+"file": "C4K_City_2_Towers",
+"s": [
+38.0,
+32.2,
+28.714
+],
+"tris": 792
+},
+"Real_Warehouse_Glass": {
+"c": [
+0.0,
+11.754,
+1.27
+],
+"file": "C4K_City_2_Towers",
+"s": [
+35.214,
+17.908,
+25.46
+],
+"tris": 22
+},
+"Real_Warehouse_Lit": {
+"c": [
+0.0,
+10.404,
+1.785
+],
+"file": "C4K_City_2_Towers",
+"s": [
+35.8,
+20.608,
+27.85
+],
+"tris": 40
+},
+"Real_Warehouse_Trim": {
+"c": [
+0.0,
+15.5,
+0.75
+],
+"file": "C4K_City_2_Towers",
+"s": [
+38.0,
+31.0,
+30.5
+],
+"tris": 1196
+},
+"Real_Warehouse_Wall": {
+"c": [
+0.0,
+16.7,
+1.2
+],
+"file": "C4K_City_2_Towers",
+"s": [
+38.0,
+27.8,
+26.6
+],
+"tris": 164
+},
+"Real_WifiSpot_Bits": {
+"c": [
+0.0,
+4.41,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.7,
+8.42,
+1.5
+],
+"tris": 322
+},
+"Real_WifiSpot_Neon": {
+"c": [
+0.0,
+6.844,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+2.552,
+7.288,
+0.92
+],
+"tris": 152
+},
+"Real_WifiSpot_Trim": {
+"c": [
+0.0,
+0.6,
+0.0
+],
+"file": "C4K_City_3_Street",
+"s": [
+5.8,
+1.2,
+5.8
+],
+"tris": 168
+}
+}

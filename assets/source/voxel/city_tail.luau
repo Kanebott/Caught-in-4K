@@ -33,6 +33,11 @@ local function place(parent, template, row)
 				if other then
 					part.Color = Color3.fromHex(other)
 				end
+			elseif part:IsA("SurfaceAppearance") then
+				local other = tint[part.Color:ToHex()]
+				if other then
+					part.Color = Color3.fromHex(other)
+				end
 			end
 		end
 	end

@@ -5,19 +5,22 @@ from kit import HERE, MODELS, ASSETS, shade
 from kit import calm, IDS
 import smoothcars
 import streets
-R = random.Random(4000); REC = {r['name']: r for r in json.load(open(os.path.join(HERE, 'out', 'models.json')))}
+R = random.Random(4000); ALLREC = json.load(open(os.path.join(HERE, 'out', 'models.json'))); REC = {r['name']: r for r in ALLREC}; HAVE = {}; OLD = {}
+for r in ALLREC: HAVE.setdefault(r['name'], set()).update(p['col'] for p in r['parts']); OLD.setdefault(r['name'], r)       # a model that waits for its upload is listed twice: the old boxes and the realistic one
 SMOOTH = '_turn' in IDS; Q = random.Random(77)              # smooth cars and avatar walkers once their meshes are uploaded
 RAW, PUT, MARK, RECTS, CIRC = [], [], [], [], []
-GRASS, ROAD, WALK, LINE, WATER, SAND, SNOW, DUNE = '6fb85a', '4b4e57', 'cfcdc6', 'eef0ea', '3f9fdc', 'ecd9a0', 'eef4fb', 'e0b070'
+GRASS, ROAD, WALK, LINE, WATER, SAND, SNOW, DUNE = '7a9650', 'b9b6b8' if 'City_Asphalt_C' in IDS else '55565b', 'd2c8ba', 'eef0ea', '3f9fdc', 'ecd9a0', 'eef4fb', 'e0b070'
 
 
 K, HALF, CURB = streets.K, streets.HALF, streets.HALF + streets.WALK; at = streets.to       # at(x, z): a place given in the first map's numbers -> where it is now
 def raw(x0, x1, y0, y1, z0, z1, col, mat='S', solid=True, tr=0):                         # old numbers
     mx, mz = (x0 + x1) / 2, (z0 + z1) / 2; new(at(x0, mz)[0], at(x1, mz)[0], y0, y1, at(mx, z0)[1], at(mx, z1)[1], col, mat, solid, tr)
-GM = {'6fb85a': 'Grass', '8be05f': 'Grass', '4a9a48': 'Grass', '6d7a62': 'Ground', '7fcf62': 'Grass', 'ecd9a0': 'Sand', 'd9c58f': 'Sand', 'e0b070': 'Sand', 'eef4fb': 'Snow', 'b8b2a4': 'Concrete', 'c4b8a4': 'Cobblestone', 'c99a62': 'WoodPlanks', 'aebde0': 'Pavement', 'b9b4aa': 'Pavement', 'dcd6c8': 'Pavement', 'c9a58a': 'Brick', 'e6e1d5': 'Pavement', 'd6cfc0': 'Pavement', 'cfc6b4': 'Grass', '8a6a45': 'Ground', '6f5638': 'Ground', 'd8cdb8': 'WoodPlanks', 'b3a68f': 'WoodPlanks', 'e3c48f': 'WoodPlanks', '9d9a94': 'Concrete', '7d8088': 'Asphalt', 'a9a69e': 'Pavement', '8a8498': 'Slate'}
+GM = {'7a9650': 'Grass', 'c9b79a': 'Pavement', 'e0d6c2': 'Pavement', 'a8a49c': 'Pavement', 'bdb8ae': 'Pavement', '6fb85a': 'Grass', '8be05f': 'Grass', '4a9a48': 'Grass', '6d7a62': 'Ground', '7fcf62': 'Grass', 'ecd9a0': 'Sand', 'd9c58f': 'Sand', 'e0b070': 'Sand', 'eef4fb': 'Snow', 'b8b2a4': 'Concrete', 'c4b8a4': 'Cobblestone', 'c99a62': 'WoodPlanks', 'aebde0': 'Pavement', 'b9b4aa': 'Pavement', 'dcd6c8': 'Pavement', 'c9a58a': 'Brick', 'e6e1d5': 'Pavement', 'd6cfc0': 'Pavement', 'cfc6b4': 'Grass', '8a6a45': 'Ground', '6f5638': 'Ground', 'd8cdb8': 'WoodPlanks', 'b3a68f': 'WoodPlanks', 'e3c48f': 'WoodPlanks', '9d9a94': 'Concrete', '7d8088': 'Asphalt', 'a9a69e': 'Pavement', '8a8498': 'Slate'}
+LAWN = {'4f8f45': '6b8446', '6aa83c': '74904a', '7fbf4a': '809a54', '8fdc6c': '86a05c', '4a9a48': '6b8446'}      # real lawns are olive, not neon
 def new(x0, x1, y0, y1, z0, z1, col, mat='S', solid=True, tr=0):
     if col == 'cfc6b4': col = '86c46a'                                                    # corner gardens are green now
     if mat == 'S' and tr == 0: mat = GM.get(col, 'S')
+    col = LAWN.get(col, col) if mat == 'Grass' else col
     RAW.append((min(x0, x1), max(x0, x1), y0, y1, min(z0, z1), max(z0, z1), col, mat, solid, tr))
 def tiled(x0, x1, y0, y1, z0, z1, col, mat='S', solid=True, tr=0, n=1000):       # parts can be 2048 long at most, smaller pieces stream better
     nx, nz = math.ceil((x1 - x0) / n), math.ceil((z1 - z0) / n)
@@ -38,11 +41,11 @@ def style(x, z):
     x, z = x / K, z / K
     if abs(x) > 900: return ('5a5650', 'c9a56a', 'f3e3b0') if x > 0 else ('5c626c', 'e4ecf4', LINE)
                                                                         # road, pavement, line colour by district
-    if x < -395 and abs(z) <= 230: return 'e58bb4', 'fff0d8', 'fff8ec'
-    if x > 395 and abs(z) <= 230: return '565f78', 'c3cdf0', LINE
-    if x < -450 and z < -450: return '6a6478', '8f88a0', 'cfc6e0'
-    if x > 450 and z < -450: return '262b48', '4a5388', '3fe8ff'
-    if x < -430 and z > 395: return ROAD, 'f4efe2', LINE
+    if x < -395 and abs(z) <= 230: return ROAD, 'd8cbb8', LINE
+    if x > 395 and abs(z) <= 230: return ROAD, 'cac6be', LINE
+    if x < -450 and z < -450: return ROAD, 'a8a19e', LINE
+    if x > 450 and z < -450: return ROAD, 'a6a8ae', LINE
+    if x < -430 and z > 395: return ROAD, 'd8cdbb', LINE
     return ROAD, WALK, LINE
 def ground():
     tiled(-1060, 1060, -14, -.5, -1060, 760, GRASS, n=530)
@@ -51,12 +54,12 @@ def ground():
     for i in range(1, 6): raw(-790, -440, -24, -.5 - i * 1.1, 760 + (i - 1) * 9, 760 + i * 9, 'ecd9a0')                        # beach down into the water
     raw(-790, -440, -14, -.45, 728, 761, 'ecd9a0')
     P = lambda x0, x1, z0, z1, c, y=-.35: tiled(x0, x1, -1.3, y, z0, z1, c, n=500)
-    P(-215, 215, -215, 215, 'b9b4aa'); P(-440, 375, 500, 754, 'c4b8a4'); P(400, 900, -250, 250, 'aebde0'); P(-900, -400, -250, 250, '8be05f'); P(-300, 300, -850, -450, '4a9a48'); P(-850, -450, -850, -450, '6d7a62'); P(450, 850, -850, -450, '343a5c'); P(375, 625, 500, 752, 'c99a62'); P(-775, -440, 395, 728, '7fcf62')
+    P(-215, 215, -215, 215, 'b9b4aa'); P(-440, 375, 500, 754, 'c4b8a4'); P(400, 900, -250, 250, 'bdb8ae'); P(-900, -400, -250, 250, '7a9650'); P(-300, 300, -850, -450, '4a9a48'); P(-850, -450, -850, -450, '6d7a62'); P(450, 850, -850, -450, '343a5c'); P(375, 625, 500, 752, 'c99a62'); P(-775, -440, 395, 728, '7a9650')
     raw(-69, 69, -1.2, .02, -69, 69, 'dcd6c8'); raw(-69, 69, -1.1, .04, -2, 2, 'c9a58a'); raw(-2, 2, -1.1, .04, -69, 69, 'c9a58a')
     for i in range(6): raw(-69 + i * 26, -57 + i * 26, -1.1, .035, -69, 69, 'e6e1d5') if i % 2 else None
-    raw(614, 686, -1.2, .02, -36, 36, 'f0f4fb'); raw(622, 678, -1.1, .05, -28, 28, '4a7fe0'); raw(631, 669, -1.1, .07, -19, 19, 'f0f4fb')
+    raw(614, 686, -1.2, .02, -36, 36, 'f0f4fb'); raw(622, 678, -1.1, .05, -28, 28, 'a8a49c'); raw(631, 669, -1.1, .07, -19, 19, 'f0f4fb')
     for i in range(6):
-        for k in range(6): raw(-686 + i * 12, -674 + i * 12, -1.2, .02, -36 + k * 12, -24 + k * 12, 'ffd84a' if (i + k) % 2 else 'fff4e0')
+        for k in range(6): raw(-686 + i * 12, -674 + i * 12, -1.2, .02, -36 + k * 12, -24 + k * 12, 'c9b79a' if (i + k) % 2 else 'e0d6c2')
     raw(-676, -624, -1.2, .02, -676, -624, '8a8498'); raw(620, 680, -1.2, .02, -680, -620, '232846'); raw(624, 676, -1.1, .04, -676, -624, '3fe8ff', 'N'); raw(626, 674, -1.1, .06, -674, -626, '2a305a')
     for k in range(8): x = 519 + k * 9 if k < 4 else 740 + (k - 4) * 9; [raw(x - .4, x + .4, -.6, -.3, a, b, ('3fe8ff', 'ff4fd0')[k % 2], 'N', False) for a, b in ((-768, -532),)]
     # squares of the core blocks: light paving where people gather, grass where they rest
@@ -97,9 +100,13 @@ def row(names, axis, line, side, a, b, gap=3, back=8, tints=None, step=5):
         for k in range(len(names)):
             n = names[(i + k) % len(names)]; w, h, d = REC[n]['size']
             if c + w > b: continue
-            m = c + w / 2; o = line + side * (HALF + 1 + back + d / 2); t = tints[n][R.randrange(len(tints[n]))] if tints and n in tints else None
+            m = c + w / 2; o = line + side * (HALF + 1 + back + d / 2); t = tints[n][R.randrange(len(tints[n]))] if tints and n in tints else None; q = REALT.get(n); t = {**(t or {}), **(q[RT.randrange(len(q))] or {})} or None if q else t
             if putn(n, *((m, o) if axis == 'x' else (o, m)), yaw, tint=t): c += w + gap; i += k + 1; ok = True; break
         if not ok: c += step
+RT = random.Random(12); B3 = ('8a4534', 'b8876a', '9c5a3c', '6d3d33', 'c49a72', 'a89a86'); S3 = ('e6d9bd', 'c9a679', 'b9c0b4', 'd8b8a0', 'a9b4bd', 'cdb0a0')      # wall colours of the realistic houses: brick and plaster tones of an old town
+def walls(c, L): return [None] + [{c: t} for t in L if t != c]
+REALT = {n: walls(c, L) for n, c, L in (('BuildingB', 'a8553c', B3), ('BuildingC', '4a484b', ('6d3d33', '8a4534', '55606a', '7a6a5c')), ('Flats', 'cfae82', S3), ('Building', '96503c', B3), ('FlatsTall', 'b8876a', B3), ('Cottage', '96634a', ('7a4f3b', 'b08a68', 'c9b28e', '8f8478', '6e5a52')), ('ToonHouseA', 'e8a0a8', ('b9d3c0', 'f0d9b0', 'b4c6dc')), ('ToonHouseB', '8fb8b4', ('d99a7c', 'c98ab0', 'a9b87c')), ('ToonHouseC', 'ecd08a', ('e6b0a0', 'b9cfe0', 'd4c0dc')), ('ToonHouseD', 'c98ab0', ('8fb0c4', 'd9a05c', '9cb088')),
+         ('CrookedHouse', '5d5a63', ('4e4a4c', '6b625c', '54606a')), ('OfficeTower', 'c9b08a', ('b59a7c', 'c4bcae', 'a88468')), ('DecoTower', 'a86a4c', ('c0a484', '8a5444')), ('CapeBlock', 'c3a27c', ('b0b6bc', 'a88a70')), ('CapeBlockB', '9c4f3c', B3), ('GlassTower', '8d9aa8', ('a89c8c', '75808c')), ('FishMarket', '7f8f98', ('a8553c', 'b8a688')), ('NeonTowerB', '5a4a56', ('6d3d33', '4c5664')), ('LoftHome', '8a4534', ('a87a5c', '6a5248')), ('DesertHouse', 'd9a878', ('e6c8a0', 'c98f68')))}
 def rowk(names, axis, line, side, a, b, *r_): row(names, axis, line * K, side, a * K, b * K, *r_)
 def line_of(names, axis, line, a, b, step, yaw=0, s=1, tints=None):
     n = max(1, int((b - a) / step)); 
@@ -430,7 +437,7 @@ def build():
                     n, t = smooth_car(min(16.5, 2 * (m - end - .7))) if SMOOTH else (R.choice(CARS), R.choice(CT)); PUT.append((n, x, -.2, z, yaw % 360, 1, t)); end = m + REC[n]['size'][2] / 2
                 m += R.choice((14, 14, 65, 91, 130) if SMOOTH else (13, 13, 65, 91, 130)) * (1 if abs(X) < 390 and abs(Z) < 390 else 1.8)
     # ---- pieces of other universes hanging in the sky, cliffs round the land, invisible sea wall
-    for i, (x, z, y, s) in enumerate(((330, -70, 108, 1), (-330, 90, 114, 1), (120, -330, 120, 1.1), (-140, 330, 118, 1), (430, -330, 130, 1.4), (-450, -300, 124, 1.3), (330, 330, 130, 1.2), (-330, 420, 116, 1), (0, -480, 130, 1.2), (520, 330, 120, 1), (-520, 320, 120, 1.2), (60, 720, 140, 1.3), (-840, -330, 110, 1.2), (850, 330, 116, 1.2))): pin(('ChunkToon', 'ChunkNeon', 'ChunkWild', 'ChunkHaunt')[i % 4], x, y + 40, z, i * 50, s * 1.2)
+    for i, (x, z, y, s) in enumerate(() if 'City_Asphalt_C' in IDS else ((330, -70, 108, 1), (-330, 90, 114, 1), (120, -330, 120, 1.1), (-140, 330, 118, 1), (430, -330, 130, 1.4), (-450, -300, 124, 1.3), (330, 330, 130, 1.2), (-330, 420, 116, 1), (0, -480, 130, 1.2), (520, 330, 120, 1), (-520, 320, 120, 1.2), (60, 720, 140, 1.3), (-840, -330, 110, 1.2), (850, 330, 116, 1.2))): pin(('ChunkToon', 'ChunkNeon', 'ChunkWild', 'ChunkHaunt')[i % 4], x, y + 40, z, i * 50, s * 1.2)
     outland(); borders()
     # ---- markers
     for k, (x, z, yaw) in spots.items(): markn('Moment_' + k, x, z, yaw, 0 if k == 'BridgeClash' else None)
@@ -442,7 +449,7 @@ GS = 1.75; GATES = [at(*g) for g in ((412, 0), (-412, 0), (0, -436), (-650, -440
 
 def spread(name, tint):                                       # a tint names base colours; carry it over to the lighter and darker tones made from them
     if not tint: return None
-    have = {p['col'] for p in REC[name]['parts']}; out = {}; f = REC[name].get('calm', 1)
+    have = HAVE[name]; f = OLD[name].get('calm', 1); real = {b for q in REALT.get(name, ()) if q for b in q}; out = {b: t for b, t in tint.items() if b in real}; tint = {b: t for b, t in tint.items() if b not in real}
     for b, t in tint.items():
         for k in [1] + [i / 100 for i in range(40, 140)]:
             c = calm(shade(b, k), f)

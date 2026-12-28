@@ -14,9 +14,13 @@ MODELS = os.environ.get('C4K_MODELS') or os.path.join(ASSETS, 'models')
 import dress
 MAT = {'P': 272, 'S': 272, 'N': 288, 'G': 1568, **dress.CODE}        # P = plain box, dress.py picks its material; S = SmoothPlastic, Neon, Glass
 IDS = json.load(open(os.path.join(HERE, '..', 'mesh', 'ids.json'))) if os.path.exists(os.path.join(HERE, '..', 'mesh', 'ids.json')) else {}     # name -> asset number, meshes and pictures (Kane's uploads)
+if os.environ.get('C4K_FAKE'): IDS = type('Fake', (dict,), dict(__contains__=lambda s, k: True, __missing__=lambda s, k: 1234567))(IDS)      # dry run: pretend everything is uploaded
 SHAPE = {'ball': 0, 'box': 1, 'cyl': 2}
 I3 = np.eye(3); WAIT = []
 MESH = json.load(open(os.path.join(HERE, '..', 'mesh', 'meshes.json')))
+REAL = {}                                                       # meshes of the realistic city (realistic.py fills it): name -> middle, size
+PICS = dict(Pal=('C',), Room=('C',), Leaf=('C',), Needle=('C',))               # which pictures a surface has, C N R for all others
+def skins(p): return ['City_%s_%s' % (p['pbr'][0], k) for k in PICS.get(p['pbr'][0], 'CNR')] if p.get('pbr') else []
 
 
 def rot(rx=0, ry=0, rz=0):                                      # = CFrame.fromEulerAnglesYXZ
@@ -115,7 +119,8 @@ class Model:
             for p in self.parts: p['c'] = p['c'] - np.array((0, lo[1], 0))      # feet exactly on the floor
             hi[1] -= lo[1]; lo[1] = 0
         W, H, D = 2 * max(-lo[0], hi[0]), hi[1], 2 * max(-lo[2], hi[2]); self.size = (W, H, D)
-        if any('mesh' in p and not (p['mesh'] in IDS and (not p.get('tex') or p['tex'] in IDS)) for p in self.parts): WAIT.append(self.name); return self.record()       # not uploaded yet: pictures only
+        if getattr(self, 'real', None): W, H, D = self.size = self.real                                        # keeps the footprint the map was planned with
+        if any('mesh' in p and not (p['mesh'] in IDS and (not p.get('tex') or p['tex'] in IDS) and all(t in IDS for t in skins(p))) for p in self.parts): WAIT.append(self.name); return self.record()       # not uploaded yet: pictures only
         big = sorted((i for i in range(len(self.parts)) if not self.parts[i].get('d')), key=lambda i: -np.prod(self.parts[i]['s'])); shadow = set(big[:max(6, len(big) // 5)])
         f = lambda v: ('%.4f' % v).rstrip('0').rstrip('.').replace('-0', '0') if abs(v) < 5e-5 else ('%.4f' % v).rstrip('0').rstrip('.')
         cf = lambda n, T: '<CoordinateFrame name="%s">%s</CoordinateFrame>' % (n, ''.join('<%s>%s</%s>' % (t, f(v), t) for t, v in zip(
@@ -153,8 +158,11 @@ class Model:
             return ('<Item class="%s" referent="J%d"><Properties><string name="Name">%s</string><Ref name="Part0">P%d</Ref><Ref name="Part1">P%d</Ref>%s%s</Properties></Item>'
                     % (cls, refs[0], name, p0, p1, cf('C0', C0), cf('C1', C1)))
         def meshpart(i, name, T, p, cast, anchored, kids):
-            r, g, b = rgb(p['col']); refs[0] += 1; q = MESH[p['mesh']]; url = lambda n: 'rbxassetid://%s' % IDS[n]; turn = np.array(IDS.get('_turn', [1, 1, 1]), float); flat = p.get('tex') == 'Palette'
+            r, g, b = rgb(p['col']); refs[0] += 1; q = REAL.get(p['mesh']) or MESH[p['mesh']]; url = lambda n: 'rbxassetid://%s' % IDS[n]; turn = np.array(IDS.get('_turn', [1, 1, 1]), float); flat = p.get('tex') == 'Palette'
             skin = '<Item class="SurfaceAppearance" referent="S%d"><Properties><string name="Name">Look</string><token name="AlphaMode">0</token><Content name="ColorMap"><url>%s</url></Content></Properties></Item>' % (refs[0], url(p['tex'])) if p.get('tex') and not flat else ''
+            if p.get('pbr'):
+                t, c = p['pbr']; m = dict(zip('CNR', skins(p))); c3 = lambda n, h: '<Color3 name="%s"><R>%g</R><G>%g</G><B>%g</B></Color3>' % (n, *(v / 255 for v in rgb(h))); skin = '<Item class="SurfaceAppearance" referent="S%d"><Properties><string name="Name">Look</string><token name="AlphaMode">%d</token>%s%s%s</Properties></Item>' % (
+                    refs[0], t in ('Leaf', 'Needle'), c3('Color', c), ''.join('<Content name="%s"><url>%s</url></Content>' % (n, url(m[k])) for k, n in (('C', 'ColorMap'), ('N', 'NormalMap'), ('R', 'RoughnessMap')) if k in m), '<Content name="EmissiveMaskContent"><uri>%s</uri></Content><float name="EmissiveStrength">1.2</float>%s' % (url(m['C']), c3('EmissiveTint', 'ffffff')) if t == 'Room' else '')
             return ('<Item class="MeshPart" referent="P%d"><Properties><string name="Name">%s</string>%s%s%s<Content name="MeshId"><url>%s</url></Content>%s<Color3uint8 name="Color3uint8">%d</Color3uint8><token name="Material">%d</token><float name="Transparency">%g</float><float name="Reflectance">%g</float><token name="CollisionFidelity">2</token><token name="RenderFidelity">0</token>'
                     '<bool name="Anchored">%s</bool><bool name="CanCollide">false</bool><bool name="CanQuery">false</bool><bool name="CanTouch">false</bool><bool name="Massless">true</bool><bool name="CastShadow">%s</bool></Properties>%s%s</Item>') % (
                         i, name, cf('CFrame', (np.array(T[0]) @ np.diag(turn), T[1])), v3('size', p['s']), v3('InitialSize', IDS.get('_size', {}).get(p['mesh'], q['s'])), url(p['mesh']), '<Content name="TextureID"><url>%s</url></Content>' % url(p['tex']) if flat else '', 0xFF000000 | r << 16 | g << 8 | b, MAT[p['mat']], p['tr'], p.get('shine', 0), *('true' if v else 'false' for v in (anchored, cast)), skin, kids)

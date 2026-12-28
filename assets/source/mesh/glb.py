@@ -4,8 +4,8 @@ import json, os, pickle, struct, sys
 import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.join(HERE, '..', '..', '..', 'UPLOAD TO ROBLOX', 'Models')
 def place(i): return (float(i % 10) * 18 + (i // 10) * 1.5, 0.0, float(i // 10) * 22)
-def write(what, file):
-    M = sorted(pickle.load(open(os.path.join(HERE, 'out', what + '.pkl'), 'rb'))['mesh'].values(), key=lambda m: m['name']); blob = bytearray(); views, acc, meshes, nodes = [], [], [], []
+def write(what, file, OUT=OUT):
+    M = sorted((what if isinstance(what, dict) else pickle.load(open(os.path.join(HERE, 'out', what + '.pkl'), 'rb'))['mesh']).values(), key=lambda m: m['name']); blob = bytearray(); views, acc, meshes, nodes = [], [], [], []
     def push(a, target, kind, comp, **kw):
         while len(blob) % 4: blob.append(0)
         views.append(dict(buffer=0, byteOffset=len(blob), byteLength=a.nbytes, target=target)); blob.extend(a.tobytes()); acc.append(dict(bufferView=len(views) - 1, componentType=comp, count=len(a), type=kind, **kw)); return len(acc) - 1
