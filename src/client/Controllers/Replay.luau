@@ -36,6 +36,18 @@ function Replay.play(clip: any)
 	local actors = {}
 	local connection: RBXScriptConnection?
 	local closeRoot: Frame
+	-- a clip squeezed through public Wi-Fi looks it: soft, grainy and jerky
+	local blur: BlurEffect?
+	local stamp: TextLabel?
+	if clip.quality then
+		local effect = Instance.new("BlurEffect")
+		effect.Size = 7
+		effect.Parent = camera
+		blur = effect
+		stamp = Kit.label(Hud.gui(), `📶 {clip.quality}`, {
+			Size = UDim2.fromOffset(120, 30), Position = UDim2.new(0, 16, 1, -46), TextSize = 22,
+		})
+	end
 
 	local function stop()
 		stopCurrent = nil
@@ -46,6 +58,12 @@ function Replay.play(clip: any)
 			model:Destroy()
 		end
 		closeRoot:Destroy()
+		if blur then
+			blur:Destroy()
+		end
+		if stamp then
+			stamp:Destroy()
+		end
 		camera.CameraType = Enum.CameraType.Custom
 		camera.FieldOfView = previousFov
 		MomentRenderer.hidden = false
@@ -71,11 +89,17 @@ function Replay.play(clip: any)
 	camera.CameraType = Enum.CameraType.Scriptable
 	camera.FieldOfView = clip.fov or 50
 	local t = frames[1].t
-	local index = 1
+	local index, shownAt = 1, -1
 	connection = RunService.RenderStepped:Connect(function(delta)
 		t += delta
 		while frames[index + 1] and frames[index + 1].t < t do
 			index += 1
+		end
+		if clip.quality then -- eight pictures a second
+			if math.abs(t - shownAt) < 0.125 then
+				return
+			end
+			shownAt = t
 		end
 		local a, b = frames[index], frames[index + 1]
 		if not b then

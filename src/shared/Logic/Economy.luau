@@ -60,15 +60,27 @@ function Economy.frameSlots(layout: { { id: string } }): number
 	return math.min(slots, Career.Frames.MaxSlots)
 end
 
--- where = "newsroom" or "home"
+-- where = "newsroom", "home" or "wifi"
 function Economy.payout(clicks: number, where: string, deskBonus: number): (number, string, number)
-	local multiplier = if where == "newsroom" then Career.Upload.FrontPage else 1 + deskBonus
-	return math.floor(clicks * multiplier + 0.5), if where == "newsroom" then "Front Page deadline" else "Home studio", multiplier
+	local multiplier, label = 1 + deskBonus, "Home studio"
+	if where == "newsroom" then
+		multiplier, label = Career.Upload.FrontPage, "Front Page deadline"
+	elseif where == "wifi" then
+		multiplier, label = Career.Upload.WifiReward, "Public Wi-Fi, " .. Career.Upload.WifiQuality
+	end
+	return math.floor(clicks * multiplier + 0.5), label, multiplier
+end
+
+-- what the clip looks like once it has been sent from there
+function Economy.quality(where: string): string?
+	return if where == "wifi" then Career.Upload.WifiQuality else nil -- nil is full 4K
 end
 
 function Economy.uploadSeconds(base: number, where: string, waiting: number): number
 	if where == "home" then
 		return base * Career.Upload.HomeSpeed
+	elseif where == "wifi" then
+		return base * Career.Upload.WifiSlow
 	end
 	return base + waiting * Career.Upload.QueueSeconds
 end

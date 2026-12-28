@@ -248,6 +248,8 @@ check(Economy.tuneCost("Engine", 1) > Economy.tuneCost("Engine", 0), "tuning get
 local stock, full = Economy.vehicle(60, {}, 0), Economy.vehicle(60, { Engine = 10, Turbo = 10, Tires = 10, Brakes = 10, Nitro = 10 }, 1)
 check(full.speed > stock.speed and full.accel > stock.accel and full.turn > stock.turn and stock.nitro == 0, "tuning helps")
 check(Economy.payout(100, "newsroom", 0.5) == 125 and Economy.payout(100, "home", 0.5) == 150, "upload payouts")
+check(Economy.payout(100, "wifi", 0.5) == 60 and Economy.quality("wifi") == "480p" and Economy.quality("newsroom") == nil, "public Wi-Fi pays less and drops quality")
+check(Economy.uploadSeconds(8, "wifi", 0) > Economy.uploadSeconds(8, "newsroom", 0), "public Wi-Fi is slower")
 check(Economy.uploadSeconds(8, "home", 3) < Economy.uploadSeconds(8, "newsroom", 0), "home is faster")
 local frames = { { clicks = 1000, rarity = "Legendary" } }
 check(Economy.adRevenue(frames, 1, 0, 3600) == 100 and Economy.adRevenue(frames, 1, 0, 1e7) == 800 and Economy.adRevenue(frames, 0, 0, 3600) == 0, "ad revenue is capped")

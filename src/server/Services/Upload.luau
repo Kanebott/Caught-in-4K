@@ -1,6 +1,7 @@
 --[[
-Clips are sent from the Newsroom (queue, front page bonus, city billboards) or
-from a home with a PC (faster, the desk's multiplier). The server decides where
+Clips are sent from the Newsroom (queue, front page bonus, city billboards), from
+a home with a PC (faster, the desk's multiplier), or from a free Wi-Fi spot
+(squeezed to 480p, smaller reward). The server decides where
 the player is standing, how long it takes and what it pays.
 ]]
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
@@ -34,7 +35,7 @@ local function rootOf(player: Player): BasePart?
 	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
 end
 
--- "newsroom" or "home", with the desk multiplier and whether the line is skipped
+-- "newsroom", "home" or "wifi", with the desk multiplier and whether the line is skipped
 local function place(player: Player): (string?, number, boolean)
 	local root = rootOf(player)
 	if not root then
@@ -46,6 +47,11 @@ local function place(player: Player): (string?, number, boolean)
 	end
 	if (root.Position - World.newsroom.Position).Magnitude <= Config.Upload.Radius then
 		return "newsroom", 0, false
+	end
+	for _, spot in World.wifi do
+		if (root.Position - spot.Position).Magnitude <= Config.Upload.Radius then
+			return "wifi", 0, false
+		end
 	end
 	return nil, 0, false
 end
@@ -144,7 +150,8 @@ local function finish(player: Player, clipId: number, caption: string, where: st
 	if multiplier ~= 1 then
 		table.insert(parts, { label = label, multiplier = multiplier })
 	end
-	data.totals[if where == "newsroom" then "frontPage" else "home"] += 1
+	data.totals[if where == "newsroom" then "frontPage" else where] += 1
+	clip.quality = EconomyMath.quality(where)
 
 	local friends = Stats.friendBonus(player, Config.Social.FriendCashBonus, Config.Social.MaxFriendBonus)
 	local cash = math.floor(payout * Config.Score.CashPerClick * (1 + friends))
@@ -167,6 +174,8 @@ local function finish(player: Player, clipId: number, caption: string, where: st
 		title = clip.title,
 		rating = clip.rating,
 		likes = likes,
+		quality = clip.quality,
+		cash = cash,
 		clicks = payout,
 		followers = followers,
 		parts = parts,
@@ -181,7 +190,7 @@ local function onUpload(player: Player, clipId: any, caption: any)
 	local data = Data.get(player)
 	local where, deskBonus, instant = place(player)
 	if not data or not where then
-		Net.get("Notice"):FireClient(player, "toast", "Upload at the 📰 Newsroom, or at home on your PC.")
+		Net.get("Notice"):FireClient(player, "toast", "Upload at the 📰 Newsroom, your PC, or a 📶 free Wi-Fi spot.")
 		return
 	end
 	local waiting = 0

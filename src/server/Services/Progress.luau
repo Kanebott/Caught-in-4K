@@ -66,7 +66,7 @@ local function pack(clip: any, clicks: number)
 	local _, yaw = clip.origin:ToOrientation()
 	return {
 		momentId = clip.momentId, title = clip.title, ending = clip.ending, clicks = clicks, fov = clip.fov,
-		origin = { x, y, z, yaw }, path = path, at = os.time(),
+		origin = { x, y, z, yaw }, path = path, at = os.time(), quality = clip.quality,
 	}
 end
 

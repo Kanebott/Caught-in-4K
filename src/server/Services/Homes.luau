@@ -265,6 +265,7 @@ local function build(player: Player): Model?
 	local floor = find(model, "Floor")
 	local base = if floor then floor.CFrame * CFrame.new(0, floor.Size.Y / 2, 0) else World.homePlots[index]
 	bases[player] = base
+	player:SetAttribute("HomeAt", base.Position)
 	local w, d = tier.width, tier.depth
 
 	local framed = 0

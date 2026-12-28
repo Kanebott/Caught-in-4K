@@ -14,7 +14,7 @@ function Profile.new(now: number)
 		properties = {}, -- id -> true
 		frames = {}, -- framed photos: { at, title, clicks, rarity }
 		adSince = now, -- Ad Revenue counted from here
-		totals = { frontPage = 0, home = 0, posts = 0 },
+		totals = { frontPage = 0, home = 0, wifi = 0, posts = 0 },
 		owned = { Phone = true, Stock = true, Skateboard = true },
 		items = {}, -- uid -> { id, title, serial?, at, holdUntil, history = {} }
 		album = {}, -- mood -> { momentId, clicks }

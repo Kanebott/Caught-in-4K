@@ -136,7 +136,7 @@ function Hud.start()
 
 	local function refreshHint()
 		hintLabel.Text = if State.recording then "🔴 Keep the wild stuff in the frame!"
-			elseif #State.clips > 0 then "📰 Get it to the Newsroom, or your PC at home!"
+			elseif #State.clips > 0 then "📰 Upload: Newsroom or home for 4K, 📶 free Wi-Fi for less"
 			elseif State.viewfinder then "Aim at anything, then press RECORD (R)"
 			else "Film anything wild. Camera is on your 📱 phone"
 	end

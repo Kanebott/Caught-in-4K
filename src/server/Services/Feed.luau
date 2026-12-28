@@ -34,7 +34,7 @@ local function page(player: Player)
 		local liked = post.liked[player.UserId]
 		table.insert(rows, {
 			text = `🎞️ {post.title}`,
-			sub = `@{post.author} · {post.clicks} Clicks · ❤️ {post.likes}`,
+			sub = `@{post.author} · {post.clip.quality or "4K"} · {post.clicks} Clicks · ❤️ {post.likes}`,
 			buttons = {
 				{ label = "Watch", color = "blue", action = "feedWatch", arg = post.id },
 				{ label = if liked then "Liked" else "Like", color = if liked or post.authorId == player.UserId then "grey" else "pink", action = "feedLike", arg = post.id },

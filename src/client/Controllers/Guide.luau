@@ -1,4 +1,4 @@
--- A beam from the player to the next goal: your waypoint, or the Newsroom when holding a clip.
+-- The route to a waypoint you set yourself on the map. Nothing points anywhere on its own.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
@@ -20,6 +20,7 @@ function Guide.start()
 	beam.FaceCamera = true
 	beam.Width0, beam.Width1 = 0.5, 0.5
 	beam.Transparency = NumberSequence.new(0.35)
+	beam.Color = ColorSequence.new(Color3.fromRGB(190, 110, 255))
 	beam.Parent = terrain
 
 	local path: { Vector3 } = {}
@@ -48,11 +49,6 @@ function Guide.start()
 		if rootPart and not State.viewfinder then
 			if State.target then
 				target = along(rootPart.Position, State.target)
-				beam.Color = ColorSequence.new(Color3.fromRGB(190, 110, 255))
-			elseif #State.clips > 0 then
-				local newsroom = ReplicatedStorage:GetAttribute("Newsroom")
-				target = newsroom and along(rootPart.Position, newsroom)
-				beam.Color = ColorSequence.new(Color3.fromRGB(255, 205, 80))
 			end
 		end
 		if rootPart and target and (target - rootPart.Position).Magnitude > 16 then

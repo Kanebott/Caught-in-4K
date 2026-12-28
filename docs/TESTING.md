@@ -38,6 +38,10 @@ Pass if a new person manages this within 2 minutes without help.
 - Wait for an alert, run there, film it (UFO, punched house, meteor...). Check nothing floats or sinks and the camera shake is not too strong.
 - Open GPS: the map shows the real city; zoom, drag, tap for a waypoint. In a published game turn on "Allow Mesh & Image APIs" or it falls back to the drawn map.
 
+## 3d. Golden hour and free Wi-Fi
+- No yellow beams or columns anywhere. Porch lamps glow, the sun is low and warm.
+- Upload a clip at a 📶 spot: warning on the caption screen, about 40 % less, replay looks soft and jerky.
+
 ## Atmosphere and colour
 - Walk between districts: tint and haze shift over a few seconds; drifting specks differ per district.
 - Run at the grey birds in the square: they take off and return. Stand by a townsperson: they wave.

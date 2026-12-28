@@ -2,6 +2,7 @@
 Town names high in the sky. They grow as you get nearer and fade out once you are
 close to the town, so they guide from far away and never get in the way.
 ]]
+local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local World = require(ReplicatedStorage.Shared.Config.World)
@@ -24,7 +25,44 @@ local function towns(): { any }
 	return list
 end
 
+-- the two places you come back to get their names over the roof
+local function landmarks()
+	local function tag(name: string, text: string): (Part, BillboardGui)
+		local part = Instance.new("Part")
+		part.Name = name
+		part.Anchored, part.CanCollide, part.CanQuery, part.CanTouch = true, false, false, false
+		part.Transparency = 1
+		part.Size = Vector3.one
+		local gui = Instance.new("BillboardGui")
+		gui.Size = UDim2.fromOffset(190, 34)
+		gui.AlwaysOnTop = true
+		gui.MaxDistance = 700
+		gui.Enabled = false
+		gui.Parent = part
+		Kit.label(gui, text, { TextSize = 20 })
+		part.Parent = workspace
+		return part, gui
+	end
+	local house, houseGui = tag("MyHouseTag", "🏠 Your house")
+	local newsroom, newsGui = tag("NewsroomTag", "📰 Newsroom")
+	local player = Players.LocalPlayer
+	task.spawn(function()
+		while true do
+			local at = player:GetAttribute("HomeAt")
+			if at then
+				house.Position, houseGui.Enabled = at + Vector3.new(0, 30, 0), true
+			end
+			local desk = ReplicatedStorage:GetAttribute("Newsroom")
+			if desk then
+				newsroom.Position, newsGui.Enabled = desk + Vector3.new(0, 30, 0), true
+			end
+			task.wait(2)
+		end
+	end)
+end
+
 function SkyMarkers.start()
+	landmarks()
 	local markers = {}
 	for _, town in towns() do
 		local district = World.Districts[town.name]

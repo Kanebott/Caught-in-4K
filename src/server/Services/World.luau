@@ -13,6 +13,7 @@ local World = {}
 World.folder = nil :: Folder?
 World.markers = {} :: { [string]: CFrame }
 World.newsroom = CFrame.identity
+World.wifi = {} :: { CFrame }
 World.mechanic = CFrame.identity
 World.properties = {} :: { [string]: CFrame }
 World.billboards = {} :: { BasePart }
@@ -120,7 +121,7 @@ local function readMarkers(city: Instance)
 	if not markers then
 		return
 	end
-	local vehicles, plots = {}, {}
+	local vehicles, plots, wifi = {}, {}, {}
 	for _, marker in markers:GetChildren() do
 		if not marker:IsA("BasePart") then
 			continue
@@ -129,6 +130,8 @@ local function readMarkers(city: Instance)
 		local moment = string.match(marker.Name, "^Moment_(.+)$")
 		if moment then
 			World.markers[moment] = cf
+		elseif string.match(marker.Name, "^Wifi_") or string.match(marker.Name, "^Upload_") then
+			table.insert(wifi, cf)
 		elseif marker.Name == "Newsroom" then
 			World.newsroom = cf
 		elseif marker.Name == "Mechanic" then
@@ -155,12 +158,15 @@ local function readMarkers(city: Instance)
 	if #vehicles > 0 then
 		World.vehicleSpawns = vehicles
 	end
+	if #wifi > 0 then
+		World.wifi = wifi
+	end
 	if #plots > 0 then
 		World.homePlots = plots
 	end
 end
 
-local function sign(folder: Instance, name: string, at: CFrame, text: string, color: Color3, action: string, promptName: string)
+local function sign(folder: Instance, name: string, at: CFrame, text: string, color: Color3, action: string, promptName: string): Part
 	local pad = Instance.new("Part")
 	pad.Name = name
 	pad.Anchored = true
@@ -194,6 +200,7 @@ local function sign(folder: Instance, name: string, at: CFrame, text: string, co
 	prompt.MaxActivationDistance = 14
 	prompt.RequiresLineOfSight = false
 	prompt.Parent = pad
+	return pad
 end
 
 function World.build()
@@ -210,6 +217,9 @@ function World.build()
 		end
 	end
 	World.newsroom = ground(Layout.Newsroom)
+	for _, spot in Layout.WifiSpots do
+		table.insert(World.wifi, ground(spot))
+	end
 	World.mechanic = ground(Layout.Mechanic)
 	for _, property in Career.Properties do
 		local at = property.at
@@ -262,6 +272,11 @@ function World.build()
 
 	-- where clips are sent, and where cars are tuned
 	sign(folder, "NewsroomPad", World.newsroom, "📰 Newsroom", Color3.fromRGB(255, 205, 80), "Upload clip", "UploadPrompt")
+	for i, cf in World.wifi do
+		local pad = sign(folder, "WifiPad" .. i, cf, "📶 Free Wi-Fi", Color3.fromRGB(70, 200, 210), "Upload (480p)", "UploadPrompt")
+		pad.Material = Enum.Material.SmoothPlastic;
+		(pad:FindFirstChildOfClass("ProximityPrompt") :: ProximityPrompt):SetAttribute("Quality", Career.Upload.WifiQuality)
+	end
 	sign(folder, "MechanicPad", World.mechanic, "🔧 Mechanic", Color3.fromRGB(120, 200, 255), "Tune my car", "MechanicPrompt")
 	for _, property in Career.Properties do
 		sign(folder, "Property_" .. property.id, World.properties[property.id], "🔑 " .. property.title, Color3.fromRGB(190, 150, 255), "Property", "PropertyPrompt")
@@ -274,6 +289,15 @@ function World.build()
 
 	ReplicatedStorage:SetAttribute("Newsroom", World.newsroom.Position)
 	ReplicatedStorage:SetAttribute("Mechanic", World.mechanic.Position)
+	local hotspots = Instance.new("Folder")
+	hotspots.Name = "WifiSpots"
+	for i, cf in World.wifi do
+		local value = Instance.new("Vector3Value")
+		value.Name = tostring(i)
+		value.Value = cf.Position
+		value.Parent = hotspots
+	end
+	hotspots.Parent = ReplicatedStorage
 	local spots = Instance.new("Folder")
 	spots.Name = "PropertySpots"
 	for id, cf in World.properties do

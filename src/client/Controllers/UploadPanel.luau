@@ -1,4 +1,4 @@
--- Opens at the Newsroom or your PC: pick a preset caption, upload, see the click breakdown.
+-- Opens at the Newsroom, your PC or a free Wi-Fi spot: pick a preset caption, upload, see the click breakdown.
 local ProximityPromptService = game:GetService("ProximityPromptService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -24,7 +24,7 @@ local function open(title: string, icon: string): Frame
 	return Window.clear()
 end
 
-local function showCaptions()
+local function showCaptions(quality: string?)
 	local clip = State.clips[#State.clips]
 	if not clip then
 		Hud.toast("No clip yet. Film something first.")
@@ -32,7 +32,10 @@ local function showCaptions()
 	end
 	local body = open("Upload", "🚀")
 	local moment = clip.momentId and Moments[clip.momentId]
-	Kit.label(body, `{clip.rating}  {clip.title}\nPick the caption:`, { Size = UDim2.new(1, 0, 0, 64), TextSize = 24 })
+	local warning = if quality then `\n⚠️ Public Wi-Fi: sent in {quality}, pays 40% less` else ""
+	Kit.label(body, `{clip.rating}  {clip.title}\nPick the caption:{warning}`, {
+		Size = UDim2.new(1, 0, 0, 78), TextSize = if quality then 19 else 24,
+	})
 	local random = Random.new()
 	local options
 	if moment then
@@ -65,7 +68,7 @@ end
 local function showResult(result)
 	local body = open(result.rating, "🚀")
 	Kit.label(body, `{result.clicks} CLICKS`, { Size = UDim2.new(1, 0, 0, 56), TextSize = 46, TextColor3 = Kit.Gold })
-	Kit.label(body, result.title, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 56), TextSize = 20 })
+	Kit.label(body, `{result.title} · {result.quality or "4K"}`, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 56), TextSize = 20 })
 	local lines = {}
 	for _, part in result.parts do
 		table.insert(lines, string.format("%s  x%.2f", part.label, part.multiplier))
@@ -103,7 +106,7 @@ end
 function UploadPanel.start()
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		if prompt.Name == "UploadPrompt" then
-			showCaptions()
+			showCaptions(prompt:GetAttribute("Quality"))
 		end
 	end)
 	Net.get("Notice").OnClientEvent:Connect(function(kind, payload)

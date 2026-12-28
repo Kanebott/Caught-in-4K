@@ -57,7 +57,9 @@ function Radar.start(open: () -> ())
 				pin(here, occasion.origin.Position, if occasion.live then "🔴" else "⭐")
 			end
 			for _, spot in Map.places() do
-				pin(here, spot.at, spot.icon)
+				if not spot.near or (spot.at - here).Magnitude < RANGE then
+					pin(here, spot.at, spot.icon)
+				end
 			end
 			for _, other in Players:GetPlayers() do
 				local part = other ~= player and other.Character and other.Character:FindFirstChild("HumanoidRootPart") :: BasePart?

@@ -56,6 +56,10 @@ Career.Upload = {
 	FrontPage = 1.25, -- Newsroom bonus
 	QueueSeconds = 2, -- per other player already uploading there
 	HomeSpeed = 0.5, -- a home PC sends twice as fast
+	-- public Wi-Fi: squeezed to 480p, pays less and takes longer
+	WifiReward = 0.6,
+	WifiSlow = 1.5,
+	WifiQuality = "480p",
 }
 
 -- the best desk in your house sets the home multiplier

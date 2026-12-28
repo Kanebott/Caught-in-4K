@@ -130,14 +130,18 @@ end
 
 local connection: RBXScriptConnection?
 
--- fixed places worth a pin: the newsroom, the mechanic, your house and your properties
-function Map.places(): { { at: Vector3, icon: string } }
+-- fixed places worth a pin: the newsroom, mechanic, your house, free Wi-Fi and your properties
+function Map.places(): { { at: Vector3, icon: string, near: boolean? } }
 	local found = {}
-	for attribute, icon in { Newsroom = "📰", Mechanic = "🔧", HomeDoorPosition = "🏠" } do
-		local at = ReplicatedStorage:GetAttribute(attribute)
+	for attribute, icon in { Newsroom = "📰", Mechanic = "🔧", HomeAt = "🏠" } do
+		local at = if attribute == "HomeAt" then player:GetAttribute(attribute) else ReplicatedStorage:GetAttribute(attribute)
 		if at then
 			table.insert(found, { at = at, icon = icon })
 		end
+	end
+	local wifi = ReplicatedStorage:FindFirstChild("WifiSpots")
+	for _, spot in wifi and wifi:GetChildren() or {} do
+		table.insert(found, { at = (spot :: Vector3Value).Value, icon = "📶", near = true })
 	end
 	local spots = ReplicatedStorage:FindFirstChild("PropertySpots")
 	for _, spot in spots and spots:GetChildren() or {} do
@@ -571,12 +575,12 @@ function Map.start(open: () -> ())
 			wanted[occasion.momentId] = true
 			local marker = markers[occasion.momentId]
 			if not marker then
+				-- just the floating name and countdown: no beam in the sky
 				local part = make("Part", {
-					Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 0.6,
-					Material = Enum.Material.Neon, Color = Kit.Gold, Shape = Enum.PartType.Cylinder,
-					Size = Vector3.new(120, 3, 3), CFrame = CFrame.new(occasion.origin.Position + Vector3.new(0, 70, 0)) * CFrame.Angles(0, 0, math.pi / 2),
+					Anchored = true, CanCollide = false, CanQuery = false, CanTouch = false, Transparency = 1,
+					Size = Vector3.one, CFrame = CFrame.new(occasion.origin.Position + Vector3.new(0, 18, 0)),
 				}, workspace)
-				local billboard = make("BillboardGui", { Size = UDim2.fromOffset(240, 60), AlwaysOnTop = true, MaxDistance = 2500, StudsOffsetWorldSpace = Vector3.new(0, -52, 0) }, part)
+				local billboard = make("BillboardGui", { Size = UDim2.fromOffset(240, 60), AlwaysOnTop = true, MaxDistance = 2500 }, part)
 				marker = { part = part, label = Kit.label(billboard, "", { TextSize = 20, TextColor3 = Kit.Gold }) }
 				markers[occasion.momentId] = marker
 			end

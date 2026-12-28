@@ -21,6 +21,8 @@ World.Districts = {
 
 World.Newsroom = { x = -52, z = 42 } -- stand-in until the city has a Newsroom marker
 World.Mechanic = { x = 70, z = 75 }
+-- stand-ins until the city has Upload_<name> or Wifi_<name> markers
+World.WifiSpots = { { x = -55, z = 17 }, { x = 163, z = 163 }, { x = 130, z = 778 }, { x = -846, z = 881 } }
 
 World.VehicleSpawns = {
 	{ x = 30, z = 75 }, { x = -90, z = 75 }, { x = 210, z = 20 }, { x = -210, z = -20 }, { x = 20, z = 480 },
