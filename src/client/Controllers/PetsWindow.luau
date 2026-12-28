@@ -462,6 +462,13 @@ function PetsWindow.open(name: string)
 	render()
 end
 
+local function burst(name: string)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		Vfx(name, (root.CFrame * CFrame.new(0, 0, -5)).Position)
+	end
+end
+
 local revealing: ScreenGui?
 
 -- the egg shakes, cracks, and the pets pop out over turning rays
@@ -525,13 +532,6 @@ local function reveal(pets: { any }, egg: string?, quick: boolean)
 		end
 		gui:Destroy()
 	end)
-end
-
-local function burst(name: string)
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if root then
-		Vfx(name, (root.CFrame * CFrame.new(0, 0, -5)).Position)
-	end
 end
 
 -- the art's Assets.HatchShow when it is there
