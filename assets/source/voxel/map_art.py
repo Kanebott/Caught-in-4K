@@ -24,6 +24,7 @@ def fill(x0,x1,z0,z1,step):
         while x<=x1: puff(x+R.uniform(-30,30),z+R.uniform(-20,20),R.uniform(70,115)); x+=step
         z+=step*.7
 fill(-2430,-1500,-1500,-1030,95); fill(1500,2430,-1500,-1030,95); fill(-2430,2430,-1510,-1440,85); fill(-2430,2430,1770,1800,85); fill(-2440,-2370,-1000,1800,90); fill(2370,2440,-1000,1800,90)
+for x0,x1,z0,z1 in ((-2430,-2372,-1500,1800),(2372,2430,-1500,1800),(-2430,2430,-1500,-1440),(-2430,2430,1772,1800),(-2430,-1480,-1500,-1040),(1480,2430,-1500,-1040)): d2.rectangle(((x0-X0)*u,(z0-Z0)*u,(x1-X0)*u,(z1-Z0)*u),fill=(255,255,255,255))
 sh=shade.filter(ImageFilter.GaussianBlur(9)); sh.putalpha(sh.getchannel('A').point(lambda v:int(v*.45))); out=out.convert('RGBA'); out.alpha_composite(sh)
 t=top.getchannel('A'); inner=np.asarray(t.filter(ImageFilter.GaussianBlur(26))).astype(float)/255; col=(np.array([196,216,238.])*(1-inner[...,None])+np.array([255,255,255.])*inner[...,None]); c=Image.fromarray(col.astype('u1')).convert('RGBA'); c.putalpha(t.filter(ImageFilter.GaussianBlur(1.5))); out.alpha_composite(c); out=out.convert('RGB')
 out.save('out/map_full.png'); out.resize((1840,1248),Image.LANCZOS).save('out/map_small.png')
