@@ -14,8 +14,8 @@ local live: { [Player]: Model } = {}
 local looks = {
 	Skateboard = { size = Vector3.new(2, 0.4, 5), color = Color3.fromRGB(245, 158, 11), seatY = 0.5 },
 	Scooter = { size = Vector3.new(2, 1, 5), color = Color3.fromRGB(63, 169, 245), seatY = 1.2 },
-	Car = { size = Vector3.new(7, 2, 11), color = Color3.fromRGB(232, 69, 60), seatY = 1.4 },
-	NewsVan = { size = Vector3.new(8, 3, 14), color = Color3.fromRGB(245, 245, 250), seatY = 2 },
+	Car = { size = Vector3.new(6.5, 2, 12.8), color = Color3.fromRGB(232, 69, 60), seatY = 1.4 },
+	NewsVan = { size = Vector3.new(7.2, 3, 16.4), color = Color3.fromRGB(245, 245, 250), seatY = 2 },
 }
 
 function Vehicles.remove(player: Player)
@@ -38,6 +38,16 @@ local function weldTo(root: BasePart, part: BasePart)
 	part.Anchored = false
 	part.Massless = true
 	part.CanCollide = false
+end
+
+-- where to sit: the art's invisible seat part (position = top of the cushion, front -Z) if it has one
+local function seatAt(art: Model?, name: string, fallback: CFrame): CFrame
+	local spot = art and art:FindFirstChild(name, true)
+	if spot and spot:IsA("BasePart") then
+		spot.Transparency = 1
+		return spot.CFrame * CFrame.new(0, -0.3, 0) -- the seat is 0.6 thick
+	end
+	return fallback
 end
 
 local function block(model: Model, root: BasePart, size: Vector3, offset: Vector3, color: Color3, material: Enum.Material?)
@@ -112,16 +122,17 @@ function Vehicles.spawn(player: Player, entry: any): string
 	local seat = Instance.new("VehicleSeat")
 	seat.Name = "Seat"
 	seat.Size = Vector3.new(2, 0.6, 2)
-	seat.CFrame = body.CFrame * CFrame.new(0, look.seatY, -1)
+	seat.CFrame = seatAt(art, "DriverSeat", body.CFrame * CFrame.new(0, look.seatY, -1))
 	seat.HeadsUpDisplay = false
 	seat.MaxSpeed = 0 -- driven by the client controller
 	seat.Parent = model
 	weldTo(body, seat)
 
-	for i = 1, (entry.seats or 1) - 1 do
+	local seats = entry.seats or (if art and art:FindFirstChild("PassengerSeat1", true) then 2 else 1)
+	for i = 1, seats - 1 do
 		local passenger = Instance.new("Seat")
 		passenger.Size = Vector3.new(2, 0.6, 2)
-		passenger.CFrame = body.CFrame * CFrame.new(if i == 1 then 2.2 else -2.2, look.seatY, if i == 3 then -1 else 2)
+		passenger.CFrame = seatAt(art, "PassengerSeat" .. i, body.CFrame * CFrame.new(if i == 1 then 2.2 else -2.2, look.seatY, if i == 3 then -1 else 2))
 		passenger.Parent = model
 		weldTo(body, passenger)
 	end
