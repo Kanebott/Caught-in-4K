@@ -11,10 +11,10 @@ return {
 		{ id = "Tele", title = "Zoom lens (film from far away)", cost = 900, followers = 400, fov = 30 },
 	},
 	Vehicles = {
-		{ id = "Skateboard", title = "Skateboard", cost = 0, followers = 0, speed = 28 },
-		{ id = "Scooter", title = "Scooter", cost = 300, followers = 60, speed = 38 },
-		{ id = "Car", title = "City Car", cost = 1500, followers = 500, speed = 62 },
-		{ id = "NewsVan", title = "News Van", cost = 3500, followers = 1500, speed = 55, seats = 4 },
-		{ id = "Drone", title = "Camera Drone", cost = 2000, followers = 1000, speed = 45, range = 90 },
+		{ id = "Skateboard", title = "Skateboard", cost = 0, followers = 0, speed = 44 },
+		{ id = "Scooter", title = "Scooter", cost = 300, followers = 60, speed = 54 },
+		{ id = "Car", title = "City Car", cost = 1500, followers = 500, speed = 80 },
+		{ id = "NewsVan", title = "News Van", cost = 3500, followers = 1500, speed = 72, seats = 4 },
+		{ id = "Drone", title = "Camera Drone", cost = 2000, followers = 1000, speed = 60, range = 90 },
 	},
 }

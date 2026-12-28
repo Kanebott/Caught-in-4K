@@ -57,4 +57,21 @@ function Scoring.clicks(upload: Upload): (number, { { label: string, multiplier:
 	return math.floor(total + 0.5), parts
 end
 
+-- A clip of anything that is not a scripted moment.
+function Scoring.scene(points: number, repeats: number, ageSeconds: number): (number, { { label: string, multiplier: number } })
+	local scene, s = Config.Scene, Config.Score
+	local parts = {}
+	local total = scene.BaseClicks + points * scene.ClicksPerPoint
+	local function apply(label: string, multiplier: number)
+		total *= multiplier
+		table.insert(parts, { label = label, multiplier = multiplier })
+	end
+	apply("Speed", 1 + s.SpeedBonus * math.clamp(1 - ageSeconds / s.SpeedDecaySeconds, 0, 1))
+	local index = math.min(repeats + 1, #scene.RepeatMultipliers)
+	if index > 1 then
+		apply("Seen it", scene.RepeatMultipliers[index])
+	end
+	return math.floor(total + 0.5), parts
+end
+
 return Scoring

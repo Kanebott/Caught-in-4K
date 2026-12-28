@@ -1,4 +1,9 @@
--- Homes: five tiers, free furniture placement (saved), screens with best clips, garage, visits and likes.
+--[[
+Homes: every player gets their own walk-in house on a plot in the Homes district.
+Five tiers, free furniture placement (saved), screens with best clips, garage,
+visits and likes. House models come from the art (House_<tier>, HouseForSale);
+a plain house with the same invisible markers stands in until they exist.
+]]
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -14,10 +19,11 @@ local Props = require(script.Parent.Props)
 
 local Homes = {}
 
-local ORIGIN = Vector3.new(6000, 500, 0)
-
 local rooms: { [Player]: Model } = {}
-local slots: { [number]: Player } = {}
+local plots: { [number]: Player } = {}
+local plotOf: { [Player]: number } = {}
+local forSale: { [number]: Model } = {}
+local bases: { [Player]: CFrame } = {} -- middle of the floor; -Z is the wall with the screens
 local inside: { [Player]: Player } = {} -- visitor -> owner
 local liked: { [string]: boolean } = {}
 local visitors: { [Player]: { string } } = {} -- visitor board, newest first
@@ -31,22 +37,9 @@ local function byId(list, id)
 	return nil
 end
 
-local function slotOf(player: Player): number
-	for index, owner in slots do
-		if owner == player then
-			return index
-		end
-	end
-	local index = 1
-	while slots[index] do
-		index += 1
-	end
-	slots[index] = player
-	return index
-end
-
-local function part(parent: Instance, size: Vector3, cframe: CFrame, color: Color3): Part
+local function part(parent: Instance, size: Vector3, cframe: CFrame, color: Color3, name: string?): Part
 	local p = Instance.new("Part")
+	p.Name = name or "Part"
 	p.Anchored = true
 	p.Size = size
 	p.CFrame = cframe
@@ -57,38 +50,162 @@ local function part(parent: Instance, size: Vector3, cframe: CFrame, color: Colo
 	return p
 end
 
-local function centre(player: Player): CFrame
-	return CFrame.new(ORIGIN + Vector3.new((slotOf(player) - 1) * 300, 0, 0))
+local function marker(model: Instance, name: string, size: Vector3, cframe: CFrame)
+	local p = part(model, size, cframe, Color3.new(), name)
+	p.Transparency = 1
+	p.CanCollide = false
+	p.CanQuery = false
+end
+
+-- stand-in house, front towards -Z of the plot, same invisible parts as the art's houses
+local function placeholder(tier: any, plot: CFrame): Model
+	local model = Instance.new("Model")
+	local w, d = tier.width, tier.depth
+	local wall, trim = Color3.fromRGB(250, 232, 205), Color3.fromRGB(210, 110, 90)
+	local function at(x: number, y: number, z: number): CFrame
+		return plot * CFrame.new(x, y, z)
+	end
+	part(model, Vector3.new(w, 1, d), at(0, 0.1, 0), Color3.fromRGB(176, 128, 92), "Floor")
+	part(model, Vector3.new(w, 14, 1), at(0, 7.5, d / 2), wall)
+	local side = (w - 8) / 2
+	part(model, Vector3.new(side, 14, 1), at(-(8 + side) / 2, 7.5, -d / 2), wall)
+	part(model, Vector3.new(side, 14, 1), at((8 + side) / 2, 7.5, -d / 2), wall)
+	part(model, Vector3.new(8, 4, 1), at(0, 12.5, -d / 2), trim)
+	part(model, Vector3.new(1, 14, d), at(-w / 2, 7.5, 0), wall)
+	part(model, Vector3.new(1, 14, d), at(w / 2, 7.5, 0), wall)
+	part(model, Vector3.new(w + 3, 1.5, d + 3), at(0, 15.2, 0), trim)
+	local lamp = Instance.new("PointLight")
+	lamp.Range = 40
+	lamp.Parent = part(model, Vector3.new(2, 0.5, 2), at(0, 14.2, 0), Color3.fromRGB(255, 240, 200))
+	marker(model, "HomeDoor", Vector3.new(8, 10, 1), at(0, 5.6, -d / 2 - 2))
+	marker(model, "HomeSpawn", Vector3.one, at(0, 3.5, -d / 2 + 5))
+	-- screens hang on the back wall and face into the room (their -Z)
+	for i = 1, tier.screens do
+		local x = w / 2 - w * i / (tier.screens + 1)
+		marker(model, "HomeScreen_" .. i, Vector3.new(math.min(9, w / (tier.screens + 1) - 1), 6, 0.4), at(x, 8, d / 2 - 0.8))
+	end
+	for i = 1, 3 do
+		marker(model, "HomeShelf_" .. i, Vector3.one, at(-w / 2 + 1.2, 10, -d / 4 + i * 5))
+	end
+	for i = 1, tier.garage do
+		marker(model, "Garage_" .. i, Vector3.new(6, 1, 9), at(-(tier.garage - 1) * 5 + (i - 1) * 10, 0.5, -d / 2 - 9))
+	end
+	return model
+end
+
+local function house(tier: any, plot: CFrame): Model
+	local model = Props.place("House_" .. tier.id, plot, workspace)
+	if not model then
+		model = placeholder(tier, plot)
+		model.Parent = workspace
+	end
+	local built = model :: Model
+	built.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
+	for _, child in built:GetDescendants() do
+		if child:IsA("BasePart") and (child.Name == "HomeDoor" or child.Name == "HomeSpawn" or string.match(child.Name, "^Home[SG]") or string.match(child.Name, "^Garage_")) then
+			child.Transparency = 1
+			child.CanCollide = false
+			child.CanQuery = false
+		end
+	end
+	return built
+end
+
+local function find(model: Instance, name: string): BasePart?
+	local found = model:FindFirstChild(name, true)
+	return if found and found:IsA("BasePart") then found else nil
+end
+
+local function showForSale(index: number)
+	if forSale[index] then
+		return
+	end
+	local model = Props.place("HouseForSale", World.homePlots[index], workspace)
+	if model then
+		forSale[index] = model
+	end
+end
+
+local function claimPlot(player: Player): number?
+	if plotOf[player] then
+		return plotOf[player]
+	end
+	for index = 1, #World.homePlots do
+		if not plots[index] then
+			plots[index], plotOf[player] = player, index
+			if forSale[index] then
+				forSale[index]:Destroy()
+				forSale[index] = nil
+			end
+			return index
+		end
+	end
+	return nil
+end
+
+local function sign(model: Model, door: BasePart, owner: Player)
+	local billboard = Instance.new("BillboardGui")
+	billboard.Size = UDim2.fromOffset(200, 34)
+	billboard.StudsOffsetWorldSpace = Vector3.new(0, 7, 0)
+	billboard.MaxDistance = 120
+	billboard.Parent = door
+	local label = Instance.new("TextLabel")
+	label.Size = UDim2.fromScale(1, 1)
+	label.BackgroundTransparency = 1
+	label.Font = Enum.Font.FredokaOne
+	label.TextScaled = true
+	label.TextColor3 = Color3.new(1, 1, 1)
+	label.TextStrokeTransparency = 0
+	label.Text = "🏠 " .. owner.DisplayName
+	label.Parent = billboard
+
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.Name = "HouseDoor"
+	prompt.ActionText = "Home menu"
+	prompt.MaxActivationDistance = 10
+	prompt.RequiresLineOfSight = false
+	prompt.Parent = door
+	prompt.Triggered:Connect(function(visitor)
+		if visitor ~= owner then
+			inside[visitor] = owner
+			local board = visitors[owner] or {}
+			visitors[owner] = board
+			table.insert(board, 1, visitor.DisplayName)
+			board[6] = nil
+		else
+			inside[visitor] = owner
+		end
+		Pages.open(visitor, "home")
+	end)
 end
 
 local function build(player: Player): Model?
 	local data = Data.get(player)
-	if not data then
+	local index = data and claimPlot(player)
+	if not data or not index then
 		return nil
 	end
 	if rooms[player] then
 		rooms[player]:Destroy()
 	end
 	local tier = byId(Config.Tiers, data.home.tier) or Config.Tiers[1]
-	local model = Instance.new("Model")
+	local model = house(tier, World.homePlots[index])
 	model.Name = "Home_" .. player.UserId
-	model.ModelStreamingMode = Enum.ModelStreamingMode.Atomic
-	local base = centre(player)
+	local floor = find(model, "Floor")
+	local base = if floor then floor.CFrame * CFrame.new(0, floor.Size.Y / 2, 0) else World.homePlots[index]
+	bases[player] = base
 	local w, d = tier.width, tier.depth
-	local wall = Color3.fromRGB(250, 232, 205)
-	part(model, Vector3.new(w, 1, d), base * CFrame.new(0, -0.5, 0), Color3.fromRGB(176, 128, 92))
-	part(model, Vector3.new(w, 14, 1), base * CFrame.new(0, 7, -d / 2), wall)
-	part(model, Vector3.new(w, 14, 1), base * CFrame.new(0, 7, d / 2), wall).Transparency = 0.7
-	part(model, Vector3.new(1, 14, d), base * CFrame.new(-w / 2, 7, 0), wall)
-	part(model, Vector3.new(1, 14, d), base * CFrame.new(w / 2, 7, 0), wall)
 
 	for _, placed in data.home.layout do
 		local item = byId(Config.Furniture, placed.id)
 		if item then
 			local size = Vector3.new(item.size[1], item.size[2], item.size[3])
-			local cf = base * CFrame.new(placed.x, size.Y / 2, placed.z) * CFrame.Angles(0, math.rad(placed.r), 0)
-			if not Props.place("Furniture_" .. item.id, cf * CFrame.new(0, -size.Y / 2, 0), model) then
-				local furniture = part(model, size, cf, Color3.fromRGB(item.color[1], item.color[2], item.color[3]))
+			-- saved spots from an older, bigger room are pulled inside this one
+			local x = math.clamp(placed.x, -w / 2 + 2, w / 2 - 2)
+			local z = math.clamp(placed.z, -d / 2 + 2, d / 2 - 2)
+			local cf = base * CFrame.new(x, 0, z) * CFrame.Angles(0, math.rad(placed.r), 0)
+			if not Props.place("Furniture_" .. item.id, cf, model) then
+				local furniture = part(model, size, cf * CFrame.new(0, size.Y / 2, 0), Color3.fromRGB(item.color[1], item.color[2], item.color[3]))
 				furniture.Name = item.id
 			end
 		end
@@ -97,10 +214,13 @@ local function build(player: Player): Model?
 	-- wall of screens replaying the best clips
 	local best = table.clone(data.bestClips)
 	for i = 1, tier.screens do
-		local x = -w / 2 + w * i / (tier.screens + 1)
-		local screen = part(model, Vector3.new(math.min(10, w / (tier.screens + 1) - 1), 6, 0.4), base * CFrame.new(x, 8, -d / 2 + 0.8), Color3.fromRGB(20, 26, 42))
+		local spot = find(model, "HomeScreen_" .. i)
+		if not spot then
+			continue
+		end
+		local screen = part(model, spot.Size, spot.CFrame, Color3.fromRGB(20, 26, 42))
 		local gui = Instance.new("SurfaceGui")
-		gui.Face = Enum.NormalId.Back
+		gui.Face = Enum.NormalId.Front
 		gui.Parent = screen
 		local label = Instance.new("TextLabel")
 		label.Size = UDim2.fromScale(1, 1)
@@ -109,9 +229,10 @@ local function build(player: Player): Model?
 		label.Font = Enum.Font.FredokaOne
 		label.TextScaled = true
 		local clip = best[i]
-		label.Text = if clip and Moments[clip.momentId] then `▶ {Moments[clip.momentId].title}\n{clip.clicks} clicks` else "No clip yet"
+		local title = clip and (if clip.momentId then Moments[clip.momentId] and Moments[clip.momentId].title else clip.title)
+		label.Text = if title then `▶ {title}\n{clip.clicks} clicks` else "No clip yet"
 		label.Parent = gui
-		if clip then
+		if title then
 			local prompt = Instance.new("ProximityPrompt")
 			prompt.ActionText = "Watch replay"
 			prompt.MaxActivationDistance = 12
@@ -122,26 +243,30 @@ local function build(player: Player): Model?
 		end
 	end
 
-	-- garage: a parked block per owned vehicle
+	-- garage: the vehicles you own, parked out front
 	local shown = 0
 	for _, id in { "Skateboard", "Scooter", "Car", "NewsVan", "Drone" } do
-		if data.owned[id] and shown < tier.garage then
-			local parked = part(model, Vector3.new(4, 1.5, 6), base * CFrame.new(-w / 2 + 4 + shown * 6, 0.75, d / 2 - 4), Color3.fromHSV(shown / 6, 0.6, 0.9))
-			parked.Name = id
+		local spot = data.owned[id] and shown < tier.garage and find(model, "Garage_" .. (shown + 1))
+		if spot then
+			local ground = spot.CFrame * CFrame.new(0, -spot.Size.Y / 2, 0)
+			if not Props.place("Vehicle_" .. id, ground, model) then
+				part(model, Vector3.new(4, 1.5, 6), ground * CFrame.new(0, 0.75, 0), Color3.fromHSV(shown / 6, 0.6, 0.9), id)
+			end
 			shown += 1
 		end
 	end
-	-- play buttons on the back wall as the audience grows
+	-- play buttons on the shelves as the audience grows
 	for i, award in { { 1000, "PlayButtonSilver" }, { 10000, "Furniture_PlayButton" }, { 100000, "PlayButtonDiamond" } } do
-		if data.followers >= award[1] then
-			local cf = base * CFrame.new(-w / 2 + 1 + i * 5, 10, -d / 2 + 1.2)
-			if not Props.place(award[2], cf, model) then
-				part(model, Vector3.new(4, 3, 0.4), cf, Color3.fromRGB(255, 200, 40))
-			end
+		local shelf = data.followers >= award[1] and find(model, "HomeShelf_" .. i)
+		if shelf and not Props.place(award[2], shelf.CFrame, model) then
+			part(model, Vector3.new(0.4, 3, 4), shelf.CFrame, Color3.fromRGB(255, 200, 40))
 		end
 	end
 
-	model.Parent = workspace
+	local door = find(model, "HomeDoor")
+	if door then
+		sign(model, door, player)
+	end
 	rooms[player] = model
 	return model
 end
@@ -160,7 +285,8 @@ local function teleport(player: Player, cframe: CFrame)
 end
 
 local function enter(visitor: Player, owner: Player)
-	if not build(owner) then
+	local model = rooms[owner] or build(owner)
+	if not model then
 		return
 	end
 	inside[visitor] = owner
@@ -170,7 +296,8 @@ local function enter(visitor: Player, owner: Player)
 		table.insert(board, 1, visitor.DisplayName)
 		board[6] = nil
 	end
-	teleport(visitor, centre(owner) * CFrame.new(0, 3, 4))
+	local spot = model:FindFirstChild("HomeSpawn", true) :: BasePart?
+	teleport(visitor, if spot then spot.CFrame + Vector3.new(0, 1, 0) else bases[owner] * CFrame.new(0, 3, 0))
 end
 
 local function placedCount(data: any): number
@@ -189,7 +316,7 @@ local function homePage(player: Player)
 		sub = `❤️ {data.home.likes} likes · {placedCount(data)} items placed`,
 		buttons = {
 			{ label = "Go", color = "green", action = "goHome" },
-			{ label = "Leave", color = "grey", action = "leaveHome" },
+			{ label = "Town", color = "grey", action = "leaveHome" },
 		},
 	})
 	if visitors[player] then
@@ -199,6 +326,7 @@ local function homePage(player: Player)
 	if owner and owner ~= player then
 		table.insert(rows, { text = "Visiting " .. owner.DisplayName, buttons = { { label = "❤️ Like", color = "red", action = "like" } } })
 	end
+	table.insert(rows, { text = "Invite friends", buttons = { { label = "Invite", color = "pink", action = "invite" } } })
 	table.insert(rows, { text = "Decorate (stand inside your home)", buttons = {
 		{ label = "Furniture", color = "purple", action = "openPage", arg = "furniture" },
 	} })
@@ -247,13 +375,18 @@ end
 local function aim(player: Player): (number?, number?, any)
 	local data = Data.get(player)
 	local character = player.Character
-	if not data or inside[player] ~= player or not character then
+	local base = bases[player]
+	if not data or not base or not character then
 		return nil
 	end
 	local tier = byId(Config.Tiers, data.home.tier)
 	local pivot = character:GetPivot()
 	local ahead = pivot.Position + pivot.LookVector * 4
-	local offset = centre(player):PointToObjectSpace(ahead)
+	local offset = base:PointToObjectSpace(ahead)
+	local here = base:PointToObjectSpace(pivot.Position)
+	if math.abs(here.X) > tier.width / 2 or math.abs(here.Z) > tier.depth / 2 or here.Y > 20 then
+		return nil -- only from inside your own house
+	end
 	local x = math.clamp(math.floor(offset.X + 0.5), -tier.width / 2 + 2, tier.width / 2 - 2)
 	local z = math.clamp(math.floor(offset.Z + 0.5), -tier.depth / 2 + 2, tier.depth / 2 - 2)
 	return x, z, data
@@ -283,7 +416,7 @@ function Homes.start()
 	Pages.action("leaveHome", function(player)
 		if inside[player] then
 			inside[player] = nil
-			teleport(player, World.homeDoor * CFrame.new(0, 4, 10))
+			teleport(player, World.spawn + Vector3.new(0, 4, 0))
 		end
 		return nil
 	end)
@@ -334,6 +467,7 @@ function Homes.start()
 				table.remove(data.home.layout, i)
 			end
 		end
+		build(player)
 		enter(player, player)
 		return "Welcome to your " .. tier.title, "home"
 	end)
@@ -391,6 +525,13 @@ function Homes.start()
 		return "Nothing in front of you."
 	end)
 
+	Data.loaded:Connect(function(player)
+		build(player)
+	end)
+	for index = 1, #World.homePlots do
+		showForSale(index)
+	end
+
 	-- door prompts in the city
 	game:GetService("ProximityPromptService").PromptTriggered:Connect(function(prompt, player)
 		if prompt.Name == "HomePrompt" then
@@ -399,23 +540,31 @@ function Homes.start()
 	end)
 end
 
+-- new clips and followers show up on the screens and shelves
+function Homes.refresh(player: Player)
+	if rooms[player] then
+		build(player)
+	end
+end
+
 function Homes.remove(player: Player)
 	if rooms[player] then
 		rooms[player]:Destroy()
 		rooms[player] = nil
 	end
+	bases[player] = nil
 	inside[player] = nil
 	visitors[player] = nil
 	for visitor, owner in inside do
 		if owner == player then
 			inside[visitor] = nil
-			task.spawn(teleport, visitor, World.homeDoor * CFrame.new(0, 4, 10))
 		end
 	end
-	for index, owner in slots do
-		if owner == player then
-			slots[index] = nil
-		end
+	local index = plotOf[player]
+	plotOf[player] = nil
+	if index then
+		plots[index] = nil
+		showForSale(index)
 	end
 end
 

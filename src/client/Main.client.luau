@@ -17,3 +17,13 @@ require(Controllers.Menu).start()
 require(Controllers.VehicleController).start()
 require(Controllers.Ambience).start()
 require(Controllers.CityLife).start()
+
+-- near-camera street detail from the art, once it ships
+local assets = game:GetService("ReplicatedStorage"):WaitForChild("Assets")
+local models = assets:WaitForChild("Models")
+local detail = models:FindFirstChild("CityDetail")
+if detail and detail:IsA("ModuleScript") then
+	task.spawn(function()
+		(require(detail) :: any).start()
+	end)
+end

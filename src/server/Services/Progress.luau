@@ -65,7 +65,7 @@ local function pack(clip: any, clicks: number)
 	local x, y, z = clip.origin.Position.X, clip.origin.Position.Y, clip.origin.Position.Z
 	local _, yaw = clip.origin:ToOrientation()
 	return {
-		momentId = clip.momentId, ending = clip.ending, clicks = clicks, fov = clip.fov,
+		momentId = clip.momentId, title = clip.title, ending = clip.ending, clicks = clicks, fov = clip.fov,
 		origin = { x, y, z, yaw }, path = path, at = os.time(),
 	}
 end
@@ -76,28 +76,31 @@ function Progress.uploaded(player: Player, clip: any, clicks: number, trending: 
 		return
 	end
 	refresh(data)
-	local moment = Moments[clip.momentId]
+	local moment = clip.momentId and Moments[clip.momentId]
 	data.uploads += 1
-
 	contract(player, data, "upload")
-	if clip.hook then
-		contract(player, data, "hook")
-	end
-	if clip.payoff then
-		contract(player, data, "payoff")
-	end
-	if trending then
-		contract(player, data, "moods")
-	end
-	if moment.rarity == "Rare" or moment.rarity == "Legendary" then
-		contract(player, data, "rare")
-	end
 
-	local entry = data.album[moment.mood]
-	if clicks >= ALBUM_GOOD and (not entry or clicks > entry.clicks) then
-		data.album[moment.mood] = { momentId = clip.momentId, clicks = clicks }
-		if not entry then
-			toast(player, "📔 Album: " .. moment.mood .. " filled!")
+	if moment then
+		data.index[clip.momentId] = math.max(data.index[clip.momentId] or 0, clicks)
+		if clip.hook then
+			contract(player, data, "hook")
+		end
+		if clip.payoff then
+			contract(player, data, "payoff")
+		end
+		if trending then
+			contract(player, data, "moods")
+		end
+		if moment.rarity == "Rare" or moment.rarity == "Legendary" then
+			contract(player, data, "rare")
+		end
+
+		local entry = data.album[moment.mood]
+		if clicks >= ALBUM_GOOD and (not entry or clicks > entry.clicks) then
+			data.album[moment.mood] = { momentId = clip.momentId, clicks = clicks }
+			if not entry then
+				toast(player, "📔 Album: " .. moment.mood .. " filled!")
+			end
 		end
 	end
 
@@ -110,7 +113,7 @@ function Progress.uploaded(player: Player, clip: any, clicks: number, trending: 
 	end
 
 	local event = Live.Events[data.event.index]
-	if event and table.find(event.moments, clip.momentId) then
+	if event and clip.momentId and table.find(event.moments, clip.momentId) then
 		data.event.tokens += 10
 		toast(player, "🎟️ +10 event tokens")
 	end
@@ -135,12 +138,6 @@ local function contractsPage(player: Player)
 	end
 	refresh(data)
 	local rows = {}
-	local claimed = data.daily.lastClaimDay >= Daily.dayOf(os.time())
-	table.insert(rows, {
-		text = "🎁 Daily reward",
-		sub = "Streak day " .. data.daily.streak .. " of 7. One missed day is forgiven.",
-		buttons = { { label = if claimed then "Claimed" else "Claim", color = if claimed then "grey" else "green", action = "claimDaily" } },
-	})
 	for _, c in data.contracts.list do
 		table.insert(rows, { text = c.text, sub = `{c.progress}/{c.target}   reward {c.cash} 💵` })
 	end
@@ -171,16 +168,87 @@ local function albumPage(player: Player)
 			sub = if entry then `{Moments[entry.momentId].title} · {entry.clicks} clicks` else `Upload a clip with {ALBUM_GOOD}+ clicks`,
 		})
 	end
+	return `Emotion album {filled}/{#moods}`, rows
+end
+
+local function clipsPage(player: Player)
+	local data = Data.get(player)
+	local rows = {}
 	for index, clip in data and data.bestClips or {} do
-		if Moments[clip.momentId] then
+		local title = if clip.momentId then Moments[clip.momentId] and Moments[clip.momentId].title else clip.title
+		if title then
 			table.insert(rows, {
-				text = `🎞️ {Moments[clip.momentId].title}`,
+				text = `🎞️ {title}`,
 				sub = clip.clicks .. " clicks",
 				buttons = { { label = "Watch", color = "blue", action = "watch", arg = index } },
 			})
 		end
 	end
-	return `Emotion album {filled}/{#moods}`, rows
+	if #rows == 0 then
+		table.insert(rows, { text = "No clips yet", sub = "Film anything and upload it at a Wi-Fi spot." })
+	end
+	return "My best clips", rows
+end
+
+local MOOD_ICONS = {
+	Funny = "😂", Cute = "🥰", Heartwarming = "💛", Sad = "😢", Angry = "😡", Scary = "👻",
+	Surprising = "😲", Cringe = "😬", Epic = "⚡", Weird = "🌀", Satisfying = "✨", Romantic = "💘", Awkward = "😳",
+}
+
+-- the collection: every scripted moment of one rarity, dark until you have filmed it
+local function indexPage(rarity: string)
+	return function(player: Player)
+		local data = Data.get(player)
+		local ids = {}
+		for id, moment in Moments do
+			if moment.rarity == rarity and not moment.tool then
+				table.insert(ids, id)
+			end
+		end
+		table.sort(ids)
+		local rows, found = {}, 0
+		for _, id in ids do
+			local moment = Moments[id]
+			local best = data and data.index[id]
+			if best then
+				found += 1
+			end
+			table.insert(rows, {
+				text = if best then moment.title else "???",
+				sub = if best then `{best} clicks` else moment.district,
+				icon = if best then MOOD_ICONS[moment.mood] or "🎞️" else "❔",
+				locked = not best,
+			})
+		end
+		return `{rarity} {found}/{#ids}`, rows
+	end
+end
+
+local function dailyPage(player: Player)
+	local data = Data.get(player)
+	local rows = {}
+	if not data then
+		return "Daily Rewards", rows
+	end
+	local today = Daily.dayOf(os.time())
+	local claimed = data.daily.lastClaimDay >= today
+	-- the day that the next (or today's) claim counts as
+	local gap = today - data.daily.lastClaimDay
+	local day = if claimed then data.daily.streak elseif gap <= 2 then data.daily.streak % 7 + 1 else 1
+	for i, cash in Config.DailyRewards do
+		local done = i < day or (claimed and i == day)
+		table.insert(rows, {
+			text = "DAY " .. i,
+			sub = `+{cash}`,
+			icon = if i == 7 then "💰" elseif i >= 4 then "💵" else "🪙",
+			buttons = { {
+				label = if done then "✔" elseif i == day then "Claim" else "🔒",
+				color = if done then "green" elseif i == day then "gold" else "grey",
+				action = if i == day and not claimed then "claimDaily" else nil,
+			} },
+		})
+	end
+	return "Daily Rewards", rows
 end
 
 local function eventPage(player: Player)
@@ -229,6 +297,11 @@ end
 function Progress.start()
 	Pages.page("contracts", contractsPage)
 	Pages.page("album", albumPage)
+	Pages.page("clips", clipsPage)
+	Pages.page("daily", dailyPage)
+	for _, rarity in { "Common", "Uncommon", "Rare", "Legendary" } do
+		Pages.page("index_" .. rarity, indexPage(rarity))
+	end
 	Pages.page("event", eventPage)
 
 	Pages.action("watch", function(player, index)
@@ -247,7 +320,7 @@ function Progress.start()
 			return "Already claimed today."
 		end
 		Stats.add(player, "cash", cash, "daily")
-		return "🎁 +" .. cash .. " cash", "contracts"
+		return "🎁 +" .. cash .. " cash", "daily"
 	end)
 
 	local buying: { [Player]: boolean } = {}

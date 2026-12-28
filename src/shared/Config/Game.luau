@@ -30,6 +30,29 @@ return {
 		CaptionMiss = 0.8,
 		CashPerClick = 0.1,
 		FollowersPerClick = 0.05,
+		LikesPerClick = 0.4,
+	},
+	Player = { WalkSpeed = 28 }, -- Roblox's default is 16
+	-- The big moments. They are announced on the map with a countdown and start early
+	-- as soon as anyone gets there.
+	Occasions = {
+		Rarities = { Rare = true, Legendary = true },
+		FirstDelay = 25,
+		Gap = 30, -- quiet seconds after one is over before the next is announced
+		ArriveRadius = 45,
+		MinNotice = 5,
+		MinCountdown = 25,
+		MaxCountdown = 150,
+		TravelSlack = 1.4, -- streets are not straight lines
+	},
+	-- Clips of anything else: the server rates how wild the scene was.
+	Scene = {
+		BaseClicks = 10,
+		ClicksPerPoint = 3,
+		MaxPoints = 80,
+		RepeatMultipliers = { 1, 0.35, 0.1 }, -- same things in the same place again
+		MomentBonusDivisor = 200, -- extra share a busy scene adds to a moment clip
+		Ratings = { { 0, "Meh 😐" }, { 8, "Nice 👀" }, { 25, "Wild 🔥" }, { 50, "INSANE 🤯" } },
 	},
 	Director = {
 		FirstDelay = 4,

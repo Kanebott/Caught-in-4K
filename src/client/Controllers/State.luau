@@ -8,6 +8,7 @@ State.clips = {} :: { any }
 State.viewfinder = false
 State.fov = 50
 State.maxSeconds = 12
+State.target = nil :: Vector3? -- a place picked on the map
 
 local changed = Instance.new("BindableEvent")
 State.changed = changed.Event

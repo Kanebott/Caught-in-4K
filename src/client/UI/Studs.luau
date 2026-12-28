@@ -1,21 +1,32 @@
--- Small stud-style UI kit (navy panels, gold trim, lipped buttons). Code only, no images.
+--[[
+The UI kit: thick black outlines, burning colours, studded faces and chunky
+lipped buttons, after the reference video. Code only; the two images are the
+stud texture and the light rays.
+]]
 local TweenService = game:GetService("TweenService")
 
 local Studs = {}
 
-local INK = Color3.fromRGB(20, 26, 42)
-Studs.Gold = Color3.fromRGB(255, 205, 80)
-Studs.Green = Color3.fromRGB(124, 255, 91)
-Studs.Dim = Color3.fromRGB(201, 210, 223)
+Studs.STUD = "rbxassetid://3014551673"
+Studs.RAYS = "rbxassetid://101267161684975"
+Studs.INK = Color3.fromRGB(12, 12, 16)
+Studs.Gold = Color3.fromRGB(255, 214, 46)
+Studs.Green = Color3.fromRGB(120, 255, 60)
+Studs.Dim = Color3.fromRGB(214, 222, 236)
+Studs.Dark = Color3.fromRGB(34, 36, 46)
 
+-- top, bottom, lip
 Studs.Buttons = {
-	navy = { Color3.fromRGB(58, 65, 78), Color3.fromRGB(32, 37, 48), Color3.fromRGB(120, 130, 150) },
-	gold = { Color3.fromRGB(255, 205, 80), Color3.fromRGB(214, 148, 22), Color3.fromRGB(255, 243, 168) },
-	green = { Color3.fromRGB(110, 209, 58), Color3.fromRGB(62, 154, 27), Color3.fromRGB(184, 242, 122) },
-	red = { Color3.fromRGB(232, 69, 60), Color3.fromRGB(169, 42, 36), Color3.fromRGB(255, 138, 128) },
-	blue = { Color3.fromRGB(63, 169, 245), Color3.fromRGB(31, 111, 191), Color3.fromRGB(158, 216, 255) },
-	purple = { Color3.fromRGB(155, 93, 229), Color3.fromRGB(94, 47, 166), Color3.fromRGB(215, 183, 255) },
-	grey = { Color3.fromRGB(140, 150, 163), Color3.fromRGB(90, 98, 112), Color3.fromRGB(210, 216, 224) },
+	navy = { Color3.fromRGB(74, 80, 104), Color3.fromRGB(52, 56, 76), Color3.fromRGB(30, 32, 44) },
+	gold = { Color3.fromRGB(255, 232, 40), Color3.fromRGB(255, 170, 0), Color3.fromRGB(184, 108, 0) },
+	orange = { Color3.fromRGB(255, 178, 30), Color3.fromRGB(255, 112, 0), Color3.fromRGB(176, 66, 0) },
+	green = { Color3.fromRGB(150, 255, 40), Color3.fromRGB(40, 205, 20), Color3.fromRGB(20, 122, 10) },
+	red = { Color3.fromRGB(255, 80, 100), Color3.fromRGB(235, 10, 55), Color3.fromRGB(148, 0, 34) },
+	pink = { Color3.fromRGB(255, 90, 180), Color3.fromRGB(240, 20, 130), Color3.fromRGB(150, 0, 80) },
+	blue = { Color3.fromRGB(60, 200, 255), Color3.fromRGB(0, 125, 255), Color3.fromRGB(0, 70, 170) },
+	purple = { Color3.fromRGB(190, 110, 255), Color3.fromRGB(135, 35, 240), Color3.fromRGB(80, 10, 150) },
+	teal = { Color3.fromRGB(40, 240, 220), Color3.fromRGB(0, 170, 170), Color3.fromRGB(0, 100, 110) },
+	grey = { Color3.fromRGB(160, 166, 180), Color3.fromRGB(110, 116, 132), Color3.fromRGB(70, 74, 88) },
 }
 
 local function make(className: string, props: { [string]: any }, parent: Instance?): any
@@ -28,12 +39,29 @@ local function make(className: string, props: { [string]: any }, parent: Instanc
 end
 Studs.make = make
 
-local function round(object: Instance, radius: number)
+function Studs.round(object: Instance, radius: number)
 	make("UICorner", { CornerRadius = UDim.new(0, radius) }, object)
 end
 
-local function outline(object: Instance, thickness: number, color: Color3?)
-	make("UIStroke", { Thickness = thickness, Color = color or INK, ApplyStrokeMode = Enum.ApplyStrokeMode.Border }, object)
+function Studs.outline(object: Instance, thickness: number, color: Color3?): UIStroke
+	return make("UIStroke", {
+		Thickness = thickness, Color = color or Studs.INK, ApplyStrokeMode = Enum.ApplyStrokeMode.Border,
+		LineJoinMode = Enum.LineJoinMode.Round,
+	}, object)
+end
+
+function Studs.gradient(object: Instance, top: Color3, bottom: Color3, rotation: number?): UIGradient
+	return make("UIGradient", { Rotation = rotation or 90, Color = ColorSequence.new(top, bottom) }, object)
+end
+
+function Studs.studs(parent: GuiObject, transparency: number?, radius: number?): ImageLabel
+	local image = make("ImageLabel", {
+		Name = "Studs", BackgroundTransparency = 1, Size = UDim2.fromScale(1, 1), Image = Studs.STUD,
+		ScaleType = Enum.ScaleType.Tile, TileSize = UDim2.fromOffset(48, 48), ImageTransparency = transparency or 0.65,
+		ZIndex = parent.ZIndex,
+	}, parent)
+	Studs.round(image, radius or 10)
+	return image
 end
 
 function Studs.label(parent: Instance, text: string, props: { [string]: any }?): TextLabel
@@ -49,73 +77,71 @@ function Studs.label(parent: Instance, text: string, props: { [string]: any }?):
 	for key, value in props or {} do
 		(label :: any)[key] = value
 	end
-	make("UIStroke", { Thickness = 2, Color = INK, ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual }, label)
+	make("UIStroke", {
+		Thickness = if label.TextSize >= 26 then 3.5 else 2.5, Color = Studs.INK,
+		ApplyStrokeMode = Enum.ApplyStrokeMode.Contextual, LineJoinMode = Enum.LineJoinMode.Bevel,
+	}, label)
 	return label
 end
 
--- returns (body, root). Position/size the root, put content in the body.
+-- a dark HUD plate; returns (body, root). Position/size the root, put content in the body.
 function Studs.panel(parent: Instance, props: { [string]: any }): (Frame, Frame)
 	local root = make("Frame", { BackgroundTransparency = 1 }, nil)
 	for key, value in props do
 		root[key] = value
 	end
-	local shadow = make("Frame", {
-		Size = UDim2.fromScale(1, 1), Position = UDim2.fromOffset(0, 6),
-		BackgroundColor3 = Color3.new(), BackgroundTransparency = 0.5,
-	}, root)
-	round(shadow, 14)
 	local back = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = Color3.new(1, 1, 1) }, root)
-	round(back, 14)
-	outline(back, 3.5)
-	make("UIGradient", {
-		Rotation = 90,
-		Color = ColorSequence.new(Color3.fromRGB(38, 46, 72), Color3.fromRGB(24, 30, 50)),
-	}, back)
-	local trim = make("Frame", {
-		Size = UDim2.new(1, -10, 1, -10), Position = UDim2.fromOffset(5, 5), BackgroundTransparency = 1,
-	}, back)
-	round(trim, 10)
-	outline(trim, 2, Studs.Gold)
+	Studs.round(back, 14)
+	Studs.outline(back, 4)
+	Studs.gradient(back, Color3.fromRGB(52, 56, 76), Color3.fromRGB(28, 30, 42))
+	Studs.studs(back, 0.9, 14)
 	local body = make("Frame", {
-		Size = UDim2.new(1, -24, 1, -20), Position = UDim2.fromOffset(12, 10), BackgroundTransparency = 1,
+		Size = UDim2.new(1, -20, 1, -12), Position = UDim2.fromOffset(10, 6), BackgroundTransparency = 1,
 	}, root)
 	root.Parent = parent
 	return body, root
 end
 
+export type ButtonProps = {
+	text: string, color: string?, size: UDim2, position: UDim2?, anchorPoint: Vector2?, layoutOrder: number?,
+	textSize: number?, onClick: (() -> ())?,
+}
+
 -- returns (face, root, textLabel)
-function Studs.button(parent: Instance, props: { text: string, color: string?, size: UDim2, position: UDim2?, anchorPoint: Vector2?, layoutOrder: number?, onClick: (() -> ())? }): (TextButton, Frame, TextLabel)
+function Studs.button(parent: Instance, props: ButtonProps): (TextButton, Frame, TextLabel)
 	local colors = Studs.Buttons[props.color or "green"]
 	local root = make("Frame", {
 		BackgroundTransparency = 1, Size = props.size,
 		Position = props.position or UDim2.new(), AnchorPoint = props.anchorPoint or Vector2.zero,
 		LayoutOrder = props.layoutOrder or 0,
 	}, parent)
-	local lip = make("Frame", { Size = UDim2.fromScale(1, 1), BackgroundColor3 = colors[2] }, root)
-	round(lip, 10)
-	outline(lip, 3)
+	local scale = make("UIScale", {}, root)
+	local lip = make("Frame", { Name = "Lip", Size = UDim2.fromScale(1, 1), BackgroundColor3 = colors[3] }, root)
+	Studs.round(lip, 10)
+	Studs.outline(lip, 3.5)
 	local face = make("TextButton", {
-		Size = UDim2.new(1, 0, 1, -5), BackgroundColor3 = colors[1], Text = "", AutoButtonColor = false,
+		Name = "Face", Size = UDim2.new(1, 0, 1, -5), BackgroundColor3 = Color3.new(1, 1, 1), Text = "", AutoButtonColor = false,
 	}, root)
-	round(face, 10)
-	outline(face, 3)
-	local shine = make("Frame", {
-		Size = UDim2.new(1, -8, 0.3, 0), Position = UDim2.fromOffset(4, 3),
-		BackgroundColor3 = colors[3], BackgroundTransparency = 0.5,
-	}, face)
-	round(shine, 6)
-	local text = Studs.label(face, props.text, { Font = Enum.Font.GothamBlack, ZIndex = 2 })
-	local function press(down: boolean)
-		TweenService:Create(face, TweenInfo.new(0.06), { Position = UDim2.fromOffset(0, down and 4 or 0) }):Play()
+	Studs.round(face, 10)
+	Studs.outline(face, 3)
+	Studs.gradient(face, colors[1], colors[2])
+	Studs.studs(face, 0.7)
+	local text = Studs.label(face, props.text, { TextSize = props.textSize or 20, ZIndex = 2 })
+	local function tween(object: Instance, goal: { [string]: any })
+		TweenService:Create(object, TweenInfo.new(0.08), goal):Play()
 	end
-	face.MouseButton1Down:Connect(function()
-		press(true)
-	end)
-	face.MouseButton1Up:Connect(function()
-		press(false)
+	face.MouseEnter:Connect(function()
+		tween(scale, { Scale = 1.05 })
 	end)
 	face.MouseLeave:Connect(function()
-		press(false)
+		tween(scale, { Scale = 1 })
+		tween(face, { Position = UDim2.new() })
+	end)
+	face.MouseButton1Down:Connect(function()
+		tween(face, { Position = UDim2.fromOffset(0, 4) })
+	end)
+	face.MouseButton1Up:Connect(function()
+		tween(face, { Position = UDim2.new() })
 	end)
 	if props.onClick then
 		face.Activated:Connect(props.onClick)
@@ -125,9 +151,10 @@ end
 
 function Studs.recolor(face: TextButton, color: string)
 	local colors = Studs.Buttons[color]
-	face.BackgroundColor3 = colors[1]
-	local lip = face.Parent:FindFirstChild("Frame") :: Frame
-	lip.BackgroundColor3 = colors[2]
+	local gradient = face:FindFirstChildOfClass("UIGradient") :: UIGradient
+	gradient.Color = ColorSequence.new(colors[1], colors[2])
+	local lip = (face.Parent :: Instance):FindFirstChild("Lip") :: Frame
+	lip.BackgroundColor3 = colors[3]
 end
 
 return Studs

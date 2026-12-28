@@ -23,6 +23,9 @@ local CHAINS = {
 local random = Random.new()
 local nextUid = 0
 local folder = Instance.new("Folder")
+local upcoming = Instance.new("Folder") -- big occasions that have been announced but not started
+local announced: { [string]: { origin: CFrame, at: number, deadline: number } } = {}
+local quietSince = 0
 
 local function news(text: string)
 	Net.get("Notice"):FireAllClients("news", text)
@@ -52,6 +55,10 @@ function Director.mashup(): (string, string)
 	return ids[first + 1], ids[second + 1]
 end
 
+local function isBig(moment: any): boolean
+	return Config.Occasions.Rarities[moment.rarity] == true and not moment.tool
+end
+
 function Director.spawn(momentId: string, origin: CFrame?, chained: boolean?)
 	local moment = Moments[momentId]
 	nextUid += 1
@@ -73,8 +80,8 @@ function Director.spawn(momentId: string, origin: CFrame?, chained: boolean?)
 	node:SetAttribute("Origin", run.origin)
 	node:SetAttribute("Tool", moment.tool == true)
 	node.Parent = folder
-	if moment.rarity == "Legendary" then
-		news("🚨 NEWS: " .. moment.title .. " at " .. moment.district .. "! Get there first!")
+	if isBig(moment) then
+		news("🚨 LIVE NOW: " .. moment.title .. " at " .. moment.district .. "!")
 	end
 	task.delay(moment.payoff, function()
 		node:SetAttribute("Ending", run.ending)
@@ -103,12 +110,18 @@ local function openDistricts(): { [string]: boolean }
 	return open
 end
 
-local function pick(): string?
+local function weeklyEventRunning(): boolean
+	local date = os.date("!*t")
+	local weekly = Live.Weekly
+	return date.wday == weekly.weekday and date.hour == weekly.hourUtc and date.min < weekly.minutes
+end
+
+local function pick(big: boolean): string?
 	local open = openDistricts()
 	local first, second = Director.mashup()
 	local choices, total = {}, 0
 	for id, moment in Moments do
-		if not moment.tool and moment.rarity ~= "Legendary" and open[moment.district] and not Director.isActive(id) then
+		if not moment.tool and isBig(moment) == big and open[moment.district] and not Director.isActive(id) and not announced[id] then
 			local weight = RARITY_WEIGHT[moment.rarity]
 			if moment.universe == first or moment.universe == second then
 				weight *= Config.Mashup.WeightMultiplier
@@ -133,6 +146,110 @@ local function pick(): string?
 	return nil
 end
 
+local function flat(a: Vector3, b: Vector3): number
+	return Vector3.new(a.X - b.X, 0, a.Z - b.Z).Magnitude
+end
+
+local function rootOf(player: Player): BasePart?
+	local character = player.Character
+	return character and character:FindFirstChild("HumanoidRootPart") :: BasePart?
+end
+
+-- long enough for the farthest player who is allowed there to run it
+local function countdown(moment: any, spot: Vector3): number
+	local farthest = 0
+	local needed = Layout.Districts[moment.district].followers
+	for _, player in Players:GetPlayers() do
+		local root = rootOf(player)
+		local leaderstats = player:FindFirstChild("leaderstats") :: any
+		if root and leaderstats and leaderstats.Followers.Value >= needed then
+			farthest = math.max(farthest, flat(root.Position, spot))
+		end
+	end
+	local occasions = Config.Occasions
+	local seconds = farthest / Config.Player.WalkSpeed * occasions.TravelSlack + 10
+	return math.ceil(math.clamp(seconds, occasions.MinCountdown, occasions.MaxCountdown))
+end
+
+function Director.announce(momentId: string)
+	local moment = Moments[momentId]
+	local origin = World.markers[momentId]
+	if not moment or not origin or announced[momentId] or Director.isActive(momentId) then
+		return
+	end
+	local now = workspace:GetServerTimeNow()
+	local seconds = countdown(moment, origin.Position)
+	announced[momentId] = { origin = origin, at = now, deadline = now + seconds }
+
+	local node = Instance.new("Configuration")
+	node.Name = momentId
+	node:SetAttribute("Origin", origin)
+	node:SetAttribute("StartsAt", now + seconds)
+	node.Parent = upcoming
+	news(`⭐ BIG MOMENT: {moment.title} in {seconds}s. Check the map!`)
+end
+
+local function anyoneThere(spot: Vector3): boolean
+	for _, player in Players:GetPlayers() do
+		local root = rootOf(player)
+		if root and flat(root.Position, spot) <= Config.Occasions.ArriveRadius then
+			return true
+		end
+	end
+	return false
+end
+
+-- an announced occasion starts when the first player gets there, or when its countdown runs out
+local function startDue()
+	local now = workspace:GetServerTimeNow()
+	for momentId, entry in announced do
+		if now >= entry.deadline or (now - entry.at >= Config.Occasions.MinNotice and anyoneThere(entry.origin.Position)) then
+			announced[momentId] = nil
+			local node = upcoming:FindFirstChild(momentId)
+			if node then
+				node:Destroy()
+			end
+			Director.spawn(momentId, entry.origin)
+		end
+	end
+end
+
+local function bigBusy(): boolean
+	if next(announced) then
+		return true
+	end
+	for _, node in folder:GetChildren() do
+		local moment = Moments[node:GetAttribute("MomentId")]
+		if moment and isBig(moment) then
+			return true
+		end
+	end
+	return false
+end
+
+local function occasionLoop()
+	quietSince = os.clock() + Config.Occasions.FirstDelay - Config.Occasions.Gap
+	while true do
+		task.wait(0.5)
+		if #Players:GetPlayers() == 0 then
+			continue
+		end
+		startDue()
+		local weekly = Live.Weekly.moment
+		if weeklyEventRunning() and not Director.isActive(weekly) then
+			Director.announce(weekly)
+		end
+		if bigBusy() then
+			quietSince = os.clock()
+		elseif os.clock() - quietSince >= Config.Occasions.Gap then
+			local id = pick(true)
+			if id then
+				Director.announce(id)
+			end
+		end
+	end
+end
+
 local function scheduledCount(): number
 	local count = 0
 	for _, node in folder:GetChildren() do
@@ -151,12 +268,6 @@ local function prune()
 			table.remove(Director.runs, i)
 		end
 	end
-end
-
-local function weeklyEventRunning(): boolean
-	local date = os.date("!*t")
-	local weekly = Live.Weekly
-	return date.wday == weekly.weekday and date.hour == weekly.hourUtc and date.min < weekly.minutes
 end
 
 local function rotateTrend()
@@ -179,7 +290,10 @@ end
 function Director.start()
 	folder.Name = "ActiveMoments"
 	folder.Parent = ReplicatedStorage
+	upcoming.Name = "UpcomingMoments"
+	upcoming.Parent = ReplicatedStorage
 	task.spawn(rotateTrend)
+	task.spawn(occasionLoop)
 	task.spawn(function()
 		local hour
 		while true do
@@ -205,13 +319,10 @@ function Director.start()
 			prune()
 			local count = #Players:GetPlayers()
 			if count > 0 then
-				if weeklyEventRunning() and not Director.isActive(Live.Weekly.moment) then
-					Director.spawn(Live.Weekly.moment)
-				end
 				-- more players, more going on at once
 				local limit = Config.Director.MaxActive + math.floor(count / 3)
 				if scheduledCount() < limit then
-					local id = pick()
+					local id = pick(false)
 					if id then
 						Director.spawn(id)
 					end

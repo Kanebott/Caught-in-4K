@@ -15,6 +15,7 @@ World.uploadSpots = {} :: { CFrame }
 World.vehicleSpawns = {} :: { CFrame }
 World.spawn = CFrame.identity
 World.homeDoor = CFrame.identity
+World.homePlots = {} :: { CFrame } -- where each player's house stands; -Z faces the street
 World.tradeDock = CFrame.identity
 
 local function ground(entry): CFrame
@@ -106,7 +107,7 @@ local function readMarkers(city: Instance)
 	if not markers then
 		return
 	end
-	local uploads, vehicles = {}, {}
+	local uploads, vehicles, plots = {}, {}, {}
 	for _, marker in markers:GetChildren() do
 		if not marker:IsA("BasePart") then
 			continue
@@ -121,6 +122,8 @@ local function readMarkers(city: Instance)
 			table.insert(vehicles, cf)
 		elseif marker.Name == "PlayerSpawn" then
 			World.spawn = cf
+		elseif string.match(marker.Name, "^HomePlot_") then
+			plots[tonumber(string.match(marker.Name, "%d+")) or #plots + 1] = cf
 		elseif marker.Name == "HomeDoor" then
 			World.homeDoor = cf
 		elseif marker.Name == "TradeDock" then
@@ -135,6 +138,9 @@ local function readMarkers(city: Instance)
 	end
 	if #vehicles > 0 then
 		World.vehicleSpawns = vehicles
+	end
+	if #plots > 0 then
+		World.homePlots = plots
 	end
 end
 
@@ -190,6 +196,10 @@ function World.build()
 	World.spawn = ground(Layout.PlayerSpawn)
 	World.homeDoor = ground(Layout.HomeDoor)
 	World.tradeDock = ground(Layout.TradeDock)
+	table.clear(World.homePlots)
+	for _, entry in Layout.HomePlots do
+		table.insert(World.homePlots, ground(entry))
+	end
 
 	local city = loadCity()
 	if city then
@@ -223,6 +233,9 @@ function World.build()
 	end
 	sign(folder, "HomeDoor", World.homeDoor, "🏠 My Home", Color3.fromRGB(150, 165, 150), "Go home", "HomePrompt")
 	sign(folder, "TradeDock", World.tradeDock, "🤝 Trade Dock", Color3.fromRGB(170, 150, 130), "Trade", "TradePrompt")
+
+	-- the client's map needs to know where home and town are
+	ReplicatedStorage:SetAttribute("HomeDoorPosition", World.homeDoor.Position)
 
 	local spots = Instance.new("Folder")
 	spots.Name = "UploadSpots"

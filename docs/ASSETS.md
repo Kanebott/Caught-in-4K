@@ -45,3 +45,6 @@ The code calls `ParticleEmitter:Emit(n)` on each emitter, reading `n` from the a
 
 ## UI
 UI is code-only in stud style (`src/client/UI`). The asset thread does not need to deliver UI art.
+
+## Player houses
+Models `House_Room`, `House_Apartment`, `House_Loft`, `House_Mansion`, `House_SkyMansion` and `HouseForSale`, each with a PrimaryPart pivot at bottom centre and the front towards -Z. Invisible parts inside each house: `Floor` (usable room = Size.X by Size.Z, sizes as in `Config/Homes`), `HomeDoor`, `HomeSpawn`, `HomeScreen_1..n` (-Z into the room, size = screen), `HomeShelf_1..3`, `Garage_1..n` (front -Z). A plain stand-in is built until they exist.

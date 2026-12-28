@@ -27,4 +27,10 @@ World.VehicleSpawns = {
 World.HomeDoor = { x = -600, z = 470 }
 World.TradeDock = { x = 500, z = 520 }
 
+-- stand-in plots west of the Homes district, used until the City has HomePlot_N markers
+World.HomePlots = {}
+for i = 0, 11 do
+	table.insert(World.HomePlots, { x = if i % 2 == 0 then -840 else -940, z = 330 + math.floor(i / 2) * 72, yaw = if i % 2 == 0 then 90 else -90 })
+end
+
 return World

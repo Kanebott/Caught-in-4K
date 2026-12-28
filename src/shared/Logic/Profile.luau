@@ -6,12 +6,13 @@ Profile.VERSION = 1
 function Profile.new(now: number)
 	return {
 		version = Profile.VERSION,
-		cash = 0, followers = 0, clicks = 0, reputation = 0, uploads = 0,
+		cash = 0, followers = 0, likes = 0, clicks = 0, reputation = 0, uploads = 0,
 		camera = "Phone", lens = "Stock", vehicle = "Skateboard",
 		owned = { Phone = true, Stock = true, Skateboard = true },
 		items = {}, -- uid -> { id, title, serial?, at, holdUntil, history = {} }
 		album = {}, -- mood -> { momentId, clicks }
 		bestClips = {},
+		index = {}, -- momentId -> best clicks, for the collection screen
 		home = { tier = "Room", owned = { Room = true }, layout = {}, likes = 0 },
 		furniture = {}, -- id -> count not yet placed
 		contracts = { day = 0, list = {} },

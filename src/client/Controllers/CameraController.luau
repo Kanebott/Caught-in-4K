@@ -85,17 +85,17 @@ local function buildUi()
 		TextXAlignment = Enum.TextXAlignment.Left,
 	})
 
-	local _, _, label = Studs.button(gui, {
-		text = "📷 Camera (Q)", color = "gold", size = UDim2.fromOffset(160, 60),
-		anchorPoint = Vector2.new(1, 0.5), position = UDim2.new(1, -12, 0.5, -76),
+	local cameraHolder = Hud.holder(UDim2.fromOffset(190, 76), UDim2.new(1, -16, 0.5, -90), Vector2.new(1, 0.5))
+	local recordHolder = Hud.holder(UDim2.fromOffset(190, 86), UDim2.new(1, -16, 0.5, 0), Vector2.new(1, 0.5))
+	local _, _, label = Studs.button(cameraHolder, {
+		text = "📷 Camera (Q)", color = "gold", textSize = 23, size = UDim2.fromScale(1, 1),
 		onClick = function()
 			setViewfinder(not State.viewfinder)
 		end,
 	})
 	cameraText = label
-	recordFace, recordRoot, recordText = Studs.button(gui, {
-		text = "⏺ RECORD (R)", color = "red", size = UDim2.fromOffset(160, 70),
-		anchorPoint = Vector2.new(1, 0.5), position = UDim2.new(1, -12, 0.5, 0),
+	recordFace, recordRoot, recordText = Studs.button(recordHolder, {
+		text = "⏺ RECORD (R)", color = "red", textSize = 23, size = UDim2.fromScale(1, 1),
 		onClick = toggleRecord,
 	})
 	recordRoot.Visible = false

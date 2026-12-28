@@ -7,6 +7,7 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
+local LoopPath = require(ReplicatedStorage.Shared.LoopPath)
 local Animations = require(script.Parent.Animations)
 local Studs = require(script.Parent.Parent.UI.Studs)
 local sound = require(script.Parent.Sound)
@@ -44,31 +45,19 @@ local function clone(name: string): Model?
 end
 
 local function addLoop(loop: any, count: number, names: { string }, isCar: boolean)
-	local points, lengths, total = loop.points, {}, 0
-	for i, point in points do
-		lengths[i] = (points[i % #points + 1] - point).Magnitude
-		total += lengths[i]
-	end
 	for i = 1, count do
 		table.insert(movers, {
-			points = points, lengths = lengths, total = total, y = loop.y or 0, speed = loop.speed,
-			name = names[(i - 1) % #names + 1], along = total * i / count, car = isCar,
+			points = loop.points, y = loop.y or 0, speed = loop.speed, i = i, count = count,
+			name = names[(i - 1) % #names + 1], lag = 0, car = isCar,
 		})
 	end
 end
 
+-- the server computes the same spot from the same clock when it rates a clip
 local function place(mover: any): CFrame
-	local left = mover.along % mover.total
-	for i, length in mover.lengths do
-		if left <= length then
-			local from, to = mover.points[i], mover.points[i % #mover.points + 1]
-			local direction = (to - from).Unit
-			local position = from + direction * left + Vector3.new(0, mover.y, 0)
-			return CFrame.lookAt(position, position + direction)
-		end
-		left -= length
-	end
-	return CFrame.new(mover.points[1])
+	local along = LoopPath.along(mover.points, mover.speed, mover.i, mover.count, workspace:GetServerTimeNow())
+	local position, direction = LoopPath.at(mover.points, along - mover.lag, mover.y)
+	return CFrame.lookAt(position, position + direction)
 end
 
 local function bubble(mover: any, text: string)
@@ -208,7 +197,7 @@ local function step(delta: number)
 	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 	for _, mover in movers do
 		if not mover.model then
-			mover.along += mover.speed * delta
+			mover.lag = 0
 			continue
 		end
 		local at = place(mover)
@@ -221,14 +210,18 @@ local function step(delta: number)
 				greet = offset.Magnitude < 8
 			end
 		end
+		if blocked or greet then
+			mover.lag += mover.speed * delta
+		end
 		if blocked then
 			if mover.bubble ~= "beep!" then
 				sound("CarHorn", at.Position)
 			end
 			bubble(mover, "beep!")
 		else
+			-- after waiting for you, hurry back to where the clock says they should be
 			if not greet then
-				mover.along += mover.speed * delta
+				mover.lag = math.max(mover.lag - mover.speed * delta, 0)
 			end
 			bubble(mover, if greet then "👋" else "")
 		end

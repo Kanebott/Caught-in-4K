@@ -24,8 +24,15 @@ function Guide.start()
 	RunService.RenderStepped:Connect(function()
 		local rootPart = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
 		local target: Vector3?
+		-- a place picked on the map comes first, until you get there
+		if rootPart and State.target and (State.target - rootPart.Position).Magnitude < 40 then
+			State.target = nil
+		end
 		if rootPart and not State.viewfinder then
-			if #State.clips > 0 then
+			if State.target then
+				target = State.target
+				beam.Color = ColorSequence.new(Color3.fromRGB(190, 110, 255))
+			elseif #State.clips > 0 then
 				local spots = ReplicatedStorage:FindFirstChild("UploadSpots")
 				local best = math.huge
 				for _, spot in spots and spots:GetChildren() or {} do

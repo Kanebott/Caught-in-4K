@@ -24,6 +24,7 @@ Roads: 30 wide, connecting every district (cars must be able to drive everywhere
 - `Moment_<MomentId>`: optional override of a moment's spot; ids and default positions are in `src/shared/Config/World.luau`
 - `Vehicle_<anything>`: vehicle spawn spots, along roads
 - `HomeDoor`: entrance in the Homes district
+- `HomePlot_1..12`: one player house each, middle of the plot on the ground, -Z faces the street
 - `TradeDock`: in the Market dock
 - `Gate_<District>`: entrance of each follower-locked district
 

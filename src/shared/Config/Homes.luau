@@ -1,10 +1,10 @@
 return {
 	Tiers = {
 		{ id = "Room", title = "Starter Room", cost = 0, followers = 0, width = 24, depth = 20, slots = 10, screens = 1, garage = 1 },
-		{ id = "Apartment", title = "Apartment", cost = 800, followers = 200, width = 40, depth = 30, slots = 25, screens = 2, garage = 2 },
-		{ id = "Loft", title = "Studio Loft", cost = 3000, followers = 1200, width = 56, depth = 40, slots = 45, screens = 3, garage = 3 },
-		{ id = "Mansion", title = "Mansion", cost = 12000, followers = 6000, width = 80, depth = 60, slots = 80, screens = 4, garage = 5 },
-		{ id = "SkyMansion", title = "Sky Mansion", cost = 40000, followers = 25000, width = 100, depth = 80, slots = 120, screens = 6, garage = 8 },
+		{ id = "Apartment", title = "Apartment", cost = 800, followers = 200, width = 32, depth = 26, slots = 25, screens = 2, garage = 2 },
+		{ id = "Loft", title = "Studio Loft", cost = 3000, followers = 1200, width = 40, depth = 32, slots = 45, screens = 3, garage = 3 },
+		{ id = "Mansion", title = "Mansion", cost = 12000, followers = 6000, width = 52, depth = 40, slots = 80, screens = 4, garage = 4 },
+		{ id = "SkyMansion", title = "Sky Mansion", cost = 40000, followers = 25000, width = 60, depth = 44, slots = 120, screens = 6, garage = 4 },
 	},
 	Furniture = {
 		{ id = "Chair", title = "Chair", cost = 40, size = { 2, 3, 2 }, color = { 200, 140, 90 } },

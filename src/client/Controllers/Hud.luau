@@ -1,4 +1,4 @@
--- Stats bar, trend, next-step hint and toasts.
+-- Followers, likes and cash, the next big moment, the next-step hint and toasts.
 local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
@@ -11,15 +11,45 @@ local Hud = {}
 local player = Players.LocalPlayer
 local toastLabel: TextLabel
 local toastRoot: Frame
+local newsLabel: TextLabel
 local toastToken = 0
 
-function Hud.gui(): ScreenGui
+local function screen(name: string, order: number): ScreenGui
 	local playerGui = player:WaitForChild("PlayerGui")
-	local gui = playerGui:FindFirstChild("CaughtHud") :: ScreenGui?
+	local gui = playerGui:FindFirstChild(name) :: ScreenGui?
 	if not gui then
-		gui = Studs.make("ScreenGui", { Name = "CaughtHud", ResetOnSpawn = false }, playerGui)
+		gui = Studs.make("ScreenGui", { Name = name, ResetOnSpawn = false, DisplayOrder = order, ZIndexBehavior = Enum.ZIndexBehavior.Sibling }, playerGui)
 	end
 	return gui :: ScreenGui
+end
+
+function Hud.gui(): ScreenGui
+	return screen("CaughtHud", 1)
+end
+
+-- hidden while a window covers the screen; toasts live on their own layer and stay
+function Hud.setVisible(visible: boolean)
+	Hud.gui().Enabled = visible
+end
+
+-- keeps HUD pieces big on desktops and clear of the thumbs on phones
+function Hud.scale(object: GuiObject)
+	local scale = Studs.make("UIScale", {}, object)
+	local function fit()
+		local height = workspace.CurrentCamera.ViewportSize.Y
+		if height > 10 then
+			scale.Scale = math.clamp(height / 640, 0.62, 1.35)
+		end
+	end
+	fit()
+	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(fit)
+end
+
+-- a scaled box for one HUD button (buttons already use their own UIScale for hover)
+function Hud.holder(size: UDim2, position: UDim2, anchor: Vector2): Frame
+	local frame = Studs.make("Frame", { BackgroundTransparency = 1, Size = size, Position = position, AnchorPoint = anchor }, Hud.gui())
+	Hud.scale(frame)
+	return frame
 end
 
 function Hud.toast(text: string, seconds: number?)
@@ -34,41 +64,82 @@ function Hud.toast(text: string, seconds: number?)
 	end)
 end
 
+local function counter(parent: Instance, order: number, icon: string, color: string): TextLabel
+	local colors = Studs.Buttons[color]
+	local plate = Studs.make("Frame", { Size = UDim2.fromOffset(136, 46), LayoutOrder = order, BackgroundColor3 = Color3.new(1, 1, 1) }, parent)
+	Studs.round(plate, 12)
+	Studs.outline(plate, 3.5)
+	Studs.gradient(plate, colors[1], colors[2])
+	Studs.studs(plate, 0.75, 12)
+	Studs.make("TextLabel", {
+		BackgroundTransparency = 1, Text = icon, TextScaled = true, Size = UDim2.fromOffset(46, 46), Position = UDim2.fromOffset(-10, -2), Rotation = -10,
+	}, plate)
+	return Studs.label(plate, "0", { Size = UDim2.new(1, -40, 1, 0), Position = UDim2.fromOffset(36, 0), TextSize = 24 })
+end
+
+local function short(n: number): string
+	if n >= 1e6 then
+		return string.format("%.1fM", n / 1e6)
+	elseif n >= 1e4 then
+		return string.format("%.1fK", n / 1e3)
+	end
+	return tostring(n)
+end
+
 function Hud.start()
 	local gui = Hud.gui()
+	local top = screen("CaughtToast", 20)
 
-	local body = Studs.panel(gui, {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8),
-		Size = UDim2.fromOffset(380, 48),
-	})
-	local statsLabel = Studs.label(body, "", { TextSize = 16 })
+	local bar = Studs.make("Frame", {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 8), Size = UDim2.fromOffset(440, 46),
+		BackgroundTransparency = 1,
+	}, gui)
+	Studs.make("UIListLayout", {
+		FillDirection = Enum.FillDirection.Horizontal, Padding = UDim.new(0, 16), SortOrder = Enum.SortOrder.LayoutOrder,
+		HorizontalAlignment = Enum.HorizontalAlignment.Center,
+	}, bar)
+	Hud.scale(bar)
+	local followers = counter(bar, 1, "👥", "blue")
+	local likes = counter(bar, 2, "❤️", "red")
+	local cash = counter(bar, 3, "💵", "green")
 
-	local hintBody = Studs.panel(gui, {
-		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -100),
-		Size = UDim2.fromOffset(400, 46),
+	local trendLabel = Studs.label(gui, "", {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -152), Size = UDim2.fromOffset(260, 26),
+		TextSize = 18, TextColor3 = Studs.Gold,
 	})
-	local hintLabel = Studs.label(hintBody, "", { TextSize = 16 })
 
-	local toastBody, root = Studs.panel(gui, {
-		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0, 66),
-		Size = UDim2.fromOffset(440, 64), Visible = false, ZIndex = 5,
+	local hintBody, hintRoot = Studs.panel(gui, {
+		AnchorPoint = Vector2.new(0.5, 1), Position = UDim2.new(0.5, 0, 1, -96),
+		Size = UDim2.fromOffset(440, 52),
 	})
+	Hud.scale(hintRoot)
+	local hintLabel = Studs.label(hintBody, "", { TextSize = 20 })
+
+	local toastBody, root = Studs.panel(top, {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.2, 0),
+		Size = UDim2.fromOffset(480, 72), Visible = false,
+	})
+	Hud.scale(root)
 	toastRoot = root
-	toastLabel = Studs.label(toastBody, "", { TextSize = 16 })
+	toastLabel = Studs.label(toastBody, "", { TextSize = 20 })
+	newsLabel = Studs.label(top, "", {
+		AnchorPoint = Vector2.new(0.5, 0), Position = UDim2.new(0.5, 0, 0.12, 0), Size = UDim2.new(0.8, 0, 0, 32),
+		TextSize = 22, TextColor3 = Studs.Gold,
+	})
 
 	local function refreshStats()
 		local leaderstats = player:FindFirstChild("leaderstats") :: any
-		local followers = leaderstats and leaderstats.Followers.Value or 0
-		local cash = leaderstats and leaderstats.Cash.Value or 0
-		local trend = ReplicatedStorage:GetAttribute("TrendMood") or "?"
-		statsLabel.Text = `👥 {followers}   💵 {cash}   🔥 {trend}`
+		followers.Text = short(leaderstats and leaderstats.Followers.Value or 0)
+		likes.Text = short(leaderstats and leaderstats.Likes.Value or 0)
+		cash.Text = short(leaderstats and leaderstats.Cash.Value or 0)
+		trendLabel.Text = "🔥 " .. (ReplicatedStorage:GetAttribute("TrendMood") or "?")
 	end
 
 	local function refreshHint()
-		hintLabel.Text = if State.recording then "🔴 Keep them in the frame!"
-			elseif #State.clips > 0 then "📶 Run to the Wi-Fi spot and upload!"
-			elseif State.viewfinder then "Aim, then press RECORD (R)"
-			else "Find a ❗ and open your camera (Q)"
+		hintLabel.Text = if State.recording then "🔴 Keep the wild stuff in the frame!"
+			elseif #State.clips > 0 then "📶 Run to a Wi-Fi spot and upload!"
+			elseif State.viewfinder then "Aim at anything, then press RECORD (R)"
+			else "Film anything wild. Open your camera (Q)"
 	end
 
 	State.changed:Connect(refreshHint)
@@ -83,13 +154,23 @@ function Hud.start()
 	refreshStats()
 	refreshHint()
 
+	local newsToken = 0
 	Net.get("Notice").OnClientEvent:Connect(function(kind, payload)
 		if kind == "toast" then
 			Hud.toast(payload)
+		elseif kind == "news" then
+			newsToken += 1
+			local token = newsToken
+			newsLabel.Text = payload
+			task.delay(7, function()
+				if token == newsToken then
+					newsLabel.Text = ""
+				end
+			end)
 		elseif kind == "clip" then
 			sound("RecordStop")
 			local extras = (payload.hook and " Hook ✓" or "") .. (payload.payoff and " Payoff ✓" or "")
-			Hud.toast(`🎞️ Clip saved! Framing {math.floor(payload.framing * 100)}%.{extras}`, 4)
+			Hud.toast(`{payload.rating}  {payload.title}{extras}`, 4)
 		end
 	end)
 end

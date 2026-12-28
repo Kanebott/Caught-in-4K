@@ -17,8 +17,9 @@ function Replay.play(clip: any)
 	if stopCurrent then
 		stopCurrent()
 	end
-	local moment = Moments[clip.momentId]
-	if not moment or #clip.path < 2 then
+	-- clips of anything else replay the camera over the live town
+	local moment = clip.momentId and Moments[clip.momentId]
+	if (clip.momentId and not moment) or #clip.path < 2 then
 		return
 	end
 	local o = clip.origin
@@ -61,7 +62,7 @@ function Replay.play(clip: any)
 	task.spawn(function()
 		pcall(player.RequestStreamAroundAsync, player, origin.Position, 3)
 	end)
-	for name in moment.actors do
+	for name in moment and moment.actors or {} do
 		local model = ActorModels.create(name, moment.looks and moment.looks[name], clip.momentId)
 		model.Parent = workspace
 		actors[name] = model
@@ -82,6 +83,9 @@ function Replay.play(clip: any)
 			return
 		end
 		camera.CFrame = a.cf:Lerp(b.cf, math.clamp((t - a.t) / math.max(b.t - a.t, 0.01), 0, 1))
+		if not moment then
+			return
+		end
 		local ending = if t >= moment.payoff then clip.ending else nil
 		for name, model in actors do
 			model:PivotTo(MomentPath.sample(clip.momentId, name, ending, t, origin))

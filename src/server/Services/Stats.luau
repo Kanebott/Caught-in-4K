@@ -9,8 +9,8 @@ local Stats = {}
 local funnelSteps = { "Joined", "StartedRecording", "CaughtMoment", "Uploaded", "UploadedAgain" }
 local reached: { [Player]: number } = {}
 
-local mirrored = { "followers", "clicks", "cash", "reputation" }
-local names = { followers = "Followers", clicks = "Clicks", cash = "Cash", reputation = "Reputation" }
+local mirrored = { "followers", "likes", "cash", "clicks", "reputation" }
+local names = { followers = "Followers", likes = "Likes", clicks = "Clicks", cash = "Cash", reputation = "Reputation" }
 
 function Stats.funnel(player: Player, step: number)
 	if (reached[player] or 0) >= step then
@@ -39,7 +39,7 @@ function Stats.refresh(player: Player)
 	end
 end
 
--- currency: "cash" | "followers" | "clicks" | "reputation". Returns false if it would go negative.
+-- currency: "cash" | "followers" | "likes" | "clicks" | "reputation". Returns false if it would go negative.
 function Stats.add(player: Player, currency: string, amount: number, reason: string): boolean
 	local data = Data.get(player)
 	if not data or data[currency] + amount < 0 then

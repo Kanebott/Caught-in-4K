@@ -6,78 +6,81 @@ local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Net = require(ReplicatedStorage.Shared.Net)
 local Studs = require(script.Parent.Parent.UI.Studs)
 local State = require(script.Parent.State)
+local Window = require(script.Parent.Parent.UI.Window)
 local Hud = require(script.Parent.Hud)
 local Vfx = require(script.Parent.Vfx)
 
 local UploadPanel = {}
-local body: Frame
-local root: Frame
 
-local function clear()
-	for _, child in body:GetChildren() do
-		child:Destroy()
-	end
-end
+-- for clips of anything that is not a scripted moment; the server rates the picture, not the words
+local FREE_CAPTIONS = {
+	"POV: my city", "You had to be there", "No context needed", "Wait for it...", "Main character energy",
+	"Caught in 4K", "Only in this town", "I was NOT ready",
+}
 
-local function closeButton(text: string)
-	Studs.button(body, {
-		text = text, color = "grey", size = UDim2.new(1, 0, 0, 44),
-		anchorPoint = Vector2.new(0, 1), position = UDim2.fromScale(0, 1),
-		onClick = function()
-			root.Visible = false
-		end,
-	})
+local function open(title: string, icon: string): Frame
+	Window.open(title, icon, "blue")
+	Hud.setVisible(false)
+	return Window.clear()
 end
 
 local function showCaptions()
-	clear()
 	local clip = State.clips[#State.clips]
 	if not clip then
-		root.Visible = false
-		Hud.toast("No clip yet. Film a ❗ first.")
+		Hud.toast("No clip yet. Film something first.")
 		return
 	end
-	local moment = Moments[clip.momentId]
-	Studs.label(body, "🎞️ " .. moment.title .. "\nPick the caption:", { Size = UDim2.new(1, 0, 0, 56), TextSize = 20 })
-	local others = {}
-	for _, entry in Moments do
-		if entry.caption ~= moment.caption then
-			table.insert(others, entry.caption)
-		end
-	end
+	local body = open("Upload", "🚀")
+	local moment = clip.momentId and Moments[clip.momentId]
+	Studs.label(body, `{clip.rating}  {clip.title}\nPick the caption:`, { Size = UDim2.new(1, 0, 0, 64), TextSize = 24 })
 	local random = Random.new()
-	random:Shuffle(others)
-	local options = { moment.caption, others[1], others[2] }
+	local options
+	if moment then
+		local others = {}
+		for _, entry in Moments do
+			if entry.caption ~= moment.caption then
+				table.insert(others, entry.caption)
+			end
+		end
+		random:Shuffle(others)
+		options = { moment.caption, others[1], others[2] }
+	else
+		local all = table.clone(FREE_CAPTIONS)
+		random:Shuffle(all)
+		options = { all[1], all[2], all[3] }
+	end
 	random:Shuffle(options)
 	for index, caption in options do
 		Studs.button(body, {
-			text = caption, color = "purple", size = UDim2.new(1, 0, 0, 48),
-			position = UDim2.fromOffset(0, 62 + (index - 1) * 54),
+			text = caption, color = "purple", textSize = 22, size = UDim2.new(1, -20, 0, 70),
+			position = UDim2.new(0, 10, 0, 80 + (index - 1) * 84),
 			onClick = function()
-				root.Visible = false
+				Window.close()
 				Net.get("Upload"):FireServer(clip.id, caption)
 			end,
 		})
 	end
-	closeButton("Close")
-	root.Visible = true
 end
 
 local function showResult(result)
-	clear()
-	Studs.label(body, `🚀 {result.clicks} CLICKS`, { Size = UDim2.new(1, 0, 0, 44), TextSize = 32, TextColor3 = Studs.Gold })
+	local body = open(result.rating, "🚀")
+	Studs.label(body, `{result.clicks} CLICKS`, { Size = UDim2.new(1, 0, 0, 56), TextSize = 46, TextColor3 = Studs.Gold })
+	Studs.label(body, result.title, { Size = UDim2.new(1, 0, 0, 28), Position = UDim2.fromOffset(0, 56), TextSize = 20 })
 	local lines = {}
 	for _, part in result.parts do
 		table.insert(lines, string.format("%s  x%.2f", part.label, part.multiplier))
 	end
 	Studs.label(body, table.concat(lines, "\n"), {
-		Size = UDim2.new(1, 0, 1, -130), Position = UDim2.fromOffset(0, 48), TextSize = 17, TextColor3 = Studs.Dim,
+		Size = UDim2.new(1, 0, 1, -218), Position = UDim2.fromOffset(0, 90), TextSize = 18, TextColor3 = Studs.Dim,
 	})
-	Studs.label(body, `+{result.cash} 💵   +{result.followers} 👥`, {
-		Size = UDim2.new(1, 0, 0, 28), Position = UDim2.new(0, 0, 1, -80), TextSize = 20, TextColor3 = Studs.Green,
+	Studs.label(body, `+{result.followers} 👥    +{result.likes} ❤️    +{result.cash} 💵`, {
+		Size = UDim2.new(1, 0, 0, 40), Position = UDim2.new(0, 0, 1, -118), TextSize = 30, TextColor3 = Studs.Green,
 	})
-	closeButton("Film more!")
-	root.Visible = true
+	Studs.button(body, {
+		text = "Film more!", color = "green", textSize = 26, size = UDim2.new(0.6, 0, 0, 62),
+		anchorPoint = Vector2.new(0.5, 1), position = UDim2.fromScale(0.5, 1),
+		onClick = Window.close,
+	})
 end
 
 -- the character celebrates; which move depends on the victory poses owned
@@ -97,15 +100,6 @@ local function victory(pose: string)
 end
 
 function UploadPanel.start()
-	local gui = Hud.gui()
-	body, root = Studs.panel(gui, {
-		AnchorPoint = Vector2.new(0.5, 0.5), Position = UDim2.fromScale(0.5, 0.5),
-		Size = UDim2.fromOffset(360, 300), Visible = false, ZIndex = 10,
-	})
-	Studs.make("UIScale", {
-		Scale = math.min(1, workspace.CurrentCamera.ViewportSize.Y / 420),
-	}, root)
-
 	ProximityPromptService.PromptTriggered:Connect(function(prompt)
 		if prompt.Name == "UploadPrompt" then
 			showCaptions()

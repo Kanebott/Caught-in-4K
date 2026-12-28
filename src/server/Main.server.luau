@@ -1,5 +1,8 @@
 local Players = game:GetService("Players")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+local StarterPlayer = game:GetService("StarterPlayer")
 
+local Config = require(ReplicatedStorage.Shared.Config.Game)
 local Services = script.Parent.Services
 local World = require(Services.World)
 local Data = require(Services.Data)
@@ -18,10 +21,12 @@ local Shop = require(Services.Shop)
 local Trading = require(Services.Trading)
 local Flex = require(Services.Flex)
 local LiveConfig = require(Services.LiveConfig)
+local Spotter = require(Services.Spotter)
 
 -- the city, the remotes and everything that listens for a loaded profile come first
 -- nobody spawns before there is ground to stand on (the city builds over several frames)
 Players.CharacterAutoLoads = false
+StarterPlayer.CharacterWalkSpeed = Config.Player.WalkSpeed
 World.build()
 Players.CharacterAutoLoads = true
 for _, player in Players:GetPlayers() do
@@ -40,6 +45,7 @@ Upload.start()
 Progress.start()
 Rivals.start()
 Npcs.start()
+Spotter.start()
 Economy.start()
 Homes.start()
 Flex.start()

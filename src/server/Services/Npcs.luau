@@ -291,7 +291,30 @@ local function helpLoop()
 	end
 end
 
+-- how much of a scene each thing a townsperson can be doing is worth
+local SPECTACLE = {
+	slip = { 45, "Someone wiping out" }, flee = { 30, "People running for their lives" },
+	chasePigeons = { 18, "A kid chasing pigeons" }, busk = { 15, "A street performance" }, grumpy = { 15, "A very grumpy local" },
+	cheer = { 12, "A cheering crowd" }, laugh = { 12, "People cracking up" }, feedPigeons = { 10, "Pigeon feeding time" },
+	walkDog = { 10, "Dog walkies" }, selfie = { 8, "Selfie time" }, jog = { 8, "A jogger" }, pose = { 8, "Someone posing for you" },
+	sweep = { 6, "The clean-up" }, chat = { 5, "A gossip" }, watch = { 5, "Rubberneckers" },
+}
+
+local function onScreen(): { any }
+	local things = {}
+	for _, npc in npcs do
+		local spectacle = SPECTACLE[npc.behaviour]
+		table.insert(things, {
+			key = npc.node.Name, kind = if spectacle then npc.behaviour else "townsfolk",
+			wild = if spectacle then spectacle[1] else 4, label = if spectacle then spectacle[2] else "A passer-by",
+			position = position(npc) + Vector3.new(0, 3, 0),
+		})
+	end
+	return things
+end
+
 function Npcs.start()
+	Clips.addSource(onScreen)
 	folder.Name = "Npcs"
 	folder.Parent = ReplicatedStorage
 	local peelFolder = Instance.new("Folder")

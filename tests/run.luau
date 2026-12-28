@@ -164,6 +164,56 @@ local old = { version = 1, cash = 5, owned = { Phone = true, Car = true } }
 Profile.migrate(old, 0)
 check(old.cash == 5 and old.owned.Car and old.album and old.home.tier == "Room", "migration keeps and fills")
 
+-- any scene is judged: wilder scenes rate higher, and crowds do not stack without limit
+local SceneJudge = load("src/shared/SceneJudge")
+local LoopPath = load("src/shared/LoopPath")
+local function rate(list)
+	local seen = {}
+	for _, thing in list do
+		for _ = 1, 15 do
+			SceneJudge.see(seen, thing, 0.8)
+		end
+	end
+	return (SceneJudge.rate(seen))
+end
+local wall = { key = "w", kind = "scenery", wild = 2, label = "Wall" }
+local slip = { key = "s", kind = "slip", wild = 45, label = "Someone wiping out" }
+local flee = { key = "f", kind = "flee", wild = 30, label = "People running" }
+check(rate({}) == 0, "empty scene scores nothing")
+check(rate({ wall }) < rate({ slip }), "a wipeout beats a wall")
+check(rate({ slip, flee }) > rate({ slip }), "more going on scores more")
+local crowd = {}
+for i = 1, 30 do
+	table.insert(crowd, { key = "n" .. i, kind = "townsfolk", wild = 4, label = "A passer-by" })
+end
+check(rate(crowd) < 10, "a standing crowd is not wild: " .. rate(crowd))
+check(Scoring.scene(40, 0, 999) > Scoring.scene(5, 0, 999), "wilder clip, more clicks")
+check(Scoring.scene(40, 1, 999) < Scoring.scene(40, 0, 999) / 2, "posting the same scene again earns less")
+local square = { Vector3.new(0, 0, 0), Vector3.new(10, 0, 0), Vector3.new(10, 0, 10), Vector3.new(0, 0, 10) }
+check(LoopPath.at(square, 15, 0) == Vector3.new(10, 0, 5), "loop position")
+check(LoopPath.at(square, 55, 0) == Vector3.new(10, 0, 5), "loop wraps")
+
+-- big moments: there has to be something to announce in every open district set
+local big = 0
+for _, moment in Moments do
+	if Config.Occasions.Rarities[moment.rarity] and not moment.tool and moment.district == "Downtown" then
+		big += 1
+	end
+end
+check(big >= 2, "a new player needs big moments in Downtown: " .. big)
+
+-- the client's page names must all exist on the server
+local menu = fs.readFile("src/client/Controllers/Menu.luau")
+local server = ""
+for _, name in fs.readDir("src/server/Services") do
+	server ..= fs.readFile("src/server/Services/" .. name)
+end
+for page in string.gmatch(menu, '{ "[%a ]+", "([%a_]+)", "%a+", "%a+" }') do
+	local family = page:match("^(index)_")
+	local found = if family then server:find('"index_" .. rarity', 1, true) else server:find(`Pages.page("{page}"`, 1, true)
+	check(page == "tools" or found ~= nil, "menu tab has no server page: " .. page)
+end
+
 print(`{count} moments, {checks} checks, {failures} failed`)
 if failures > 0 then
 	process.exit(1)

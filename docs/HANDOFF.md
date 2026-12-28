@@ -7,6 +7,8 @@ The user's two source files are the game brief (source of truth) and a growth/mo
 
 **State:** every stage of the brief is coded and type-checks; `lune run tests/run` passes. Nothing has been played in Roblox Studio yet.
 
+**Since Kane's 8-point feedback (28 Dec):** five-button HUD and one window style (`client/UI/Window.luau`), city map and announced big moments (`MomentDirector`, `Controllers/Map`), every clip is rated (`shared/SceneJudge`, `server/Services/Spotter`), followers and likes, walk speed 28, one house per player on `HomePlot_N` markers (`Services/Homes`; plain stand-in houses until the art ships `House_<tier>` and `HouseForSale`). The art thread is redoing roads, models and houses.
+
 **Next, in order**
 1. Playtest (docs/TESTING.md) and fix runtime errors; check the UI on a phone-sized screen.
 2. Plug in art: City model, actor models, animations (`Assets.Anims.Animator`), VFX, sound ids.
