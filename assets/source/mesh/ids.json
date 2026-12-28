@@ -174,12 +174,108 @@
 "City_Walk_N": 129476913223585,
 "City_Walk_R": 83145807510334,
 "Cloth": 81996162547600,
+"EggBottom_Desert": 97876752652841,
+"EggBottom_Monster": 115690351386968,
+"EggBottom_Neon": 120872818897774,
+"EggBottom_Snow": 88217513825612,
+"EggBottom_Street": 95840854077755,
+"EggBottom_Weekend": 132232211223007,
+"EggStand": 91227206037692,
+"EggTop_Desert": 88706635799650,
+"EggTop_Monster": 117855166503214,
+"EggTop_Neon": 129499331727360,
+"EggTop_Snow": 86138132950194,
+"EggTop_Street": 136011005215869,
+"EggTop_Weekend": 138415820357935,
 "Face_0": 131388839961306,
 "Face_1": 83378527744284,
 "Face_2": 86560329508629,
 "Face_3": 71455115441308,
 "Face_4": 129811443616532,
 "Face_5": 129416988981857,
+"FusionMachine": 122577258669203,
+"Fx_clover": 118616722086717,
+"Fx_gem": 116173629357484,
+"Fx_halo": 112503263600588,
+"Fx_paw": 104064846687707,
+"Fx_rays": 124186264495562,
+"Fx_shell": 95462772515230,
+"Fx_shine": 131845212771704,
+"Fx_smoke": 139635312686698,
+"Fx_spark": 94760204565231,
+"Icon_Camera": 120573811946193,
+"Icon_Cash": 106078815928445,
+"Icon_Clicks": 117301110993721,
+"Icon_Clout": 136966523847018,
+"Icon_Egg_Desert": 92466805988906,
+"Icon_Egg_Monster": 73225055335418,
+"Icon_Egg_Neon": 71401463707596,
+"Icon_Egg_Snow": 79662549933746,
+"Icon_Egg_Street": 97928672458330,
+"Icon_Egg_Weekend": 95987910130866,
+"Icon_Followers": 101354146514749,
+"Icon_Fusion": 117713182142263,
+"Icon_Gift": 97830866090653,
+"Icon_Home": 101263097709051,
+"Icon_Index": 99693889429773,
+"Icon_Inventory": 117823742010056,
+"Icon_Likes": 82040680162853,
+"Icon_Luck": 130159064056651,
+"Icon_Map": 96838422496339,
+"Icon_Pass_AutoAds": 81562750697678,
+"Icon_Pass_AutoHatch": 103814797110807,
+"Icon_Pass_DoubleClicks": 100770470215337,
+"Icon_Pass_DoubleClout": 72440018125357,
+"Icon_Pass_ExtraClips": 118144722422269,
+"Icon_Pass_FastUpload": 86084731690254,
+"Icon_Pass_Lucky": 120931053093322,
+"Icon_Pass_PetSlots": 87630467158868,
+"Icon_Pass_PetStorage": 94852858663672,
+"Icon_Pass_RadarPro": 88347177514451,
+"Icon_Pass_TripleHatch": 105507121509673,
+"Icon_Pass_VIP": 80618510464088,
+"Icon_Pet_AuroraSpirit": 98607942599257,
+"Icon_Pet_BabyTroll": 97537349165740,
+"Icon_Pet_Camel": 71961205803887,
+"Icon_Pet_Corgi": 113592570648260,
+"Icon_Pet_CyberDragon": 134308617584645,
+"Icon_Pet_DiscoBall": 84815625361908,
+"Icon_Pet_DroneBee": 114634564894809,
+"Icon_Pet_Firefly": 115577097205384,
+"Icon_Pet_FrostDragon": 91772608882544,
+"Icon_Pet_GlitchPhoenix": 109916290047811,
+"Icon_Pet_GoldenGoose": 83188725979751,
+"Icon_Pet_HoloOwl": 82974784325168,
+"Icon_Pet_KrakenKid": 140384518335126,
+"Icon_Pet_Mammoth": 102695444236323,
+"Icon_Pet_MirageGenie": 118484736169244,
+"Icon_Pet_MoonUnicorn": 114157493222699,
+"Icon_Pet_PaparazziPug": 82770063195240,
+"Icon_Pet_Penguin": 134838248381556,
+"Icon_Pet_Pigeon": 90965471103883,
+"Icon_Pet_PixelCat": 110732329802867,
+"Icon_Pet_Raccoon": 86397642400835,
+"Icon_Pet_RoboPup": 134401577766341,
+"Icon_Pet_SandWorm": 140261631649108,
+"Icon_Pet_Scorpion": 114503057146751,
+"Icon_Pet_SkyWhale": 90476450487719,
+"Icon_Pet_SlimeBlob": 116308991639848,
+"Icon_Pet_SnowFox": 110646635474867,
+"Icon_Pet_Sphinx": 90915812480149,
+"Icon_Pet_StreetCat": 77646617062288,
+"Icon_Pet_YetiCub": 110938487691562,
+"Icon_Pets": 84969555227272,
+"Icon_Phone": 110243989111065,
+"Icon_Quest": 96326643165317,
+"Icon_Ranking": 99105612523865,
+"Icon_Rebirth": 133830520701083,
+"Icon_Settings": 110688986630117,
+"Icon_Shop": 85018482924620,
+"Icon_Studs": 114065209364622,
+"Icon_Subway": 94843383806227,
+"Icon_Trade": 109523424012975,
+"Icon_Voucher": 100350901838611,
+"LeaderBoard": 129294291005969,
 "Low_Cargo": 124456310411113,
 "Low_Jeans": 132339483636335,
 "Low_Ripped": 136501300958081,
@@ -187,6 +283,40 @@
 "Low_Slacks": 71735331201121,
 "Low_Track": 122660683831045,
 "Palette": 96953134564769,
+"Pet_AuroraSpirit": 107028163665919,
+"Pet_BabyTroll": 119428224199136,
+"Pet_Camel": 122617433808419,
+"Pet_Corgi": 90350750514326,
+"Pet_CyberDragon": 101545911212861,
+"Pet_DiscoBall": 86634656642699,
+"Pet_DroneBee": 77903499189173,
+"Pet_Firefly": 75629584326478,
+"Pet_FrostDragon": 128232534991399,
+"Pet_GlitchPhoenix": 70434555014132,
+"Pet_GoldenGoose": 135563757478794,
+"Pet_HoloOwl": 128697995977515,
+"Pet_KrakenKid": 92537891104475,
+"Pet_Mammoth": 125262298257581,
+"Pet_MirageGenie": 87778249979881,
+"Pet_MoonUnicorn": 127960643064711,
+"Pet_PaparazziPug": 77233100427245,
+"Pet_Penguin": 96605215389824,
+"Pet_Pigeon": 130650098186886,
+"Pet_PixelCat": 90185698028294,
+"Pet_Raccoon": 80040377895377,
+"Pet_RoboPup": 85746538882800,
+"Pet_SandWorm": 79421270048497,
+"Pet_Scorpion": 76439324677384,
+"Pet_SkyWhale": 76771689268759,
+"Pet_SlimeBlob": 103675445200227,
+"Pet_SnowFox": 71808827125113,
+"Pet_Sphinx": 77201931863013,
+"Pet_StreetCat": 117831424178208,
+"Pet_YetiCub": 81196532390015,
+"Pets_Golden": 80890218320499,
+"Pets_Normal": 95480752011339,
+"Pets_Rainbow": 118133253683365,
+"Pets_Shiny": 72765084796581,
 "Real_ApartmentHome_Base": 79475198512839,
 "Real_ApartmentHome_Bits": 134615387424040,
 "Real_ApartmentHome_Glass": 120577564604342,
@@ -541,6 +671,7 @@
 "Real_WifiSpot_Neon": 114953892546235,
 "Real_WifiSpot_Trim": 72289203591763,
 "Strands": 72303100373521,
+"SubwayPad": 137996519643740,
 "Top_Blouse": 86957066236620,
 "Top_Camo": 96776468788199,
 "Top_Chef": 91456902070211,
@@ -1303,6 +1434,231 @@
 6.1648,
 3.4972,
 13.2144
+],
+"EggBottom_Desert": [
+4.18879,
+2.705,
+4.19206
+],
+"EggBottom_Monster": [
+4.18879,
+2.705,
+4.28535
+],
+"EggBottom_Neon": [
+4.1888,
+2.705,
+4.19206
+],
+"EggBottom_Snow": [
+4.1888,
+2.705,
+4.19206
+],
+"EggBottom_Street": [
+4.1888,
+2.705,
+4.19206
+],
+"EggBottom_Weekend": [
+4.1888,
+2.705,
+4.19206
+],
+"EggStand": [
+8.60001,
+4.05,
+8.6
+],
+"EggTop_Desert": [
+4.18879,
+3.705,
+4.19272
+],
+"EggTop_Monster": [
+4.1904,
+3.87078,
+4.31679
+],
+"EggTop_Neon": [
+4.1929,
+3.705,
+4.19206
+],
+"EggTop_Snow": [
+4.191,
+3.96,
+4.2194
+],
+"EggTop_Street": [
+4.19005,
+3.705,
+4.19205
+],
+"EggTop_Weekend": [
+4.1888,
+4.41,
+4.19205
+],
+"FusionMachine": [
+14.0,
+11.95,
+14.0
+],
+"LeaderBoard": [
+16.8,
+27.4,
+4.98177
+],
+"Pet_AuroraSpirit": [
+3.34219,
+3.3,
+1.93765
+],
+"Pet_BabyTroll": [
+2.53546,
+3.0,
+1.73928
+],
+"Pet_Camel": [
+1.82837,
+3.2,
+3.43272
+],
+"Pet_Corgi": [
+1.91739,
+3.0,
+2.15924
+],
+"Pet_CyberDragon": [
+3.36856,
+3.3,
+2.93838
+],
+"Pet_DiscoBall": [
+3.23675,
+3.0,
+2.14459
+],
+"Pet_DroneBee": [
+4.57258,
+3.0,
+3.2776
+],
+"Pet_Firefly": [
+2.92792,
+3.0,
+2.77853
+],
+"Pet_FrostDragon": [
+3.36857,
+3.3,
+2.93838
+],
+"Pet_GlitchPhoenix": [
+3.42363,
+3.4,
+3.06001
+],
+"Pet_GoldenGoose": [
+1.88753,
+3.2,
+2.82765
+],
+"Pet_HoloOwl": [
+2.12831,
+3.0,
+2.12083
+],
+"Pet_KrakenKid": [
+2.68521,
+3.0,
+2.68419
+],
+"Pet_Mammoth": [
+2.3606,
+3.0,
+3.41195
+],
+"Pet_MirageGenie": [
+2.24234,
+3.4,
+1.63255
+],
+"Pet_MoonUnicorn": [
+1.32343,
+3.4,
+3.16174
+],
+"Pet_PaparazziPug": [
+2.00597,
+3.0,
+2.29767
+],
+"Pet_Penguin": [
+1.88579,
+3.0,
+1.89035
+],
+"Pet_Pigeon": [
+1.86273,
+3.0,
+2.72621
+],
+"Pet_PixelCat": [
+1.83871,
+3.0,
+2.42903
+],
+"Pet_Raccoon": [
+1.99496,
+3.0,
+2.90637
+],
+"Pet_RoboPup": [
+2.1028,
+3.0,
+2.03729
+],
+"Pet_SandWorm": [
+2.4985,
+3.1,
+3.14713
+],
+"Pet_Scorpion": [
+3.17542,
+2.7,
+4.29132
+],
+"Pet_SkyWhale": [
+3.63446,
+2.8,
+4.19159
+],
+"Pet_SlimeBlob": [
+2.59642,
+2.6,
+2.40294
+],
+"Pet_SnowFox": [
+2.13129,
+3.0,
+2.6248
+],
+"Pet_Sphinx": [
+2.11583,
+3.2,
+3.11293
+],
+"Pet_StreetCat": [
+1.90362,
+3.0,
+2.39729
+],
+"Pet_YetiCub": [
+2.201,
+3.0,
+1.76175
 ],
 "Real_ApartmentHome_Base": [
 32.0,
@@ -3068,6 +3424,11 @@
 5.8,
 1.2,
 5.79999
+],
+"SubwayPad": [
+15.2,
+0.37,
+15.2
 ],
 "Wheel_aero": [
 1.00999,
