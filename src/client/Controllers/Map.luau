@@ -7,7 +7,6 @@ local Players = game:GetService("Players")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local RunService = game:GetService("RunService")
 
-local Config = require(ReplicatedStorage.Shared.Config.Game)
 local Moments = require(ReplicatedStorage.Shared.Config.Moments)
 local Layout = require(ReplicatedStorage.Shared.Config.World)
 local Net = require(ReplicatedStorage.Shared.Net)
@@ -78,7 +77,7 @@ function Map.occasions(): { Occasion }
 	local active = ReplicatedStorage:FindFirstChild("ActiveMoments")
 	for _, node in active and active:GetChildren() or {} do
 		local moment = Moments[node:GetAttribute("MomentId")]
-		if moment and Config.Occasions.Rarities[moment.rarity] then
+		if moment and moment.wild then
 			local origin = node:GetAttribute("Origin")
 			table.insert(found, {
 				momentId = node:GetAttribute("MomentId"), origin = origin, live = true,

@@ -199,6 +199,12 @@ function World.build()
 	for name, moment in Moments do
 		World.markers[name] = ground(moment.spot)
 	end
+	for name, moment in Moments do
+		local spots = moment.site and Layout.info and Layout.info.Spots and Layout.info.Spots[moment.district]
+		if spots then
+			World.markers[name] = ground(spots[moment.site])
+		end
+	end
 	World.newsroom = ground(Layout.Newsroom)
 	World.mechanic = ground(Layout.Mechanic)
 	for _, property in Career.Properties do
@@ -234,6 +240,11 @@ function World.build()
 		keepOnlyActors()
 	else
 		Placeholder.build(folder)
+	end
+	for name, moment in Moments do
+		if moment.share then
+			World.markers[name] = World.markers[moment.share]
+		end
 	end
 
 	local spawnPad = Instance.new("SpawnLocation")

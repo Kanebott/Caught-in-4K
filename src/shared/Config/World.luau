@@ -7,6 +7,10 @@ World.Districts = {
 	Downtown = { x = 0, z = 0, w = 400, d = 400, followers = 0, universe = "Street", color = { 176, 170, 160 } },
 	Harbor = { x = 0, z = 650, w = 700, d = 400, followers = 0, universe = "Street", color = { 150, 160, 170 } },
 	MarketDock = { x = 500, z = 600, w = 250, d = 250, followers = 0, universe = "Street", color = { 160, 120, 90 } },
+	-- the country outside the city (CityInfo has the last word on where these lie)
+	SunsetDesert = { x = 1820, z = 0, w = 936, d = 1690, followers = 9800, universe = "Street", color = { 235, 180, 100 } },
+	SnowPeaks = { x = -1820, z = 0, w = 936, d = 1690, followers = 3600, universe = "Street", color = { 225, 240, 250 } },
+	Coast = { x = -1404, z = 949, w = 780, d = 117, followers = 1200, universe = "Street", color = { 120, 200, 220 } },
 	Homes = { x = -600, z = 600, w = 350, d = 350, followers = 0, universe = "Street", color = { 140, 180, 120 } },
 	CapeCity = { x = 650, z = 0, w = 500, d = 500, followers = 250, universe = "CapeCity", color = { 120, 140, 200 } },
 	ToonTown = { x = -650, z = 0, w = 500, d = 500, followers = 250, universe = "ToonTown", color = { 250, 200, 110 } },
@@ -39,18 +43,10 @@ if game then
 	local module = models and models:FindFirstChild("CityInfo")
 	if module and module:IsA("ModuleScript") then
 		World.info = require(module) :: any
-		-- districts the old layout did not have
-		local extra = {
-			SnowPeaks = { followers = 3600, color = { 225, 240, 250 } },
-			SunsetDesert = { followers = 9800, color = { 235, 180, 100 } },
-			Coast = { followers = 1200, color = { 120, 200, 220 } },
-			SkyIsland = { followers = 32500, color = { 200, 180, 250 } },
-		}
 		for name, place in World.info.Districts or {} do
 			local district = World.Districts[name]
 			if not district then
-				local look = extra[name] or { followers = 0, color = { 180, 180, 180 } }
-				district = { x = 0, z = 0, w = 300, d = 300, followers = look.followers, universe = "Street", color = look.color }
+				district = { x = 0, z = 0, w = 300, d = 300, followers = 0, universe = "Street", color = { 180, 180, 180 } }
 				World.Districts[name] = district
 			end
 			district.x, district.z, district.w, district.d = place.x, place.z, place.w, place.d

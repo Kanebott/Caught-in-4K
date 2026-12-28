@@ -25,7 +25,7 @@ local function keysFor(momentId: string, actor: string, ending: string?)
 		end
 		local last = keys[#keys]
 		if last[1] < moment.payoff then
-			table.insert(keys, { moment.payoff, last[2], last[3], last[4], last[5] })
+			table.insert(keys, { moment.payoff, last[2], last[3], last[4], last[5], last[6], last[7] })
 		end
 		for _, key in extra do
 			table.insert(keys, key)
@@ -49,9 +49,11 @@ function MomentPath.sample(momentId: string, actor: string, ending: string?, t: 
 	nextKey = nextKey or previous
 	local span = nextKey[1] - previous[1]
 	local alpha = if span > 0 then math.clamp((t - previous[1]) / span, 0, 1) else 1
+	-- pitch and roll are optional sixth and seventh values
 	return origin
 		* CFrame.new(lerp(previous[2], nextKey[2], alpha), lerp(previous[3], nextKey[3], alpha), lerp(previous[4], nextKey[4], alpha))
 		* CFrame.Angles(0, math.rad(lerp(previous[5], nextKey[5], alpha)), 0)
+		* CFrame.Angles(math.rad(lerp(previous[6] or 0, nextKey[6] or 0, alpha)), 0, math.rad(lerp(previous[7] or 0, nextKey[7] or 0, alpha)))
 end
 
 return MomentPath

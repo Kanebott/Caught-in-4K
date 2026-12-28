@@ -60,7 +60,7 @@ function Director.mashup(): (string, string)
 end
 
 local function isBig(moment: any): boolean
-	return Config.Occasions.Rarities[moment.rarity] == true and not moment.tool
+	return moment.wild == true and not moment.tool
 end
 
 function Director.spawn(momentId: string, origin: CFrame?, chained: boolean?)
@@ -120,12 +120,32 @@ local function weeklyEventRunning(): boolean
 	return date.wday == weekly.weekday and date.hour == weekly.hourUtc and date.min < weekly.minutes
 end
 
+-- two moments never play on top of each other
+local function occupied(id: string): boolean
+	local at = World.markers[id]
+	if not at then
+		return true
+	end
+	local now = workspace:GetServerTimeNow()
+	for _, run in Director.runs do
+		if now < run.start + Moments[run.momentId].duration and (run.origin.Position - at.Position).Magnitude < 30 then
+			return true
+		end
+	end
+	for _, entry in announced do
+		if (entry.origin.Position - at.Position).Magnitude < 30 then
+			return true
+		end
+	end
+	return false
+end
+
 local function pick(big: boolean): string?
 	local open = openDistricts()
 	local first, second = Director.mashup()
 	local choices, total = {}, 0
 	for id, moment in Moments do
-		if not moment.tool and isBig(moment) == big and open[moment.district] and not Director.isActive(id) and not announced[id] then
+		if not moment.tool and isBig(moment) == big and open[moment.district] and not Director.isActive(id) and not announced[id] and not occupied(id) then
 			local weight = RARITY_WEIGHT[moment.rarity]
 			if moment.universe == first or moment.universe == second then
 				weight *= Config.Mashup.WeightMultiplier

@@ -26,7 +26,7 @@ local function marker(origin: CFrame): (BasePart, TextLabel)
 	local billboard = Instance.new("BillboardGui")
 	billboard.Size = UDim2.fromOffset(220, 56)
 	billboard.AlwaysOnTop = true
-	billboard.MaxDistance = 500
+	billboard.MaxDistance = 800
 	billboard.Parent = part
 	local label = Kit.label(billboard, "❗", { TextSize = 16, TextColor3 = Kit.Gold })
 	part.Parent = workspace
@@ -45,6 +45,7 @@ local function add(node: Instance)
 		start = node:GetAttribute("Start"),
 		origin = node:GetAttribute("Origin"),
 		actors = {},
+		played = {} :: { [number]: boolean },
 		phase = "",
 	}
 	run.marker, run.label = marker(run.origin)
@@ -97,6 +98,51 @@ local function setDrawn(run, drawn: boolean)
 	end
 end
 
+-- the ground jumps when something heavy lands nearby
+local shakeUntil, shakeSize = 0, 0
+local function quake(at: Vector3, size: number, seconds: number?)
+	local near = 1 - math.clamp((workspace.CurrentCamera.CFrame.Position - at).Magnitude / 220, 0, 1)
+	if near > 0 then
+		shakeUntil, shakeSize = os.clock() + (seconds or 0.5), math.max(size * near, if os.clock() < shakeUntil then shakeSize else 0)
+	end
+end
+
+local function rumble()
+	local character = Players.LocalPlayer.Character
+	local humanoid = character and character:FindFirstChildOfClass("Humanoid")
+	if not humanoid then
+		return
+	end
+	local left = math.clamp((shakeUntil - os.clock()) * 2, 0, 1)
+	humanoid.CameraOffset = if left > 0
+		then Vector3.new(math.noise(os.clock() * 30, 0), math.noise(0, os.clock() * 30), 0) * shakeSize * left * 2
+		else Vector3.zero
+end
+
+-- the timed bangs of the big set pieces, once each: effects rows { t, name, x, y, z, scale },
+-- shake rows { t, strength, seconds }, both for the moment and for the ending that happens
+local function playEffects(run: any, moment: any, t: number, ending: string?)
+	local lists = { moment, ending and moment.endings[ending] }
+	for _, source in lists do
+		for _, row in source.effects or {} do
+			if not run.played[row] and t >= row[1] then
+				run.played[row] = true
+				if t - row[1] < 1 then -- not the ones that happened before you got here
+					Vfx(row[2], run.origin:PointToWorldSpace(Vector3.new(row[3], row[4], row[5])), row[6])
+				end
+			end
+		end
+		for _, row in source.shake or {} do
+			if not run.played[row] and t >= row[1] then
+				run.played[row] = true
+				if t - row[1] < 1 then
+					quake(run.origin.Position, row[2], row[3])
+				end
+			end
+		end
+	end
+end
+
 local function update()
 	local now = workspace:GetServerTimeNow()
 	local character = Players.LocalPlayer.Character
@@ -106,10 +152,24 @@ local function update()
 		local t = now - run.start
 		local ending = run.node:GetAttribute("Ending")
 		local eye = workspace.CurrentCamera.CFrame.Position
-		setDrawn(run, (eye - run.origin.Position).Magnitude < DRAW_DISTANCE and not MomentRenderer.hidden)
+		local far = moment.view or (if moment.wild then DRAW_DISTANCE * 2 else DRAW_DISTANCE)
+		setDrawn(run, (eye - run.origin.Position).Magnitude < far and not MomentRenderer.hidden)
+		if next(run.actors) then
+			playEffects(run, moment, t, ending)
+		end
 		run.marker.Parent = if MomentRenderer.hidden then nil else workspace
 		for name, model in run.actors do
-			model:PivotTo(MomentPath.sample(run.momentId, name, ending, t, run.origin))
+			local cf = MomentPath.sample(run.momentId, name, ending, t, run.origin)
+			-- waiting under the ground: not drawn at all
+			local hidden = cf.Position.Y - run.origin.Position.Y < -40
+			local parent = if hidden then nil else workspace
+			if model.Parent ~= parent then
+				model.Parent = parent
+				if parent then
+					Animations.play(model, if run.phase == "" then "idle" else run.phase)
+				end
+			end
+			model:PivotTo(cf)
 		end
 		local phase = if t < moment.hook then "idle" elseif t < moment.payoff or not ending then "action" else "payoff" .. ending
 		if phase ~= run.phase then
@@ -175,7 +235,10 @@ function MomentRenderer.start()
 	for _, node in folder:GetChildren() do
 		add(node)
 	end
-	RunService.RenderStepped:Connect(update)
+	RunService.RenderStepped:Connect(function()
+		update()
+		rumble()
+	end)
 end
 
 return MomentRenderer

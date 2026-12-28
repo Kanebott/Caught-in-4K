@@ -170,4 +170,34 @@ for _, source in { script.Parent.MoreMoments, script.Parent.ExtraMoments } do
 	end
 end
 
+-- where two moments take turns on one spot; map markers may override either
+for id, moment in require(script.Parent.WildMoments) do
+	Moments[id] = moment
+end
+-- the modeling side's set pieces (assets/InsaneMoments.luau), when they have shipped them
+if game then
+	local assets = game:GetService("ReplicatedStorage"):FindFirstChild("Assets")
+	local module = assets and assets:FindFirstChild("InsaneMoments")
+	if module and module:IsA("ModuleScript") then
+		for id, moment in require(module) :: any do
+			moment.wild = true
+			Moments[id] = Moments[id] or moment
+		end
+	end
+end
+for _, moment in Moments do
+	if moment.share then
+		moment.spot = Moments[moment.share].spot
+	elseif moment.site then
+		-- stand-in only: the server uses the map's own free circle (CityInfo.Spots)
+		local x = if moment.district == "SunsetDesert" then 1600 elseif moment.district == "SnowPeaks" then -1600 else -1700
+		moment.spot = { x = x + moment.site * 90, z = if moment.district == "Coast" then 950 else 100, yaw = 0 }
+	end
+end
+
+-- the older ones that are loud enough to be worth an alert
+for _, id in { "SkyWhale", "BridgeClash", "BrakesGone", "SlimeSneeze", "PianoRope", "HeroLanding" } do
+	Moments[id].wild = true
+end
+
 return Moments

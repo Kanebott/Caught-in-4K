@@ -10,7 +10,7 @@ export type Sample = { time: number, camera: CFrame }
 export type Instance_ = { uid: number, momentId: string, start: number, origin: CFrame, ending: string }
 export type Result = { uid: number, momentId: string, framing: number, hook: boolean, payoff: boolean, framedSeconds: number }
 
-local SUBJECT_HEIGHT = 2.5
+local SHORT, TALL = { 2.5 }, { 2.5, 14, 32, 60 }
 
 local function judgeOne(samples: { Sample }, run: Instance_, isVisible: (Vector3, Vector3) -> boolean, fov: number?): Result?
 	local moment = Moments[run.momentId]
@@ -24,11 +24,15 @@ local function judgeOne(samples: { Sample }, run: Instance_, isVisible: (Vector3
 		local ending = if t >= moment.payoff then run.ending else nil
 		local sum, best = 0, 0
 		for _, subject in moment.subjects do
-			local point = MomentPath.sample(run.momentId, subject, ending, t, run.origin).Position
-				+ Vector3.new(0, SUBJECT_HEIGHT, 0)
-			local quality = Framing.pointQuality(sample.camera, point, fov)
-			if quality > 0 and not isVisible(sample.camera.Position, point) then
-				quality = 0
+			local base = MomentPath.sample(run.momentId, subject, ending, t, run.origin).Position
+			-- the big set pieces are tall: a shot of the head counts as much as one of the feet
+			local quality = 0
+			for _, height in if moment.wild then TALL else SHORT do
+				local point = base + Vector3.new(0, height, 0)
+				local seen = Framing.pointQuality(sample.camera, point, fov)
+				if seen > quality and isVisible(sample.camera.Position, point) then
+					quality = seen
+				end
 			end
 			sum += quality
 			best = math.max(best, quality)

@@ -37,8 +37,8 @@ return {
 	Occasions = {
 		Rarities = { Rare = true, Legendary = true },
 		FirstDelay = 20,
-		MaxAtOnce = 2,
-		Gap = 12, -- quiet seconds after one is over before the next is announced
+		MaxAtOnce = 3,
+		Gap = 8, -- quiet seconds after one is over before the next is announced
 		ArriveRadius = 45,
 		MinNotice = 5,
 		MinCountdown = 25,

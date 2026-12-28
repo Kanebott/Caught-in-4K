@@ -4,7 +4,7 @@ local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local sound = require(script.Parent.Sound)
 
-return function(name: string, position: Vector3)
+return function(name: string, position: Vector3, scale: number?)
 	sound((string.gsub(name, "^VFX_", "")), position)
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local folder = assets and assets:FindFirstChild("VFX")
@@ -42,6 +42,18 @@ return function(name: string, position: Vector3)
 	end
 	effect.Parent = holder
 	holder.Parent = workspace
+	if scale and scale ~= 1 then
+		for _, item in holder:GetDescendants() do
+			if item:IsA("ParticleEmitter") then
+				local keys = {}
+				for _, k in item.Size.Keypoints do
+					table.insert(keys, NumberSequenceKeypoint.new(k.Time, k.Value * scale, k.Envelope * scale))
+				end
+				item.Size = NumberSequence.new(keys)
+				item.Speed = NumberRange.new(item.Speed.Min * scale, item.Speed.Max * scale)
+			end
+		end
+	end
 	for _, item in holder:GetDescendants() do
 		if item:IsA("ParticleEmitter") then
 			item.Enabled = false

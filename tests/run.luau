@@ -64,6 +64,23 @@ local function check(ok, message)
 	end
 end
 
+local Spots = load("assets/models/CityInfo").Spots
+for id, moment in Moments do
+	if moment.site then
+		check(Spots[moment.district] and Spots[moment.district][moment.site] ~= nil, id .. ": no free circle for it")
+	end
+	for _, source in { moment, moment.endings.A, moment.endings.B } do
+		for _, effect in source.effects or {} do
+			check(effect[1] < moment.duration and effect[2]:match("^%u+_%a+$") ~= nil, id .. ": bad effect")
+		end
+	end
+	for actor in moment.actors do
+		if moment.wild and moment.effects then
+			check(moment.looks[actor] ~= nil, id .. ": no look for " .. actor)
+		end
+	end
+end
+
 local count, moods, universes = 0, {}, {}
 for id, moment in Moments do
 	count += 1
@@ -76,6 +93,9 @@ for id, moment in Moments do
 	end
 	for _, ending in { "A", "B" } do
 		for actor in moment.endings[ending] do
+			if actor == "effects" or actor == "shake" then
+				continue
+			end
 			check(moment.actors[actor] ~= nil, id .. ": ending moves unknown actor " .. actor)
 		end
 	end
@@ -197,7 +217,7 @@ check(LoopPath.at(square, 55, 0) == Vector3.new(10, 0, 5), "loop wraps")
 -- big moments: there has to be something to announce in every open district set
 local big = 0
 for _, moment in Moments do
-	if Config.Occasions.Rarities[moment.rarity] and not moment.tool and moment.district == "Downtown" then
+	if moment.wild and not moment.tool and moment.district == "Downtown" then
 		big += 1
 	end
 end
