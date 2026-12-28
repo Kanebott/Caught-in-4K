@@ -192,7 +192,7 @@ return {
 		{ "AMB_Chimney", Vector3.new(-417.6, 24.8, -275.9) },
 		{ "AMB_Chimney", Vector3.new(-482.3, 24.8, 252.6) },
 		{ "AMB_Chimney", Vector3.new(-498.5, 24.8, 342.4) },
-		{ "AMB_Embers", Vector3.new(-225, 57.6, -720) },
+		{ "AMB_Embers", Vector3.new(-225, 57.1, -720) },
 		{ "AMB_Steam", Vector3.new(48, 1, 0) },
 		{ "AMB_WifiSpot", Vector3.new(-46, 0.8, 14) },
 		{ "AMB_WifiSpot", Vector3.new(121, 0.8, 121) },

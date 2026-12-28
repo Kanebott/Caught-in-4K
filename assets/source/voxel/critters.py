@@ -6,7 +6,7 @@ INK, WHITE = '1c1a22', 'ffffff'
 
 
 def seagull():                                                 # mid-heist: wings up, beak open, eyes on the prize
-    M = Model('Seagull'); W, G, T, O = 'fbfbf6', '9aa7b8', '2b2f3a', 'ff9a1f'
+    M = Model('Seagull'); M.whole = .0003; W, G, T, O = 'fbfbf6', '9aa7b8', '2b2f3a', 'ff9a1f'
     M.b(-.42, .42, .62, 1.2, -.6, .7, W); M.b(-.34, .34, .5, .64, -.45, .5, 'dfe5ec'); M.b(-.34, .34, 1.2, 1.32, -.4, .6, G); M.b(-.3, .3, .7, 1.15, -.74, -.6, W)
     M.b(-.28, .28, .8, 1.12, .7, 1.05, W); M.b(-.22, .22, .86, 1.06, 1.05, 1.4, T); M.b(-.08, .08, .92, 1.0, 1.4, 1.5, WHITE)
     for s, n in ((1, 'R'), (-1, 'L')):
@@ -31,7 +31,7 @@ def seagull():                                                 # mid-heist: wing
 
 
 def cat():                                                     # orange tabby crouched on the ledge, tail like a bottle brush
-    M = Model('Cat'); O, D, L = 'ff9d3b', 'd9701a', 'fff0d9'
+    M = Model('Cat'); M.whole = .0003; O, D, L = 'ff9d3b', 'd9701a', 'fff0d9'
     M.b(-.34, .34, .38, .92, -.5, .72, O); M.b(-.28, .28, .3, .4, -.4, .6, L); M.b(-.26, .26, .92, 1.0, -.3, .6, shade(O, 1.06))
     for z in (-.12, .18, .48): M.b(-.36, .36, .6, .95, z, z + .12, D); M.b(-.27, .27, .98, 1.02, z, z + .12, D)
     for s in (1, -1):
@@ -53,7 +53,7 @@ def cat():                                                     # orange tabby cr
 
 
 def dog():                                                     # cream terrier with brown patches, one ear flopped, red bandana, full sprint
-    M = Model('Dog'); C, B, L = 'fff4e0', 'a8622f', 'f3dfc0'
+    M = Model('Dog'); M.whole = .0003; C, B, L = 'fff4e0', 'a8622f', 'f3dfc0'
     M.b(-.46, .46, .82, 1.6, -.9, 1.0, C); M.b(-.38, .38, .74, .84, -.7, .85, L); M.b(-.36, .36, 1.6, 1.68, -.7, .8, C); M.b(-.49, .49, 1.05, 1.64, .1, .8, B); M.b(-.39, .39, 1.64, 1.71, .1, .72, shade(B, 1.12))
     for i, (s, z, a) in enumerate(((1, -.7, 34), (-1, -.7, 12), (1, .75, -34), (-1, .75, -14))):
         j = M.bone('Leg%d' % i, (.28 * s, .95, z)); M.rest[j] = (a, 0, 0); M.b(.12 * s, .44 * s, .26, 1.0, z - .17, z + .17, C, j); M.b(.1 * s, .46 * s, .06, .3, z - .26, z + .18, B if i == 1 else L, j)
@@ -90,7 +90,7 @@ def sandwich():
 
 
 def raccoon():                                                 # stands on hind legs, mask, huge ringed tail
-    M = Model('Raccoon'); G, D, L, K = '8d929e', '5d626e', 'd9dbe0', '2a2c35'
+    M = Model('Raccoon'); M.whole = .0003; G, D, L, K = '8d929e', '5d626e', 'd9dbe0', '2a2c35'
     M.b(-.48, .48, .3, 1.15, -.36, .42, G); M.b(-.34, .34, .36, 1.05, -.42, -.34, L); M.b(-.42, .42, .26, .34, -.3, .36, D)
     for s, n in ((1, 'R'), (-1, 'L')):
         M.bone('Leg' + n, (.28 * s, .4, 0)); M.b(.1 * s, .44 * s, .08, .5, -.2, .24, D, 'Leg' + n); M.b(.08 * s, .46 * s, 0, .14, -.42, .26, K, 'Leg' + n)
@@ -112,7 +112,7 @@ def raccoon():                                                 # stands on hind 
 
 
 def robot():                                                   # the one who waits: round teal shoulders, tube arms, sad screen face, a flower for the friend
-    M = Model('Robot'); W, D, T, K, CY = 'dfe5ee', '9aa6b8', '35b8b0', '2b3040', '5ff0ff'
+    M = Model('Robot'); M.whole = .0003; W, D, T, K, CY = 'dfe5ee', '9aa6b8', '35b8b0', '2b3040', '5ff0ff'
     M.bone('Body', (0, 1.5, 0)); M.b(-1.0, 1.0, 1.5, 3.2, -.68, .68, W, 'Body'); M.b(-1.08, 1.08, 1.75, 2.95, -.6, .6, W, 'Body'); M.b(-.8, .8, 1.36, 1.55, -.52, .52, K, 'Body'); M.b(-.66, .66, 1.9, 2.95, -.76, -.66, D, 'Body')
     M.b(-.5, .02, 2.45, 2.8, -.81, -.74, CY, 'Body', 'N'); M.b(.18, .5, 2.5, 2.75, -.82, -.74, 'ff5a5f', 'Body'); M.b(-.5, .5, 2.05, 2.2, -.8, -.74, K, 'Body', 'S'); M.b(-.5, -.1, 2.05, 2.2, -.82, -.76, 'ffc42e', 'Body', 'N'); M.b(-.7, .7, 1.9, 3.0, .66, 1.0, T, 'Body'); M.m(.2, .5, 1.7, 1.95, .7, .95, K, on='Body')
     M.b(-.3, .3, 3.15, 3.45, -.3, .3, K, 'Body')

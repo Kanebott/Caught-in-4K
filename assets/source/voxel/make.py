@@ -1,10 +1,10 @@
 """python make.py : writes every model to assets/models/*.rbxmx and out/models.json (read by render.py in Blender)."""
 import json, os, sys
-import extras
+import extras, close, land
 import people, critters, stage1_props, vehicles, town
 from kit import HERE, calm
 mods = [people, critters, stage1_props, vehicles, town]
-for extra in ('lite', 'cars', 'homes', 'downtown', 'universe', 'harbor', 'cast', 'actors', 'gear'):
+for extra in ('lite', 'cars', 'homes', 'downtown', 'universe', 'harbor', 'cast', 'actors', 'gear', 'ride'):
     if os.path.exists(os.path.join(HERE, extra + '.py')): mods.append(__import__(extra))
 os.makedirs(os.path.join(HERE, 'out'), exist_ok=True)
 # colour guide (docs/ALIVE_AND_COLOR.md): city models step back, actors, stalls and Wi-Fi spots keep full colour
