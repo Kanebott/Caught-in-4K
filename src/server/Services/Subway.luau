@@ -15,8 +15,6 @@ local World = require(script.Parent.World)
 
 local Subway = {}
 
--- places that already have an open spot; the rest are worked out from the street grid
-local FIXED = { Downtown = Vector3.new(52.67, 0, 0) }
 local RADIUS = 5
 
 local stations: { [string]: CFrame } = {}
@@ -64,13 +62,13 @@ local function title(name: string): string
 	return (string.gsub(name, "(%l)(%u)", "%1 %2"))
 end
 
-local function build(name: string, at: CFrame, entrance: boolean)
+local function build(name: string, at: CFrame)
 	local folder = Instance.new("Model")
 	folder.Name = "Station_" .. name
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
 	local models = assets and assets:FindFirstChild("Models")
 	local template = models and (models:FindFirstChild("SubwayStation") or models:FindFirstChild("Subway"))
-	if entrance and template and template:IsA("Model") then
+	if template and template:IsA("Model") then
 		local model = template:Clone()
 		for _, part in model:GetDescendants() do
 			if part:IsA("BasePart") then
@@ -150,11 +148,10 @@ end
 
 function Subway.start()
 	for name, district in Layout.Districts do
-		local marker = World.stands["Subway_" .. name]
-		-- downtown's entrance is already part of the city
-		local at = marker or CFrame.new(FIXED[name] or findSpot(district))
+		-- without a marker, a clear spot beside a street near the middle
+		local at = World.stands["Subway_" .. name] or CFrame.new(findSpot(district))
 		stations[name] = at
-		build(name, at, marker ~= nil or FIXED[name] == nil)
+		build(name, at)
 	end
 
 	Pages.action("ride", function(player, name)

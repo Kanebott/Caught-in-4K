@@ -462,13 +462,6 @@ function PetsWindow.open(name: string)
 	render()
 end
 
-local function burst(name: string)
-	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-	if root then
-		Vfx(name, (root.CFrame * CFrame.new(0, 0, -5)).Position)
-	end
-end
-
 local revealing: ScreenGui?
 
 -- the egg shakes, cracks, and the pets pop out over turning rays
@@ -534,6 +527,13 @@ local function reveal(pets: { any }, egg: string?, quick: boolean)
 	end)
 end
 
+local function burst(name: string)
+	local root = player.Character and player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
+	if root then
+		Vfx(name, (root.CFrame * CFrame.new(0, 0, -5)).Position)
+	end
+end
+
 -- the art's Assets.HatchShow when it is there
 local function show(): any
 	local assets = ReplicatedStorage:FindFirstChild("Assets")
@@ -562,7 +562,9 @@ local function hatched(egg: string, pets: { any }, fast: boolean)
 			return
 		end
 	end
+	burst("HatchCharge")
 	reveal(pets, egg, fast)
+	burst("HatchBurst")
 end
 
 local function fused(result: any)
@@ -576,6 +578,8 @@ local function fused(result: any)
 			return
 		end
 	end
+	burst("FuseBurst")
+	sound("Fuse")
 	reveal({ result }, nil, false)
 end
 
@@ -601,15 +605,11 @@ function PetsWindow.start()
 	end)
 	Net.get("Notice").OnClientEvent:Connect(function(kind, payload)
 		if kind == "hatched" then
-			burst("HatchCharge")
 			local auto = PetData.data ~= nil and PetData.data.auto ~= nil
 			task.spawn(function()
 				hatched(payload.egg, payload.pets, auto)
-				burst("HatchBurst")
 			end)
 		elseif kind == "fused" then
-			burst("FuseBurst")
-			sound("Fuse")
 			task.spawn(fused, payload)
 		elseif kind == "rebirthed" then
 			burst("RebirthBurst")
