@@ -249,7 +249,15 @@ local function build(player: Player): Model?
 		local spot = data.owned[id] and shown < tier.garage and find(model, "Garage_" .. (shown + 1))
 		if spot then
 			local ground = spot.CFrame * CFrame.new(0, -spot.Size.Y / 2, 0)
-			if not Props.place("Vehicle_" .. id, ground, model) then
+			local parked = Props.place("Vehicle_" .. id, ground, model)
+			if parked then
+				-- display only: hundreds of small parts that nothing should bump into or raycast
+				for _, piece in parked:GetDescendants() do
+					if piece:IsA("BasePart") then
+						piece.CanCollide, piece.CanQuery, piece.CanTouch = false, false, false
+					end
+				end
+			else
 				part(model, Vector3.new(4, 1.5, 6), ground * CFrame.new(0, 0.75, 0), Color3.fromHSV(shown / 6, 0.6, 0.9), id)
 			end
 			shown += 1
